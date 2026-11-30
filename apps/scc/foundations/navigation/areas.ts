@@ -1,4 +1,5 @@
 export const sccAreas = [
+  { key: "2026-dec", href: "/2026-dec" },
   { key: "complex-systems", href: "/complex-systems" },
   { key: "dynamical-systems", href: "/dynamical-systems" },
   { key: "statistical-modelling", href: "/statistical-modelling" },

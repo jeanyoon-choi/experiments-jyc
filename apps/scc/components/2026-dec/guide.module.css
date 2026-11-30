@@ -1,0 +1,97 @@
+/* The exhibition guide: one white (or black) sheet, a two-column field of
+   mobile screens on a mobile, more columns as the window widens. */
+.page {
+  --ink: #000;
+  --sheet: #fff;
+  min-height: 100dvh;
+  padding: max(20px, env(safe-area-inset-top)) 16px 64px;
+  background: var(--sheet);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+}
+
+@media (prefers-color-scheme: dark) {
+  .page {
+    --ink: #fff;
+    --sheet: #000;
+  }
+}
+
+.inner {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.head {
+  margin-bottom: 28px;
+}
+
+.name,
+.title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.lead,
+.description {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
+}
+
+.works {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work {
+  display: block;
+}
+
+.screen {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 390 / 844;
+  margin-bottom: 10px;
+  object-fit: cover;
+  /* A white screen needs its edge on a white sheet, a black one on black. */
+  outline: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  outline-offset: -1px;
+}
+
+@media (hover: hover) {
+  .work:hover .title {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.work:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+@media (min-width: 640px) {
+  .page {
+    padding: 40px 32px 96px;
+  }
+
+  .head {
+    margin-bottom: 40px;
+  }
+
+  .works {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 44px 20px;
+  }
+}

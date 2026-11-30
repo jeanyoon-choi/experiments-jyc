@@ -1,3 +1,4 @@
+import { shortlistWorks } from "../../components/2026-dec/works.ts";
 import type { SccArea } from "./areas";
 
 export type SccExperimentRoute = {
@@ -50,7 +51,7 @@ export type SccNavigationItem = {
 // registries stay authoritative for executable variants; add each new variant
 // here with its creation date so it appears in the archive navigation, and
 // set `updated` when a later request changes what it does (see AGENTS.md).
-export const sccExperiments: readonly SccExperiment[] = [
+const archiveExperiments: readonly SccExperiment[] = [
   { key: "adaptive-coevolving-network/1", area: "complex-systems", family: "adaptive-coevolving-network", date: "2026-10-01", phrase: "Opinions and ties coevolve: adopt or rewire, consensus or fragmentation" },
   { key: "adaptive-coevolving-network/1-3d", area: "complex-systems", family: "adaptive-coevolving-network", date: "2026-10-05", phrase: "The same adopt-or-rewire voter network as a turning volume of luminous islands" },
   { key: "adaptive-coevolving-network/1-glsl", area: "complex-systems", family: "adaptive-coevolving-network", date: "2026-10-05", phrase: "The same adopt-or-rewire voter network as one neon gel of cells and swaying processes" },
@@ -328,6 +329,19 @@ export const sccExperiments: readonly SccExperiment[] = [
   { key: "mobile/dada-text/1", area: "mobile", family: "mobile/dada-text", date: "2026-10-19", phrase: "Only Explore and the post it opens, each on its own route so back moves between the two" },
   { key: "mobile/dada-text/2", area: "mobile", family: "mobile/dada-text", date: "2026-11-02", phrase: "One Instagram split down the middle: the left half as it is, the right half replaced by command words" },
 ];
+
+// The December 2026 exhibition shortlist (`components/2026-dec/works.ts`) lists each work
+// once at its own root address, under the phrase of the variant it came from.
+const shortlistExperiments = shortlistWorks.map<SccExperiment>((work) => ({
+  key: `2026-dec/${work.slug}`,
+  area: "2026-dec",
+  family: "2026-dec",
+  date: work.date,
+  phrase: archiveExperiments.find((experiment) => experiment.key === work.from)?.phrase ?? work.title,
+  routes: [{ label: work.slug, href: `/${work.slug}` }],
+}));
+
+export const sccExperiments: readonly SccExperiment[] = [...archiveExperiments, ...shortlistExperiments];
 
 function toNavigationItem(experiment: SccExperiment): SccNavigationItem {
   return {

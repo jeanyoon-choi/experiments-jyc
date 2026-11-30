@@ -12,6 +12,7 @@ filesystem route groups never change public URLs.
 | Found interfaces: SNS | `app/sns` | `components/ui/sns` |
 | Mobile experiments | `app/mobile` | `components/mobile` |
 | `dj`, `network-system` | `app/[group]` | `components/[group]` |
+| Exhibition shortlist, December 2026 | `app/(2026-dec)/[work]` (public address `/[work]`; index `/2026-dec`) | `components/2026-dec/[work]` |
 | Desktop collage (real browser windows) | `app/desktop-collage/[family]` | `components/desktop-collage/[family]`; native control in `components/desktop-collage/native` |
 
 `components/ui/` gathers reconstructed and transformed found interfaces; its

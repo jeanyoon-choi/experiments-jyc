@@ -1,0 +1,17 @@
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #14161e;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
