@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { getShortlistParams, getShortlistWork, renderShortlistVersion } from "@/components/2026-dec";
+import { getShortlistMetadata, getShortlistParams, getShortlistWork, renderShortlistVersion } from "@/components/2026-dec";
 import { versions } from "@/components/2026-dec/left-right-naver-news";
 
 const work = getShortlistWork("left-right-naver-news");
 
 export const dynamicParams = false;
-export const metadata: Metadata = { title: work.title };
+export const metadata: Metadata = getShortlistMetadata(work);
 export const viewport: Viewport = work.viewport ?? {};
 
 export function generateStaticParams() {

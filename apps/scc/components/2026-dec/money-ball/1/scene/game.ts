@@ -1,4 +1,4 @@
-import { advance, createTable, resize, tip, G } from "../model/physics";
+import { advance, createTable, resize, tip, G, RAIL, TABLE_W } from "../model/physics";
 import type { Table } from "../model/physics";
 import { createDiagram } from "./diagram";
 import { createStage } from "./stage";
@@ -15,6 +15,9 @@ const SEEN = 0.00002;
 /** The balls' speed (m/s, root mean square) at which the table counts as fully stirred: a hard shake. */
 const STIRRED = 0.9;
 
+/** The wood under the table that the two names are set in (CSS px), over the screen's own inset. */
+const FOOT = 44;
+
 /** The table as it looks, or the same table as a drawing of who pays whom. */
 export type Mode = "table" | "diagram";
 
@@ -24,8 +27,9 @@ type Asked = { requestPermission?: () => Promise<"granted" | "denied"> };
  * Runs the table on a canvas that fills `page`. Nothing is struck and nothing is asked: the table
  * is the mobile. The accelerometer says what a ball lying on the screen would feel (gravity down
  * whichever way the mobile is tipped, and the mobile's own jolts when it is shaken), and the balls
- * are given exactly that, scaled to the table's gravity. `sheet` is the canvas the drawing is made on
- * and `chrome` what sits at the top of the page, which the drawing's ledger starts under.
+ * are given exactly that, scaled to the table's gravity. `sheet` is the canvas the drawing is made on.
+ * `chrome` covers the page and holds the two names at its foot; its paddings are the screen's own
+ * insets, and it is told (`--band`) how deep the wood under the cloth is, to centre them in it.
  */
 export function mount(page: HTMLElement, canvas: HTMLCanvasElement, sheet: HTMLCanvasElement, chrome: HTMLElement) {
   let table: Table | null = null;
@@ -124,8 +128,14 @@ export function mount(page: HTMLElement, canvas: HTMLCanvasElement, sheet: HTMLC
     const width = page.clientWidth;
     const height = page.clientHeight;
     if (!width || !height) return;
-    const length = stage.fit(width, height);
-    diagram.fit(width, height, chrome.getBoundingClientRect().bottom - page.getBoundingClientRect().top + 12);
+    const insets = getComputedStyle(chrome);
+    const inset = parseFloat(insets.paddingBottom) || 0;
+    const foot = FOOT + inset;
+    const length = stage.fit(width, height, foot);
+    const rail = (RAIL / TABLE_W) * Math.min(width, height - foot);
+    chrome.style.setProperty("--band", `${FOOT + rail}px`);
+    // The ledger starts under the head rail, or under whatever of the screen itself reaches further.
+    diagram.fit(width, height, Math.max(rail, parseFloat(insets.paddingTop) || 0) + 10);
     if (table) resize(table, length);
     else table = createTable(length);
     paint();

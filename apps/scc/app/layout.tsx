@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
+import GoogleAnalytics from "@/components/analytics/google-analytics";
+import { siteAuthor, siteUrl } from "@/lib/site";
 import StyledComponentsRegistry from "@/lib/styled-components-registry";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "SCC",
   description: "A localhost-first multi-device web artwork experiment!",
+  authors: [{ name: siteAuthor }],
+  creator: siteAuthor,
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
 };
 
 export default function RootLayout({
@@ -25,6 +31,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col">
         <StyledComponentsRegistry>{children}</StyledComponentsRegistry>
+        <GoogleAnalytics />
       </body>
     </html>
   );

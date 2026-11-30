@@ -137,17 +137,26 @@ export function createStage(canvas: HTMLCanvasElement, onReady: () => void) {
   let built: ReturnType<typeof buildTable> | null = null;
   let builtLength = 0;
   let landscape = false;
+  // How much deeper than a rail the wood at the foot of the screen is (m), and as last built.
+  let apron = 0;
+  let builtApron = 0;
   let viewWidth = 1;
   let viewHeight = 1;
   const point = new THREE.Vector3();
 
-  /** Fits the table to the screen and returns the playing length that results. */
-  const fit = (width: number, height: number) => {
-    landscape = width > height;
+  /**
+   * Fits the table to the screen and returns the playing length that results. The lowest `foot`
+   * px of the screen are not the table's: its foot rail is that much deeper there, wood for the
+   * page to set its two names in, and the table itself fills what is left above.
+   */
+  const fit = (width: number, height: number, foot: number) => {
+    const tall = Math.max(1, height - foot);
+    landscape = width > tall;
     viewWidth = width;
     viewHeight = height;
-    const short = Math.min(width, height);
-    const long = Math.max(width, height);
+    const short = Math.min(width, tall);
+    const long = Math.max(width, tall);
+    apron = (foot * TABLE_W) / short;
     const tableLength = (TABLE_W * long) / short;
     // The rail tops, not the cloth, meet the screen's edge.
     const distance = tableLength / 2 / Math.tan(HALF_VIEW);
@@ -155,7 +164,9 @@ export function createStage(canvas: HTMLCanvasElement, onReady: () => void) {
     camera.up.set(landscape ? -1 : 0, landscape ? 0 : 1, 0);
     camera.lookAt(0, 0, RAIL_TOP);
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan((landscape ? TABLE_W : tableLength) / 2 / distance));
-    camera.aspect = width / height;
+    camera.aspect = width / tall;
+    // The same camera over the middle of the table, its picture carried on downward over the foot.
+    camera.setViewOffset(width, tall, 0, 0, width, height);
     camera.near = distance - 0.5;
     camera.far = distance + 0.5;
     camera.updateProjectionMatrix();
@@ -169,13 +180,14 @@ export function createStage(canvas: HTMLCanvasElement, onReady: () => void) {
   };
 
   const rebuild = (table: Table) => {
-    if (built && Math.abs(builtLength - table.length) < 1e-6) return;
+    if (built && Math.abs(builtLength - table.length) < 1e-6 && Math.abs(builtApron - apron) < 1e-6) return;
     if (built) {
       scene.remove(built.group);
       built.dispose();
     }
-    built = buildTable(table, materials);
+    built = buildTable(table, materials, apron);
     builtLength = table.length;
+    builtApron = apron;
     scene.add(built.group);
   };
 

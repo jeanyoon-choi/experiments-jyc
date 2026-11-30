@@ -14,8 +14,14 @@ export default function ShortlistGuide() {
     <main className={styles.page} lang="ko">
       <div className={styles.inner}>
         <header className={styles.head}>
-          <h1 className={styles.name}>SCC</h1>
-          <p className={styles.lead}>작품을 눌러 들어가세요. 모바일에서 보는 것을 권합니다.</p>
+          <h1 className={styles.name} lang="en">Jeanyoon Choi’s Soft Coding Experiments</h1>
+          <p className={styles.lead}>
+            <a className={styles.author} href="https://jeanyoon.ch/oi" target="_blank" rel="noopener" lang="en">
+              jeanyoon.ch/oi
+            </a>
+            의 모바일 소프트 코딩 작업 모음. 릴스, 카카오톡, 뉴스, 지하철 노선도, 전단지처럼 매일 보는 화면을 <i lang="fr">détournement</i>, 전복적으로 활용하는 네오 웹 다다 팝 실험.
+          </p>
+          <p className={styles.lead}>작품을 누르면 새 탭에서 열립니다. 모바일에서 보는 것을 권합니다.</p>
         </header>
         <ul className={styles.works}>
           {entries.map((work, index) => (

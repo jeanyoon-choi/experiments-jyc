@@ -10,13 +10,16 @@ export type TableMaterials = {
   sight: THREE.Material;
 };
 
-/** A slate bed under cloth, sunk between four mitred rail boards with their sights: the cloth runs to the wood. */
-export function buildTable(table: Table, materials: TableMaterials) {
+/**
+ * A slate bed under cloth, sunk between four mitred rail boards with their sights: the cloth runs to the wood.
+ * The boards are `apron` wider than a rail (m), which only the foot of the screen shows.
+ */
+export function buildTable(table: Table, materials: TableMaterials, apron = 0) {
   const group = new THREE.Group();
   const hw = PLAY_W / 2;
   const hl = table.length / 2;
-  const outerX = hw + RAIL + 0.04;
-  const outerY = hl + RAIL + 0.04;
+  const outerX = hw + RAIL + 0.04 + apron;
+  const outerY = hl + RAIL + 0.04 + apron;
 
   const bedShape = new THREE.Shape();
   bedShape.moveTo(-outerX, -outerY);

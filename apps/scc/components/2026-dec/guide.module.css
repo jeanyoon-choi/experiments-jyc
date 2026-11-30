@@ -25,6 +25,7 @@
 }
 
 .head {
+  max-width: 34em;
   margin-bottom: 28px;
 }
 
@@ -42,6 +43,15 @@
   font-size: 13px;
   line-height: 1.5;
   color: color-mix(in srgb, var(--ink) 62%, transparent);
+}
+
+.lead + .lead {
+  margin-top: 0.9em;
+}
+
+.author {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .works {
