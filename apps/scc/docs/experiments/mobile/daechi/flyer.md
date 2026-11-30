@@ -42,6 +42,8 @@ The same board as plastic dream /2: full width, 1 em = 1/39 of the width (held t
 | 82 · 81 | 광운대·명지대 · 상명대·가천대 |
 | 79 · 76 | 가톨릭대·경기대 · 충북대·강원대 (its 국립대 column) |
 
+The shortlist copy at `/daechi-flyer` ([`admissions.ts`](../../../../components/2026-dec/daechi-flyer/1/admissions.ts)) goes on above the table (requested 2026-11-30). 99 reads 서울대 의예과. Once every 백분위 is 100 the average can say nothing more, so the banner switches to the 국수탐 등급 평균 the sheet keeps printing and reads an invented ladder off it: 서울대 의예과 수석 (0), 하버드 의대 (−2), MIT·스탠퍼드 (−3), 옥스퍼드 (−4), 하버드 총장 삼고초려 (−5), 일론 머스크 발탁 (−7), 뉴럴링크 (−9), 대치동 일타강사 (−11), 교육부 장관 (−13), 수능 출제위원장 (−15), 노벨상 (−18), 필즈상 (−21), UN 사무총장 (−25), 화성 이주 (−30), 화성 총독 (−35), 초지능 AI의 과외 요청 (−42), 은하연합대 (−50), 외계 문명 유학 (−60), 평행우주 서울대 (−75), 우주 재시작 (−90) and 평가원 폐업 (−100), where it stays. None of these rows has a source. The same copy holds a little faster, by the same request: `SLOW` 0.22 s and `FAST` 0.085 s, about 1.8 등급 in the first second and 3.5 a second at most.
+
 Under 76 the table has no row and the banner reads 지원 가능 대학 표에 없음. The table says of itself that it runs below 대학어디가's 70% cuts and allows for 교차지원; its ranges (90-91, 87-89, 85-87, 82-84) are entered by their floor. It is one academy's reading of one year, not an official cut, and real admission weighs areas differently by university.
 
 ## Contract

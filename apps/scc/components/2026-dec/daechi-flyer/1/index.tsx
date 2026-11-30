@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { averageOf, placeOf } from "./admissions";
+import { standingOf } from "./admissions";
 import { CATALOG, itemAt, man, TEASERS, WHOLE, won } from "./catalog";
 import { COUNSELS, EVERY, TIERS } from "./counsel";
 import { cellOf, COLUMNS, drawReport, type Report } from "./report";
@@ -14,8 +14,8 @@ import styles from "./screen.module.css";
 // `SLOW` seconds, each wait `QUICKEN` of the last down to `FAST`. A release
 // stops it at once.
 const STEP = 3;
-const SLOW = 0.25;
-const FAST = 0.1;
+const SLOW = 0.22;
+const FAST = 0.085;
 const QUICKEN = 0.94;
 const INSTRUMENTS = 3;
 // The next 수능, 2028학년도: 러셀 counted D-360 on 2026-11-23, which is 2027-11-18.
@@ -273,8 +273,7 @@ export default function DaechiFlyerOne() {
   const using = bill.pressed.map(itemAt);
   // The banner congratulates wherever the report now gets in.
   const grades = report && gradesOf(report, bill.gains);
-  const average = grades && averageOf(grades);
-  const place = average === null ? null : placeOf(average);
+  const standing = grades && standingOf(grades);
   const now = using[0];
   const held = new Set(bill.pressed);
   return (
@@ -293,10 +292,10 @@ export default function DaechiFlyerOne() {
             ))}~
           </p>
           <p className={styles.banner} aria-live="off">
-            {average !== null && (
+            {standing && (
               <>
-                <small>국수탐 백분위 평균 {Math.round(average)}</small>
-                {place ? `${place} 합격!` : "지원 가능 대학 표에 없음"}
+                <small>{standing.measure}</small>
+                {standing.line}
               </>
             )}
           </p>

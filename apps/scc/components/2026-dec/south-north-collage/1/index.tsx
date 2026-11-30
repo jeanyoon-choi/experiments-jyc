@@ -14,7 +14,7 @@ import { createVoices } from "./sound";
 import { LEVEL_SAMPLES, leanOf, northShare, pitchOf } from "./tilt";
 import styles from "./screen.module.css";
 
-type MotionState = "waiting" | "ask" | "on" | "denied";
+type MotionState = "waiting" | "on" | "denied";
 type PermissionRequest = () => Promise<"granted" | "denied">;
 type FrameMetadata = { mediaTime: number };
 type FrameVideo = HTMLVideoElement & {
@@ -58,6 +58,9 @@ export default function TvNewsThree() {
   const unlistenRef = useRef<(() => void) | null>(null);
   const arrangeRef = useRef<((centre: number) => void) | null>(null);
   const askingRef = useRef(false);
+  /** The intro stands before everything else; the tap that leaves it asks for motion access and gives the sound. */
+  const enteredRef = useRef(false);
+  const [entered, setEntered] = useState(false);
   const [motion, setMotion] = useState<MotionState>("waiting");
   /** The reel the feed rests on. */
   const [live, setLive] = useState(0);
@@ -97,8 +100,11 @@ export default function TvNewsThree() {
   const enable = async () => {
     if (askingRef.current) return;
     askingRef.current = true;
+    enteredRef.current = true;
+    setEntered(true);
     unlockRef.current?.();
-    const request = permissionRequest();
+    // Already listening (no access to ask for, as on a desktop): entering is all the tap does.
+    const request = unlistenRef.current ? undefined : permissionRequest();
     try {
       if (request && (await request()) !== "granted") {
         setMotion("denied");
@@ -297,7 +303,8 @@ export default function TvNewsThree() {
     // come from a finished touch or a key (a touch only just begun does not
     // count, and unmuting on it stops the video).
     const unlock = () => {
-      if (!voices.unlock()) return;
+      // Nothing is heard under the intro.
+      if (!enteredRef.current || !voices.unlock()) return;
       if (touched && !silenced) return;
       touched = true;
       silenced = false;
@@ -317,14 +324,13 @@ export default function TvNewsThree() {
     };
     unlockRef.current = unlock;
 
-    // iOS asks for motion access on a tap; elsewhere the pitch arrives on its
-    // own. A desktop has no gyroscope to ask for: it uses the arrow keys.
+    // iOS hands out motion access on a tap, the one that leaves the intro;
+    // elsewhere the pitch arrives on its own. A desktop has no gyroscope to
+    // ask for: it uses the arrow keys.
     const kickoff = window.setTimeout(() => {
-      if (permissionRequest() && window.matchMedia("(pointer: coarse)").matches) setMotion("ask");
-      else {
-        unlistenRef.current = listen();
-        setMotion("on");
-      }
+      if (permissionRequest() && window.matchMedia("(pointer: coarse)").matches) return;
+      unlistenRef.current = listen();
+      setMotion("on");
     }, 0);
 
     // Without a gyroscope, hold ↑ for the North or ↓ for the South.
@@ -511,14 +517,26 @@ export default function TvNewsThree() {
         />
       )}
       {notice && <div className={sheets.toast} role="status">{notice}</div>}
-      {(motion === "ask" || motion === "denied") && (
-        // iOS hands out motion access on a tap: the whole screen takes it.
+      {!entered && (
+        // A tap anywhere on the intro enters; the arrow is the same tap for a keyboard.
+        <div className={styles.intro} onClick={() => { void enable(); }}>
+          <div className={styles.introBody}>
+            <h1>남북 콜라주</h1>
+            <button type="button" aria-label="들어가기">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5" />
+              </svg>
+            </button>
+          </div>
+          <a className={styles.credit} href="https://jeanyoon.ch/oi" target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()}>jeanyoon.ch/oi</a>
+        </div>
+      )}
+      {entered && motion === "denied" && (
+        // Motion access was refused: the whole screen takes the tap that asks again.
         <button type="button" className={styles.ask} onClick={() => { void enable(); }}>
           <span className={styles.askCard}>
-            <span className={styles.askText}>
-              {motion === "denied" ? "설정에서 ‘동작 및 방향 접근’을 허용한 뒤 다시 눌러 주세요" : "위아래로 기울여 보세요"}
-            </span>
-            <span className={styles.askButton}>{motion === "denied" ? "다시 시도" : "확인"}</span>
+            <span className={styles.askText}>설정에서 ‘동작 및 방향 접근’을 허용한 뒤 다시 눌러 주세요</span>
+            <span className={styles.askButton}>다시 시도</span>
           </span>
         </button>
       )}

@@ -101,6 +101,10 @@ Not checked: a real mobile. Above all iOS Safari: whether the waiting elements s
 
 Unresolved for /3: nothing tells a first-time viewer that there is more below; the new pairs only cross-fade; a reel starts from 0 each time it is returned to; the folder is 80 MB; the 현무-5 caption of the KBS broadcast shows in the missile reel's lower left.
 
+## Shortlist copy: intro (2026-11-30)
+
+`/south-north-collage` ([`components/2026-dec/south-north-collage/1`](../../../../components/2026-dec/south-north-collage/1/index.tsx)) opens on an intro as [입만 열면 거짓말](../politician-lie.md) does: the title 남북 콜라주, the round beckoning arrow and the credit link, over the feed itself, which already plays silent under a 55% black. A tap anywhere but the link leaves the intro, gives the sound and, on iOS, asks for motion access in that same tap; the earlier 위아래로 기울여 보세요 card is gone, and the card shows only after a refusal. Checked in a desktop browser at 485×639: the intro shows, a click leaves it and unmutes the videos, no console errors. **Unverified** on an iPhone: the system's motion dialog from the intro tap.
+
 ## Unresolved
 
 - The clothes and backdrops only cross-fade; only the face and silhouette truly morph.

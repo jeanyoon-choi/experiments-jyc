@@ -1,7 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import styles from "./guide.module.css";
-import { shortlistWorks } from "./works";
+import { shortlistLinks, shortlistWorks } from "./works";
+
+/** Works here and works elsewhere in one list, in slug order. */
+const entries = [...shortlistWorks.map((work) => ({ ...work, href: `/${work.slug}` })), ...shortlistLinks].sort((a, b) =>
+  a.slug.localeCompare(b.slug),
+);
 
 /** The visitor's index of the exhibition: every work's screen, name and act. */
 export default function ShortlistGuide() {
@@ -13,9 +18,9 @@ export default function ShortlistGuide() {
           <p className={styles.lead}>작품을 눌러 들어가세요. 모바일에서 보는 것을 권합니다.</p>
         </header>
         <ul className={styles.works}>
-          {shortlistWorks.map((work, index) => (
+          {entries.map((work, index) => (
             <li key={work.slug}>
-              <Link className={styles.work} href={`/${work.slug}`}>
+              <Link className={styles.work} href={work.href} target="_blank" rel="noopener">
                 <Image
                   className={styles.screen}
                   src={`/images/2026-dec/${work.slug}.webp`}

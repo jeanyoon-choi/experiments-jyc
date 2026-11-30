@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { shortlistWorks } from "./works.ts";
+import { shortlistLinks, shortlistWorks } from "./works.ts";
 
 const root = import.meta.dirname;
 const appRoot = path.resolve(root, "../../app");
@@ -44,4 +44,11 @@ test("each work registers exactly its numbered folders", () => {
 
 test("every work names the archive variant it was copied from", () => {
   for (const work of shortlistWorks) assert.ok(existsSync(path.join(componentsRoot, work.from, "index.tsx")), work.from);
+});
+
+test("every outside link has its own slug and its guide screenshot", () => {
+  for (const link of shortlistLinks) {
+    assert.ok(!shortlistWorks.some((work) => work.slug === link.slug), link.slug);
+    assert.ok(existsSync(path.resolve(appRoot, "../public/images/2026-dec", `${link.slug}.webp`)), `${link.slug}.webp`);
+  }
 });
