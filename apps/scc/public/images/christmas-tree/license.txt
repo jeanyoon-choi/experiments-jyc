@@ -33,3 +33,12 @@ trump.webp
 
 Changes: Commons's 960-wide rendering, cropped to the head (520 x 670 at 200, 110), cut out the same way and
 trimmed to the head's bounds, 466 x 561.
+
+musk.webp
+* subject: Elon Musk, Royal Society admissions day, London, 2018-07-13
+* source: https://commons.wikimedia.org/wiki/File:Elon_Musk_Royal_Society_(crop2).jpg
+* author: Debbie Rowe / The Royal Society (uploaded by Duncan.Hull)
+* license: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0); adaptations are shared under the same licence
+
+Changes: cropped to the head (810 x 990 at 253, 76 of the 1337 x 1771 file), reduced to 520 wide, cut out with
+MediaPipe's selfie multiclass segmenter (hair plus face skin) and trimmed to the head's bounds, 409 x 511.

@@ -3,17 +3,18 @@ import { createPager } from "./pager";
 import { TREE_RADIUS, TREE_TOP, plantTree } from "./tree";
 
 // Whose head fills the tree, reel after reel, round and round. Each is a cut-out photograph (credits
-// in public/images/christmas-tree/license.txt) and the same photograph as a relief head. The three
-// reliefs are one mesh, built by build-model.mjs: the same points and triangles, each point at its
+// in public/images/christmas-tree/license.txt) and the same photograph as a relief head. The
+// reliefs are all one mesh, built by build-model.mjs: the same points and triangles, each point at its
 // own place on each head. Raise ?v= when the build's output changes.
 export const FACES = [
   { id: "zuckerberg", name: "마크 저커버그", image: "/images/christmas-tree/zuckerberg.webp" },
   { id: "kim", name: "김정은", image: "/images/christmas-tree/kim.webp" },
   { id: "trump", name: "도널드 트럼프", image: "/images/christmas-tree/trump.webp" },
+  { id: "musk", name: "일론 머스크", image: "/images/christmas-tree/musk.webp" },
 ] as const;
 export type FaceId = (typeof FACES)[number]["id"];
 export const faceOf = (reel: number) => FACES[reel % FACES.length];
-const HEADS_URL = "/3d/christmas-tree/morph.json?v=2";
+const HEADS_URL = "/3d/christmas-tree/morph.json?v=3";
 const MAX_DPR = 2;
 // Resolution governor, as in /1: when frames keep running late the canvas drops a step and stays there.
 const SLOW_MS = 22; // a frame later than this missed 60 Hz

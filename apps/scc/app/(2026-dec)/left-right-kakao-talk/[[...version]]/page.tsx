@@ -13,5 +13,5 @@ export function generateStaticParams() {
 }
 
 export default async function ShortlistWorkPage({ params }: { params: Promise<{ version?: string[] }> }) {
-  return renderShortlistVersion(versions, (await params).version);
+  return renderShortlistVersion(versions, (await params).version, work);
 }

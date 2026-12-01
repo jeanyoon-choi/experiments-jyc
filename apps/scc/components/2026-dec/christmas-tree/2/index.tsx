@@ -119,7 +119,7 @@ export default function ChristmasTreeReels() {
         // A tap anywhere on the intro enters; the arrow is the same tap for a keyboard.
         <div className={styles.intro} onClick={enter}>
           <div className={styles.introBody}>
-            <h1>크리스마스 트리</h1>
+            <h1>Trump Christmas</h1>
             <button type="button" aria-label="들어가기">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5" />

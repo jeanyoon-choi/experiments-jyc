@@ -3,7 +3,8 @@ import SccNavigation from "@/foundations/navigation";
 import { getSccNavigationItems } from "@/foundations/navigation/experiments";
 
 export const metadata: Metadata = {
-  title: "SCC",
+  title: "SCC — Soft Coding Experiments by Jeanyoon Choi",
+  alternates: { canonical: "/" },
 };
 
 export default function SccIndexPage() {

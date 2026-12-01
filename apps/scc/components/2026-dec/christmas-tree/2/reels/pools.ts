@@ -39,5 +39,18 @@ export const pools = {
     "나무는 그대로인데 사람만 바뀜",
     "half kim half trump is cursed",
   ],
+  musk: [
+    "넷째는 일론이었네",
+    "to mars but make it christmas",
+    "트리에 파란 체크 붙여야 함",
+    "@{user} 머스크까지 나옴 ㅋㅋㅋㅋ",
+    "he bought the tree",
+    "머리카락이 제일 늦게 따라옴",
+    "trump to elon was too smooth",
+    "화성 가서도 캐럴 부를 듯",
+    "all four of them in one feed. cursed",
+    "입 벌릴 때 다 같이 벌리는 거 무서움",
+    "다음은 다시 저커버그",
+  ],
   any: ["😭😭😭", "💀", "ㅋㅋㅋㅋㅋㅋㅋㅋ", "@{user}", "🎄🎄🎄", "알고리즘 무섭다", "merry christmas i guess", "real", "이게 뭐야", "저장", "help", "아 진짜 ㅋㅋㅋ"],
 } as const;

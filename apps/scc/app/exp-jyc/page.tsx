@@ -6,6 +6,7 @@ import { getSccNavigationItems } from "@/foundations/navigation/experiments";
 export const metadata: Metadata = {
   title: "Experiments — Jeanyoon Choi",
   description: "Experiments by Jeanyoon Choi.",
+  alternates: { canonical: "/" },
 };
 
 export default function ExpJycIndexPage() {

@@ -1,4 +1,4 @@
-// Builds the three relief heads on one mesh: node components/2026-dec/christmas-tree/2/build-model.mjs  (from apps/scc)
+// Builds the relief heads on one mesh: node components/2026-dec/christmas-tree/2/build-model.mjs  (from apps/scc)
 //
 // /1's builder gave each head its own points and triangles, so one could only replace another. Here
 // the three share every point and every triangle; only where a point lies, and what it shows of its
@@ -26,7 +26,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const here = import.meta.dirname;
-const FACES = ["zuckerberg", "kim", "trump"];
+const FACES = ["zuckerberg", "kim", "trump", "musk"];
 const OUT = path.resolve(here, "../../../../public/3d/christmas-tree/morph.json");
 
 const FILL_STEP = 30; // px between the points added over hair, ear and neck

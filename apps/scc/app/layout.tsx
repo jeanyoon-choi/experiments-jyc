@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import GoogleAnalytics from "@/components/analytics/google-analytics";
-import { siteAuthor, siteUrl } from "@/lib/site";
+import { siteAuthor, siteDescription, siteUrl } from "@/lib/site";
 import StyledComponentsRegistry from "@/lib/styled-components-registry";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "SCC",
-  description: "A localhost-first multi-device web artwork experiment!",
+  description: siteDescription,
+  openGraph: { type: "website", siteName: "SCC", description: siteDescription },
   authors: [{ name: siteAuthor }],
   creator: siteAuthor,
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
