@@ -30,7 +30,7 @@ export const goldfishFamilies: readonly GoldfishFamily[] = [
     key: "screen:simulation",
     area: "screen",
     label: "simulation",
-    members: ["screen/simulation/0", "screen/simulation/1", "screen/simulation/reference/agent-models"],
+    members: ["screen/simulation/0", "screen/simulation/1", "screen/simulation/2", "screen/simulation/3", "screen/simulation/reference/agent-models"],
   },
   {
     key: "screen:archive",

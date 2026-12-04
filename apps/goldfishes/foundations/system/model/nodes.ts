@@ -138,6 +138,13 @@ export const NODES: SystemNode[] = [
       },
       {
         text: both(
+          "simulation/2의 버블과 오브제에 2D 이미지 텍스처를 입혀 보는 실험 (노트 1128): 윤곽은 그대로, 그림은 버블 사이를 흐른다: 가장 많이 보내는 이웃의 그림이 차오르고, 맞닿은 버블의 그림은 경계 없이 이어진다. 작가의 판정은 아직 없다.",
+          "simulation/2's bubbles and objects with a 2D image texture to try (note 1128): the outlines stay, and pictures flow between bubbles: the largest sender's picture floods in, and touching bubbles' pictures join without a line. Not yet judged by the artist.",
+        ),
+        route: "screen/simulation/3",
+      },
+      {
+        text: both(
           "둘은 아직 한 화면이 아니다. M1–M9.1 가운데 작가가 받아들인 것은 없다.",
           "The two are not yet one screen. Of M1–M9.1 the artist accepted none.",
         ),

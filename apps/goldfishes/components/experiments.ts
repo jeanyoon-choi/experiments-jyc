@@ -341,6 +341,15 @@ export const goldfishExperiments: readonly GoldfishExperiment[] = [
     load: () => import("./screen/simulation/2"),
   },
   {
+    key: "screen/simulation/3",
+    area: "screen",
+    section: "dated",
+    date: "2026-12-04",
+    updated: "2026-12-04",
+    phrase: "simulation/2 with a 2D image texture to try: the bubbles keep their outlines and hold flat pictures that move as the model does — a bubble takes its sender's picture, which floods in, and touching bubbles' pictures run into one another",
+    load: () => import("./screen/simulation/3"),
+  },
+  {
     key: "screen/simulation/reference/agent-models",
     area: "screen",
     section: "dated",

@@ -5,6 +5,7 @@
 - Complete the requested work without unrelated redesigns or cleanup. Later requests are additive unless explicitly replacing earlier work. Make routine decisions; ask only when a missing choice materially changes scope or outcome.
 - Inspect `git status`; preserve others' modified/untracked work. Re-read shared files before surgical edits. Never revert, relocate, or finish another task's work unasked.
 - `apps/scc`, `apps/goldfishes`, `apps/six-sigma`, and `apps/xyt-cube` are experimental archives: use bounded, reversible trials and preserve baselines, stable routes, and useful failures. In `apps/scc`, prefer merging a variant into an existing experiment or exposing it as an option (original behavior as the default) over adding another numbered experiment; this is a preference, not a hard rule. `apps/c-val` and `apps/ddong-meong` are finished projects: maintain established behavior and presentation unless the user requests an extension.
+- A rejected try is a record, not a draft to overwrite (user, 2026-12-04, standing): when the user rejects or corrects a version, write it into that experiment's doc in the same change and keep doing so through the session — what the version was, the user's words on it, its captures, what was tried next — and never replace an earlier entry with the later one.
 - Navigation lists experiments by latest activity. When a request changes what an existing SCC, Goldfishes, six-sigma, or xyt-cube experiment does or means (new mechanism, option, model, or visual direction), set `updated: "<today ISO>"` on its navigation registry entry as part of that change; leave it for renames, moves, config, docs, refactors, lint, or small tuning. Do not backfill or audit other entries.
 - Keep six independent app roots. Routes stay thin; implementation/data/registries belong in the owning `components/` family, sockets in `apps/<owner>/socket/experiments/`, and notes in `apps/<owner>/docs/` (Goldfishes: each family's notes sit beside its code in `components/<family>/docs/`, a protocol's in its socket folder; `apps/goldfishes/docs/` holds only what belongs to no family).
 
@@ -47,12 +48,14 @@
 
 Goldfishes first: before any Goldfishes task beyond a fix inside one route, read its system map (`node apps/goldfishes/foundations/system/model/print.ts`, or `/system`). It is the origin the artist and every agent share.
 
+The artist's notes ("the notes", "the Google Docs/Drive notes", "최근 노트") are read from this machine, never from a Drive connector, which does not hold them: `ls -t /Users/jeongyoonchoi/Desktop/project/portfolio-v4/content/texts/entries/notes-*.json`, field `original`, latest first and whole; its page scans are `images` under that repository's `public/`. How to read them (which part is the artist's own, which an AI's transcription): [direction](apps/goldfishes/docs/direction.md#read-the-notes-first). Asked to read the notes, go there first; do not report them missing before that folder was listed.
+
 Start with target code and the app's `docs/README.md`; follow relevant links, not the entire archive. [Documentation map](docs/README.md) locates families.
 
 | Task | Required reference |
 | --- | --- |
 | Create/substantially change an SCC, Goldfishes, six-sigma, or xyt-cube experiment | [Tinkering](docs/foundations/tinkering.md) |
-| Goldfishes: the work's meaning, its system or logic, a new family | [Direction](apps/goldfishes/docs/direction.md), [the system map](apps/goldfishes/docs/system.md) (update its model when a part's status changes), then the artist's latest notes direction points to |
+| Goldfishes: the work's meaning, its system or logic, a new family | [Direction](apps/goldfishes/docs/direction.md), [the system map](apps/goldfishes/docs/system.md) (update its model when a part's status changes), then the artist's latest notes (below) |
 | New/materially redesigned UI | [Design](docs/foundations/design-guidelines.md) |
 | Routes, registries, component organization | [Structure](docs/harness/experiments.md) |
 | New rendering techniques/current references | [Rendering research](docs/harness/visual-rendering-research.md) |

@@ -8,11 +8,11 @@ Read this before any task that touches what the work means or how its system beh
 
 ## Read the notes first
 
-The artist writes in Google Docs; the notes are transcribed into the portfolio repository, which any agent on this machine can read:
+The artist writes in Google Docs; the notes are transcribed into the portfolio repository, which any agent on this machine can read: (When the artist says "the Drive notes" or "최근 노트", this folder is meant. A Drive connector does not show them.)
 
 - `/Users/jeongyoonchoi/Desktop/project/portfolio-v4/content/texts/entries/notes-YYYY-MM-DD-*.json`, field `original`. Read the latest dated ones first (`ls` the folder; do not rely on the list below staying current). In each, only the block under `핵심 정리` is the artist's own text; what follows `아래 내용: AI 번역, 부정확` is an AI's reading of handwriting and is unreliable. `[AI 추가 레퍼런스]` marks text an AI added.
 - `…/content/texts/GLOSSARY.md` for the artist's terms.
-- Entry points as of 2026-11-24: `notes-2026-11-23-how-to-create-a-bubble`, `-11-18-algorithm-pop-art` (the device diagram), `-11-15-heterogenous-simulation`, `-11-11-filter-bubble`, `-11-06-goldfishes`, `-10-20-goldfishes`.
+- Entry points as of 2026-12-04: `notes-2026-11-28-open-system` (the open system; p.7 and p.17: the 2D image texture test, built as [simulation/3](../components/screen/simulation/docs/3.md)), `-11-25-goldfishes-interaction`, `-11-23-how-to-create-a-bubble`, `-11-18-algorithm-pop-art` (the device diagram), `-11-15-heterogenous-simulation`, `-11-11-filter-bubble`, `-11-06-goldfishes`, `-10-20-goldfishes`.
 
 Do not copy the notes here. If a note and this file disagree, the note is right and this file is stale: fix it.
 
