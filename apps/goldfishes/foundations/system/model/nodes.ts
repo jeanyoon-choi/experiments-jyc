@@ -145,6 +145,13 @@ export const NODES: SystemNode[] = [
       },
       {
         text: both(
+          "simulation/3을 버블 300개, 그림 여섯 장(무리마다 한 장)으로 연 것: 그림 위의 빛을 네 가지로 오가며 보고, 기호는 전부(원)와 한 덩어리로 볼록한 절반(선별) 두 세트다. 작가의 판정은 아직 없다.",
+          "simulation/3 on 300 bubbles and six pictures, each over a whole group of bubbles: the light on the pictures in four ways to go between, and the signs as two sets, all of them or the half that are one plump body. Not yet judged by the artist.",
+        ),
+        route: "screen/simulation/4",
+      },
+      {
+        text: both(
           "둘은 아직 한 화면이 아니다. M1–M9.1 가운데 작가가 받아들인 것은 없다.",
           "The two are not yet one screen. Of M1–M9.1 the artist accepted none.",
         ),

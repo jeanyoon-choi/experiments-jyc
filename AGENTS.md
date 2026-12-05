@@ -55,6 +55,7 @@ Start with target code and the app's `docs/README.md`; follow relevant links, no
 | Task | Required reference |
 | --- | --- |
 | Create/substantially change an SCC, Goldfishes, six-sigma, or xyt-cube experiment | [Tinkering](docs/foundations/tinkering.md) |
+| Goldfishes: how a screen route looks or behaves (light, material, shape, rule) | [The lineage](apps/goldfishes/docs/lineage.md): what each version tried and the artist's verdict; add yours in the same change |
 | Goldfishes: the work's meaning, its system or logic, a new family | [Direction](apps/goldfishes/docs/direction.md), [the system map](apps/goldfishes/docs/system.md) (update its model when a part's status changes), then the artist's latest notes (below) |
 | New/materially redesigned UI | [Design](docs/foundations/design-guidelines.md) |
 | Routes, registries, component organization | [Structure](docs/harness/experiments.md) |

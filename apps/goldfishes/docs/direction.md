@@ -22,6 +22,8 @@ Goldfish are people; bubbles are platforms and their algorithms; a bubble carrie
 
 ## Where it stands (2026-11-18)
 
+Every version's line of descent, what was rejected in it and the rules that came out: [the lineage](./lineage.md).
+
 - **`bubble/` is the visual ground.** Materials, objects, the liquid morph, the goldfish and their deaths. Its logic is PageRank on purpose: a cheap engine that is already lively, there so the visuals could be worked on. Work in `bubble/` stays visual; do not "fix" its logic.
 - **`simulation/` is the logic**, begun 2026-11-18: the agents' rules on their own first, then on bubble's body. [simulation/0](../components/screen/simulation/docs/0.md) has the engine, what was measured and the next steps.
 - **`simulation/2` (2026-11-25, built and measured; not yet judged by the artist):** bubble/9 copied whole, its circulation kept, its dice taken out. What moves it then is bubble/6's own tiring started lower; a bubble that changes takes its neighbour's disposition and object; goldfish have a taste; new bubbles come only from a stroke. The disposition (note 1115) is one replaceable file of simple parameters. [What it is, what was measured, its shortfalls](../components/screen/simulation/docs/2.md).

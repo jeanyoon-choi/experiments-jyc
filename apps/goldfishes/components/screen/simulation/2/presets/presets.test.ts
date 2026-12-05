@@ -25,7 +25,7 @@ const ALL = [...MOVEMENT, ...LSD];
 /** A's members that write the movement alone, and those that are one of them in other colours (`resets`). */
 const PLAIN = MOVEMENT.filter((preset) => !preset.resets);
 const MIXES = MOVEMENT.filter((preset) => preset.resets);
-const [GOLDFISH, CLOCK, NIGHT, LARGE, PASTEL] = MOVEMENT as [Preset, Preset, Preset, Preset, Preset];
+const [GOLDFISH, CLOCK, NIGHT, LARGE, PASTEL, PINK] = MOVEMENT as [Preset, Preset, Preset, Preset, Preset, Preset];
 
 const apply = (state: PresetState, preset: Preset) => applyPreset(state, preset, BASE);
 const match = (state: PresetState) => matchPreset(state, FAMILIES, BASE);
@@ -49,15 +49,16 @@ const RECORDED: Record<string, string> = {
   a3: "2df203d15c2ba83f",
   a4: "0cefd254c49165be",
   a5: "abe71accc63739de",
+  a6: "e8cc811672d21a45",
   b1: "7b4429a458cf8ad4",
   b2: "e4a53694cfdfdf6f",
   b3: "dc0f3f156270bc88",
   b4: "bd904274ff2982e1",
 };
 
-test("the list is A1 … A5, B1 … B4, opening on A1", () => {
-  assert.deepEqual(ALL.map((preset) => preset.label), ["A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4"]);
-  assert.deepEqual(ALL.map((preset) => preset.name), ["금붕어", "시계 출렁", "밤 도시", "크게 쏠림", "파스텔", "무지개", "푸른 금속", "초록 바닥", "노랑 바닥"]);
+test("the list is A1 … A6, B1 … B4, opening on A1", () => {
+  assert.deepEqual(ALL.map((preset) => preset.label), ["A1", "A2", "A3", "A4", "A5", "A6", "B1", "B2", "B3", "B4"]);
+  assert.deepEqual(ALL.map((preset) => preset.name), ["금붕어", "시계 출렁", "밤 도시", "크게 쏠림", "파스텔", "분홍 단색", "무지개", "푸른 금속", "초록 바닥", "노랑 바닥"]);
   assert.equal(match(opening()), GOLDFISH);
   assert.equal(opening().visual.area, 1);
   assert.equal(opening().objects.facing, 2);
@@ -152,8 +153,16 @@ test("A3 and A5 are their export whole: the member before them, under a look fro
   for (const state of [night, pastel]) assert.equal(state.objects.portions, OBJECT_DEFAULTS.portions);
 });
 
-test("A3 and A5 carry nothing over, from any preset, and the member after them gets the look back", () => {
-  assert.deepEqual(MIXES, [NIGHT, PASTEL]);
+test("A6 is A5 with 섞음 off: one coat, 일론 머스크 for a room, on black; the heads uncoloured", () => {
+  const pink = apply(opening(), PINK);
+  assert.deepEqual({ ...pink.rates }, { ...apply(opening(), LARGE).rates });
+  assert.deepEqual(pink.visual, { ...apply(opening(), PASTEL).visual, background: [0, 0, 0], coating: PINK.patch.visual!.coating, coatingMix: 0, photo: 6 });
+  assert.deepEqual({ ...pink.objects }, { ...apply(opening(), PASTEL).objects });
+  assert.equal(pink.objects.faceColour, 0);
+});
+
+test("A3, A5 and A6 carry nothing over, from any preset, and the member after them gets the look back", () => {
+  assert.deepEqual(MIXES, [NIGHT, PASTEL, PINK]);
   for (const mix of MIXES) {
     for (const before of ALL) assert.deepEqual(slices(apply(apply(opening(), before), mix)), slices(apply(opening(), mix)), `${before.label} → ${mix.label}`);
     for (const a of PLAIN) {

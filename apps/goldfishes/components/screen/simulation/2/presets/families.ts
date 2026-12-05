@@ -19,9 +19,10 @@ export function presetFamilies(base: PresetSlices): readonly PresetFamily[] {
    *   A2 시계 출렁 — A1 on the clock that never quite sets (bubble/9b's);
    *   A3 밤 도시   — A2 in other colours: 섞음 greyed, under the night city;
    *   A4 크게 쏠림 — A1 with larger objects and the rank concentrated;
-   *   A5 파스텔    — A4 in other colours: 섞음 pale, under the loft, on white.
+   *   A5 파스텔    — A4 in other colours: 섞음 pale, under the loft, on white;
+   *   A6 분홍 단색 — A5 with 섞음 off: one pink coat, 일론 머스크 for a room, on black.
    * A1, A2 and A4 write only the values of MOVEMENT (every key of it): everything else stays as it is — the material
-   * and look, the objects chosen, the fish and their count. A3 and A5 are their movement whole under a look that
+   * and look, the objects chosen, the fish and their count. A3, A5 and A6 are their movement whole under a look that
    * starts from the opening's (`resets`), so each is its export whatever was chosen before, and the member chosen
    * after it gets the look back. Everything that is code and not a value (흐름 버블, 물듦, how a retarget carries its
    * melt …) is bubble/9's in all of them. bubble/8's values (시계 굳음, the first A1) were taken out on 2026-11-24;
@@ -77,6 +78,11 @@ export function presetFamilies(base: PresetSlices): readonly PresetFamily[] {
     // The coats pale (H +19, S 0.86, L 0.89) under the loft at 1, 이웃 반사 1, on white as saved. Two files of the same
     // values. (bubble-9-2026-11-22T11-21-48-632Z.json, …T11-30-30-931Z.json)
     recoloured("a5", "A5", "파스텔", large, { background: [1, 1, 1], mixHue: 19, mixSaturation: 0.86, mixLightness: 0.89, photo: 0, photoStrength: 1, neighbourReflection: 1 }),
+    // The raft the user recorded on 2026-11-25 (23:21, simulation/2): every coat one dusty pink among the chrome, gold
+    // and hide, the room 일론 머스크 (the portrait mirrored in the metals; the heads themselves uncoloured, as in every
+    // member), on black. A5 with 섞음 off; its H · S · L stay and do nothing while it is off. The coat was matched to
+    // the screenshot in the browser, not taken from a saved value (simulation/docs/2.md "A6").
+    recoloured("a6", "A6", "분홍 단색", large, { background: [0, 0, 0], coating: [0.741, 0.451, 0.451], coatingMix: 0, mixHue: 19, mixSaturation: 0.86, mixLightness: 0.89, photo: 6, photoStrength: 1, neighbourReflection: 1 }),
   ];
 
   /**

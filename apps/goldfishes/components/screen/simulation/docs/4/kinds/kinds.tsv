@@ -1,0 +1,292 @@
+group	kind	label	sub	pieces	holes	solidity	default
+tech	sparkle	AI 반짝이		1	0	0.535	on
+tech	cloud	클라우드		1	0	0.967	on
+tech	gpu	GPU		1	0	0.941	on
+tech	robot	로봇 (머리)		1	0	0.866	off
+tech	humanoid	휴머노이드 로봇		1	0	0.638	on
+tech	robotDog	로봇개		1	0	0.520	on
+tech	roadster	테슬라 로드스터		1	1	0.868	off
+tech	headset	VR 헤드셋		1	1	0.677	on
+tech	ape	원숭이 JPEG		1	0	0.957	off
+tech	rocket	로켓		1	0	0.731	on
+tech	chat	챗봇 말풍선		1	0	0.956	off
+tech	spinner	로딩 스피너		12	0	0.250	on
+sns	heart	하트		1	0	0.973	on
+sns	like	좋아요		1	0	0.854	on
+sns	comment	댓글		1	0	0.945	off
+logo	claude	Claude		1	0	0.515	on
+logo	openai	OpenAI		1	7	0.493	on
+logo	gemini	Gemini		1	0	0.505	on
+logo	deepseek	DeepSeek		1	2	0.643	on
+logo	apple	Apple		2	0	0.839	on
+logo	meta	Meta		1	2	0.501	on
+logo	nvidia	NVIDIA		3	0	0.691	on
+logo	x	X		1	1	0.256	on
+logo	tesla	Tesla		2	0	0.480	on
+logo	windows	Windows		4	0	0.890	on
+logo	instagram	Instagram		3	2	0.449	on
+logo	tiktok	TikTok		1	0	0.625	on
+logo	bitcoin	Bitcoin		3	1	0.813	on
+logo	android	Android		1	2	0.735	on
+currency	dollar	$ 달러		1	2	0.780	on
+currency	euro	€ 유로		1	0	0.687	on
+currency	pound	£ 파운드		1	0	0.628	on
+currency	yen	¥ 엔·위안		1	0	0.673	on
+currency	won	₩ 원		1	1	0.739	on
+currency	bitcoinSign	₿ 비트코인		1	2	0.762	on
+currency	rupee	₹ 루피		1	0	0.757	on
+currency	ruble	₽ 루블		1	1	0.696	on
+ui	uiBell	알림 종	알림·소셜	2	0	0.824	on
+ui	uiHeart	좋아요	알림·소셜	1	0	0.972	on
+ui	uiThumbUp	추천	알림·소셜	2	0	0.803	on
+ui	uiThumbDown	비추천	알림·소셜	2	0	0.803	on
+ui	uiChatBubble	채팅	알림·소셜	1	0	0.917	on
+ui	uiBookmark	저장	알림·소셜	1	0	0.917	on
+ui	uiVerified	인증 배지	알림·소셜	1	1	0.799	on
+ui	uiAt	멘션 @	알림·소셜	1	1	0.504	on
+ui	uiHashtag	해시태그 #	알림·소셜	1	1	0.491	on
+ui	uiPlay	재생	미디어	1	0	0.991	on
+ui	uiPause	일시정지	미디어	2	0	0.664	on
+ui	uiVolume	볼륨	미디어	3	0	0.600	on
+ui	uiMic	마이크	미디어	2	0	0.627	on
+ui	uiCamera	카메라	미디어	2	1	0.846	on
+ui	uiVideocam	비디오	미디어	1	0	0.920	on
+ui	uiWifi	와이파이	시스템	3	0	0.566	on
+ui	uiSignal	신호	시스템	3	0	0.547	on
+ui	uiBatteryFull	배터리	시스템	1	0	0.974	on
+ui	uiBatteryCharging	충전 중	시스템	2	0	0.703	on
+ui	uiLock	잠금	시스템	1	2	0.833	on
+ui	uiPower	전원	시스템	2	0	0.341	on
+ui	uiSettings	설정	시스템	1	1	0.721	on
+ui	uiAirplane	비행기 모드	시스템	1	0	0.595	on
+ui	uiLocation	위치	시스템	1	1	0.938	on
+ui	uiHome	홈	탐색·입력	1	0	0.879	on
+ui	uiSearch	검색	탐색·입력	1	1	0.455	on
+ui	uiClose	닫기	탐색·입력	1	0	0.349	on
+ui	uiAdd	추가	탐색·입력	1	0	0.415	on
+ui	uiCheck	확인	탐색·입력	1	0	0.515	on
+ui	uiToggle	토글 스위치	탐색·입력	1	0	0.995	on
+ui	uiCart	장바구니	커머스	3	0	0.587	on
+ui	uiBag	쇼핑백	커머스	1	3	0.911	on
+ui	uiPriceTag	가격표	커머스	1	1	0.968	on
+ui	uiShipping	배송	커머스	1	3	0.847	on
+ui	uiClock	시계	시간·상태	1	1	0.928	on
+ui	uiCalendar	캘린더	시간·상태	7	1	0.589	on
+ui	uiHourglass	모래시계	시간·상태	1	1	0.594	on
+ui	uiSpinner	로딩 스피너 (iOS)	시간·상태	8	0	0.354	on
+ui	uiWarning	경고	시간·상태	1	2	0.927	on
+ui	uiInfo	정보	시간·상태	1	2	0.947	on
+ui	uiHelp	도움말	시간·상태	1	2	0.904	on
+ui	uiCursor	화살표 커서	커서·손	1	0	0.690	on
+ui	uiPointer	포인터 손	커서·손	1	0	0.746	on
+ui	uiGrab	잡는 손	커서·손	1	0	0.744	on
+ui	uiFolder	폴더	파일	1	0	0.971	on
+ui	uiImage	이미지	파일	1	1	0.904	on
+ui	uiLink	링크	파일	3	0	0.543	on
+ui	uiAttach	첨부	파일	1	0	0.640	on
+ui	uiCloud	클라우드	파일	1	0	0.976	on
+ui	uiTrash	휴지통	파일	1	2	0.791	on
+ui	uiSave	저장 (플로피)	파일	1	2	0.791	on
+apps	appInstagram	인스타그램	SNS	3	2	0.449	on
+apps	appFacebook	페이스북	SNS	1	0	0.592	on
+apps	appThreads	스레드	SNS	1	1	0.489	on
+apps	appX	X	SNS	1	1	0.256	on
+apps	appSnapchat	스냅챗	SNS	1	0	0.836	on
+apps	appPinterest	핀터레스트	SNS	1	0	0.734	on
+apps	appReddit	레딧	SNS	1	3	0.734	on
+apps	appBluesky	블루스카이	SNS	1	0	0.763	on
+apps	appBereal	비리얼	SNS	7	6	0.479	on
+apps	appTinder	틴더	SNS	1	0	0.918	on
+apps	appWhatsapp	왓츠앱	메신저	2	1	0.401	on
+apps	appMessenger	메신저	메신저	1	1	0.854	on
+apps	appTelegram	텔레그램	메신저	1	0	0.839	on
+apps	appDiscord	디스코드	메신저	1	2	0.818	on
+apps	appSignal	시그널	메신저	17	0	0.776	on
+apps	appViber	바이버	메신저	5	1	0.390	on
+apps	appMessages	메시지	메신저	1	0	0.958	on
+apps	appYoutube	유튜브	영상·음악	1	1	0.937	on
+apps	appTiktok	틱톡	영상·음악	1	0	0.702	on
+apps	appNetflix	넷플릭스	영상·음악	3	0	0.818	on
+apps	appSpotify	스포티파이	영상·음악	1	3	0.812	on
+apps	appAppleMusic	Apple Music	영상·음악	1	0	0.490	on
+apps	appSoundcloud	사운드클라우드	영상·음악	8	0	0.723	on
+apps	appShazam	샤잠	영상·음악	2	0	0.702	on
+apps	appAppleTv	Apple TV	영상·음악	4	0	0.512	on
+apps	appPodcasts	팟캐스트	영상·음악	4	0	0.494	on
+apps	appCrunchyroll	크런치롤	영상·음악	2	0	0.729	on
+apps	appPaypal	페이팔	결제·금융	2	0	0.677	on
+apps	appVenmo	벤모	결제·금융	1	0	0.827	on
+apps	appCashapp	캐시앱	결제·금융	1	0	0.616	on
+apps	appRevolut	레볼루트	결제·금융	2	0	0.593	on
+apps	appKlarna	클라르나	결제·금융	3	0	0.530	on
+apps	appWise	와이즈	결제·금융	1	0	0.603	on
+apps	appNubank	누뱅크	결제·금융	4	0	0.526	on
+apps	appPicpay	픽페이	결제·금융	3	1	0.510	on
+apps	appBinance	바이낸스	결제·금융	5	0	0.601	on
+apps	appRobinhood	로빈후드	결제·금융	3	0	0.719	on
+apps	appEbay	이베이	쇼핑·배달	1	3	0.424	on
+apps	appEtsy	엣시	쇼핑·배달	1	0	0.382	on
+apps	appTarget	타깃	쇼핑·배달	2	1	0.673	on
+apps	appVinted	빈티드	쇼핑·배달	1	0	0.749	on
+apps	appMcdonalds	맥도날드	쇼핑·배달	1	0	0.409	on
+apps	appDoordash	도어대시	쇼핑·배달	1	0	0.821	on
+apps	appUberEats	우버이츠	쇼핑·배달	8	3	0.394	on
+apps	appDeliveroo	딜리버루	쇼핑·배달	1	2	0.822	on
+apps	appIfood	아이푸드	쇼핑·배달	3	0	0.597	on
+apps	appUber	우버	생활·이동	4	2	0.414	on
+apps	appLyft	리프트	생활·이동	3	0	0.650	on
+apps	appAirbnb	에어비앤비	생활·이동	1	2	0.387	on
+apps	appBooking	부킹닷컴	생활·이동	2	2	0.630	on
+apps	appWaze	웨이즈	생활·이동	1	0	0.948	on
+apps	appStrava	스트라바	생활·이동	2	0	0.605	on
+apps	appDuolingo	듀오링고	생활·이동	7	0	0.683	on
+apps	appTripadvisor	트립어드바이저	생활·이동	3	3	0.616	on
+apps	appGoogle	구글	구글	1	0	0.489	on
+apps	appChrome	크롬	구글	4	0	0.856	on
+apps	appGmail	지메일	구글	1	0	0.656	on
+apps	appMaps	구글 지도	구글	5	0	0.758	on
+apps	appDrive	구글 드라이브	구글	3	0	0.801	on
+apps	appMeet	구글 미트	구글	6	0	0.760	on
+apps	appCalendar	구글 캘린더	구글	8	0	0.726	on
+apps	appPlay	구글 플레이	구글	4	0	0.785	on
+apps	appAppStore	App Store	애플·생산성	3	0	0.466	on
+apps	appSafari	사파리	애플·생산성	2	1	0.874	on
+apps	appNotion	노션	애플·생산성	2	2	0.540	on
+apps	appDropbox	드롭박스	애플·생산성	5	0	0.622	on
+apps	appChatgpt	ChatGPT	AI	1	7	0.484	on
+apps	appGemini	제미나이	AI	1	0	0.677	on
+apps	appClaude	클로드	AI	1	0	0.515	on
+apps	appPerplexity	퍼플렉시티	AI	1	6	0.341	on
+apps	appDeepseek	딥시크	AI	1	2	0.646	on
+apps	appGrok	그록	AI	2	0	0.376	on
+apps	appCopilot	코파일럿	AI	2	0	0.809	on
+apps	appDoubao	더우바오	AI	1	1	0.702	on
+apps	appKimi	키미	AI	2	0	0.431	on
+apps	appQwen	큐원	AI	3	0	0.678	on
+apps	appWechat	위챗	중국	2	4	0.852	on
+apps	appAlipay	알리페이	중국	1	1	0.421	on
+apps	appDouyin	더우인	중국	1	0	0.702	on
+apps	appMeituan	메이퇀	중국	3	1	0.513	on
+apps	appXiaohongshu	샤오홍슈	중국	8	1	0.544	on
+apps	appBilibili	빌리빌리	중국	3	1	0.453	on
+apps	appKuaishou	콰이쇼우	중국	2	4	0.518	on
+apps	appZhihu	즈후	중국	2	1	0.397	on
+apps	appBaidu	바이두	중국	6	2	0.602	on
+apps	appNeteaseMusic	왕이윈뮤직	중국	1	1	0.541	on
+apps	appKakaotalk	카카오톡	한국·일본	2	4	0.792	on
+apps	appNaver	네이버	한국·일본	1	0	0.800	on
+apps	appLine	라인	한국·일본	1	4	0.834	on
+apps	appWebtoon	웹툰	한국·일본	3	7	0.676	on
+apps	appPhonepe	폰페	인도·동남아	1	1	0.618	on
+apps	appPaytm	페이티엠	인도·동남아	5	2	0.623	on
+apps	appSwiggy	스위기	인도·동남아	1	0	0.909	on
+apps	appZomato	조마토	인도·동남아	6	3	0.589	on
+apps	appGrab	그랩	인도·동남아	10	0	0.366	on
+apps	appGojek	고젝	인도·동남아	2	0	0.758	on
+apps	appShopee	쇼피	인도·동남아	1	2	0.817	on
+apps	appRoblox	로블록스	게임	1	1	0.913	on
+apps	appSteam	스팀	게임	3	1	0.726	on
+apps	appPlaystation	플레이스테이션	게임	3	0	0.612	on
+apps	appEpicGames	에픽게임즈	게임	2	10	0.745	on
+apps	appTwitch	트위치	게임	1	2	0.841	on
+ai	aiAnthropic	Anthropic	연구소·모델	2	1	0.650	on
+ai	aiMistral	Mistral AI	연구소·모델	1	0	0.640	on
+ai	aiXai	xAI	연구소·모델	4	0	0.542	on
+ai	aiCohere	Cohere	연구소·모델	3	0	0.823	on
+ai	aiDeepMind	Google DeepMind	연구소·모델	2	0	0.795	on
+ai	aiInflection	Inflection AI	연구소·모델	1	0	0.493	on
+ai	aiLiquid	Liquid AI	연구소·모델	3	0	0.706	on
+ai	aiReflection	Reflection AI	연구소·모델	2	1	0.560	on
+ai	aiAi2	Ai2	오픈 모델	4	0	0.618	on
+ai	aiAlephAlpha	Aleph Alpha	오픈 모델	5	0	0.487	on
+ai	aiEssential	Essential AI	오픈 모델	1	2	0.629	on
+ai	aiInception	Inception Labs	오픈 모델	2	0	0.639	on
+ai	aiGroq	Groq	인프라·클라우드	1	0	0.539	on
+ai	aiCrusoe	Crusoe	인프라·클라우드	1	0	0.992	on
+ai	aiNebius	Nebius	인프라·클라우드	3	0	0.515	on
+ai	aiTogether	Together AI	인프라·클라우드	1	4	0.838	on
+ai	aiBaseten	Baseten	인프라·클라우드	3	0	0.534	on
+ai	aiHyperbolic	Hyperbolic	인프라·클라우드	5	0	0.467	on
+ai	aiHuggingFace	Hugging Face	추론·API	1	0	0.968	on
+ai	aiFal	fal	추론·API	1	1	0.501	on
+ai	aiOpenRouter	OpenRouter	추론·API	1	1	0.722	on
+ai	aiNovita	Novita AI	추론·API	1	0	0.763	on
+ai	aiFriendli	FriendliAI	추론·API	4	0	0.675	on
+ai	aiAnyscale	Anyscale	추론·API	6	0	0.534	on
+ai	aiLangChain	LangChain	프레임워크·데이터	4	0	0.614	on
+ai	aiLlamaIndex	LlamaIndex	프레임워크·데이터	1	0	0.628	on
+ai	aiCrewAi	CrewAI	프레임워크·데이터	1	0	0.980	on
+ai	aiQdrant	Qdrant	프레임워크·데이터	2	0	0.705	on
+ai	aiJina	Jina AI	프레임워크·데이터	2	0	0.775	on
+ai	aiCursor	Cursor	개발 도구·에이전트	1	1	0.706	on
+ai	aiWindsurf	Windsurf	개발 도구·에이전트	1	0	0.446	on
+ai	aiLovable	Lovable	개발 도구·에이전트	1	0	0.957	on
+ai	aiReplit	Replit	개발 도구·에이전트	3	0	0.606	on
+ai	aiDevin	Devin	개발 도구·에이전트	3	0	0.680	on
+ai	aiCline	Cline	개발 도구·에이전트	1	2	0.788	on
+ai	aiMagic	Magic	개발 도구·에이전트	2	0	0.697	on
+ai	aiAmp	Amp	개발 도구·에이전트	3	0	0.566	on
+ai	aiRunway	Runway	영상·이미지	1	3	0.637	on
+ai	aiPika	Pika	영상·이미지	1	0	0.909	on
+ai	aiLuma	Luma AI	영상·이미지	1	0	0.797	on
+ai	aiIdeogram	Ideogram	영상·이미지	4	3	0.543	on
+ai	aiKrea	Krea	영상·이미지	4	0	0.782	on
+ai	aiRecraft	Recraft	영상·이미지	1	1	0.736	on
+ai	aiBfl	Black Forest Labs	영상·이미지	1	0	0.636	on
+ai	aiStability	Stability AI	영상·이미지	2	0	0.538	on
+ai	aiHedra	Hedra	영상·이미지	6	0	0.693	on
+ai	aiElevenLabs	ElevenLabs	음성·음악	2	0	0.713	on
+ai	aiSuno	Suno	음성·음악	1	0	0.781	on
+ai	aiUdio	Udio	음성·음악	3	0	0.624	on
+ai	aiLiveKit	LiveKit	음성·음악	6	0	0.471	on
+ai	aiCoqui	Coqui	음성·음악	5	4	0.416	on
+ai	aiPoe	Poe	업무·검색	5	1	0.532	on
+ai	aiManus	Manus	업무·검색	4	1	0.533	on
+ai	aiNotion	Notion	업무·검색	2	2	0.537	on
+ai	aiMonica	Monica	업무·검색	1	0	0.995	on
+ai	aiKagi	Kagi	업무·검색	1	1	0.644	on
+ai	aiPhind	Phind	업무·검색	1	1	0.565	on
+ai	aiPi	Pi	업무·검색	1	1	0.667	on
+ai	aiDeepL	DeepL	업무·검색	1	2	0.887	on
+ai	aiElevenX	11x	업무·검색	1	0	0.725	on
+ai	aiMoonshot	Moonshot AI	중국·아시아 연구소	5	0	0.672	on
+ai	aiQwen	Qwen	중국·아시아 연구소	3	0	0.678	on
+ai	aiBaichuan	Baichuan	중국·아시아 연구소	4	0	0.722	on
+ai	aiZeroOne	01.AI	중국·아시아 연구소	4	0	0.323	on
+ai	aiSkywork	Skywork	중국·아시아 연구소	2	0	0.708	on
+ai	aiSenseNova	SenseNova	중국·아시아 연구소	2	0	0.745	on
+ai	aiSiliconFlow	SiliconFlow	중국·아시아 연구소	1	0	0.748	on
+ai	aiHailuo	Hailuo AI	중국·아시아 앱	1	1	0.711	on
+ai	aiKling	Kling AI	중국·아시아 앱	1	1	0.607	on
+ai	aiVidu	Vidu	중국·아시아 앱	1	0	0.551	on
+ai	aiPixVerse	PixVerse	중국·아시아 앱	1	0	0.894	on
+ai	aiKimi	Kimi	중국·아시아 앱	2	0	0.432	on
+ai	aiDoubao	Doubao	중국·아시아 앱	1	1	0.702	on
+ai	aiUpstage	Upstage	중국·아시아 앱	11	0	0.417	on
+ai	aiFirecrawl	Firecrawl	YC	1	0	0.709	on
+ai	aiGreptile	Greptile	YC	4	0	0.625	on
+ai	aiAssemblyAi	AssemblyAI	YC	1	0	0.664	on
+ai	aiDeepgram	Deepgram	YC	1	0	0.719	on
+ai	aiUnsloth	Unsloth	YC	1	0	0.994	on
+ai	aiMintlify	Mintlify	YC	1	0	0.715	on
+ai	aiSync	sync.	YC	5	0	0.553	on
+slop	slopHand	손가락 일곱 개	망가진 해부	1	0	0.765	on
+slop	slopHorse	다리 여섯 개 말	망가진 해부	1	1	0.646	on
+slop	slopShrimpJesus	새우 예수	페이스북 · 바이럴 이미지	1	1	0.558	on
+slop	slopPufferPope	패딩 입은 교황	페이스북 · 바이럴 이미지	1	0	0.821	on
+slop	slopTralalero	트랄랄레로 트랄랄라	이탈리안 브레인롯	1	0	0.608	on
+slop	slopBombardiro	봄바르디로 크로코딜로	이탈리안 브레인롯	1	1	0.579	on
+slop	slopTungTung	퉁 퉁 퉁 사후르	이탈리안 브레인롯	1	0	0.547	on
+slop	slopBallerina	발레리나 카푸치나	이탈리안 브레인롯	1	2	0.556	on
+slop	slopLirili	리릴리 라릴라	이탈리안 브레인롯	1	1	0.730	on
+slop	slopVacaSaturno	라 바카 사투르노 사투르니타	이탈리안 브레인롯	1	2	0.591	on
+slop	slopBoneca	보네카 암발라부	이탈리안 브레인롯	1	1	0.767	on
+slop	slopFrigoCamelo	프리고 카멜로	이탈리안 브레인롯	2	1	0.629	on
+slop	slopChimpanzini	침판지니 바나니니	이탈리안 브레인롯	1	0	0.678	on
+slop	slopSpaghetti	스파게티 (윌 스미스)	영상 슬롭	1	0	0.743	on
+slop	slopKangaroo	탑승권 든 캥거루	영상 슬롭	1	0	0.453	on
+slop	slopBunnies	트램펄린 토끼	영상 슬롭	1	0	0.752	on
+slop	slopGlassFruit	유리 과일 썰기	영상 슬롭	3	0	0.602	on
+slop	slopBigfoot	빅풋 브이로그	영상 슬롭	1	1	0.582	on
+slop	slopTrough	여물통의 돼지	슬롭이라는 말	1	1	0.783	on
+slop	slopGluePizza	접착제 피자	슬롭이라는 말	1	0	0.593	on
