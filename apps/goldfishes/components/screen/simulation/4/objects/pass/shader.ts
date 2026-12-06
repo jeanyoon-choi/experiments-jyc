@@ -16,7 +16,7 @@ layout(location = 4) in vec4 near1;
 layout(location = 5) in vec4 near2;
 layout(location = 6) in vec4 near3;
 layout(location = 7) in vec4 turning; // its turn in the screen's plane (radians), the layers it flows from and to, how far
-layout(location = 8) in vec4 morph;   // x: how melted, 0–1; y: half the square it is drawn in (object units); z, w: the photographs (−1: none)
+layout(location = 8) in vec4 morph;   // x: how melted, 0–1; y: half the square it is drawn in (object units); z, w: unused
 layout(location = 9) in vec4 tint;    // 전파: a colour and how much of the coat it has taken
 layout(location = 10) in vec4 settle; // x: the sway and ripples' strength, y: the mirror's (morph.ts motion); z, w: extra mip levels for the from and to layers while they sharpen into a finer tier (tiers.ts)
 uniform vec2 frame;
@@ -31,7 +31,6 @@ flat out vec4 colouring;
 flat out float detail;   // the finest mip level worth reading at this size
 flat out mat2 turn;
 flat out float radius;
-flat out vec2 scans;     // the photographs of the layers it flows from and to (유명인 얼굴), −1 none
 flat out vec4 motion;    // sway, sheen (morph.ts motion), the from and to layers' extra blur (tiers.ts blurOf)
 flat out vec3 winner;    // which instance this is, as the first pass writes it (two bytes, and 1: an object)
 void main() {
@@ -51,7 +50,6 @@ void main() {
   seed = bubble.w;
   flow = vec4(turning.yzw, morph.x);
   colouring = tint;
-  scans = morph.zw;
   motion = settle;
   radius = r;
   // Texels of the field per device pixel.
@@ -73,11 +71,10 @@ flat in vec4 colouring;
 flat in float detail;
 flat in mat2 turn;
 flat in float radius;
-flat in vec2 scans;
 flat in vec4 motion;
 flat in vec3 winner;
 // The fields' tiers (tiers.ts): 64² (every kind), 128², 256², 512² (pools); the membranes' 32², 64², and 128² for
-// the 256² pool's slots then the 512² pool's; the paints' (a face's photograph) 32²–256².
+// the 256² pool's slots then the 512² pool's.
 uniform sampler2DArray fields0;
 uniform sampler2DArray fields1;
 uniform sampler2DArray fields2;
@@ -85,13 +82,7 @@ uniform sampler2DArray fields3;
 uniform sampler2DArray membranes0;
 uniform sampler2DArray membranes1;
 uniform sampler2DArray membranes2;
-uniform sampler2DArray paints0;
-uniform sampler2DArray paints1;
-uniform sampler2DArray paints2;
-uniform sampler2DArray paints3;
 uniform float midSlots;
-uniform float faceColour;
-uniform float brand;
 uniform float size;
 uniform float puff;
 uniform float soften;
@@ -131,45 +122,6 @@ float membraneAt(vec2 p, float lod) {
   vec2 uv = p / ${(2 * FIELD_EXTENT).toFixed(2)} + 0.5;
   float m = lod - 2.0;
   return mix(membraneOf(uv, flow.x, m + motion.z), membraneOf(uv, flow.y, m + motion.w), clamp(flow.z, 0.0, 1.0));
-}
-
-// A paint at an address (tier × 4096 + slot), at the mip lod of the full 512² field (the full paint is 256²).
-vec4 paintOf(vec2 uv, float address, float lod) {
-  if (address >= ${3 * ADDRESS_TIER}.0) return textureLod(paints3, vec3(uv, address - ${3 * ADDRESS_TIER}.0), lod - 1.0);
-  if (address >= ${2 * ADDRESS_TIER}.0) return textureLod(paints2, vec3(uv, address - ${2 * ADDRESS_TIER}.0), lod - 2.0);
-  if (address >= ${ADDRESS_TIER}.0) return textureLod(paints1, vec3(uv, address - ${ADDRESS_TIER}.0), lod - 3.0);
-  return textureLod(paints0, vec3(uv, address), lod - 4.0);
-}
-
-// One layer's paint, weighted by w (its share of the morph) and by its control: a face's photograph by 얼굴 사진 색
-// (all of it, its colours carried past its outline).
-void paintInto(vec2 uv, float scan, float w, float lod, inout vec4 sum) {
-  if (w <= 0.0) return;
-  // The "own" arm (a paint of a catalogue kind's own colours, weighted by 브랜드 색) is never taken: no bake makes
-  // such a paint any more. It stays word for word: without it the compiled shader's arithmetic comes out a little
-  // differently, and 0.03% of 맥시멀 믹스's pixels moved by up to 21/255 (pixel-compared, 2026-11-18).
-  bool own = scan >= 16384.0;
-  vec4 t = paintOf(uv, own ? scan - 16384.0 : scan, lod);
-  float k = w * (own ? brand : faceColour);
-  sum += vec4(k * t.rgb, k * (own ? t.a : 1.0));
-}
-
-// Its paint (유명인 얼굴: its photograph over its field's frame, as a 3D scan's texture), weighted by the share of
-// the morph its layer has; rgb premultiplied, a how much of it is paint.
-vec4 scanAt(vec2 p, float lod, float settled) {
-  vec2 uv = p / ${(2 * FIELD_EXTENT).toFixed(2)} + 0.5;
-  vec4 sum = vec4(0.0);
-  if (scans.x >= 0.0) paintInto(uv, scans.x, 1.0 - settled, lod, sum);
-  if (scans.y >= 0.0) paintInto(uv, scans.y, settled, lod, sum);
-  return sum;
-}
-
-// Its own colour: the coat, or where it is painted its paint over it (얼굴 사진 색).
-vec3 ownColourOf(vec2 p, float lod, float settled, out float scanned) {
-  vec3 coat = coatOf(seed);
-  vec4 scan = scanAt(p, lod, settled);
-  scanned = scan.a;
-  return coat * (1.0 - scan.a) + scan.rgb;
 }
 
 // The outline's distance, blended between the two fields.
@@ -287,9 +239,8 @@ void main() {
     sf.nS = surfaceNormal;
     sf.turn = turnLight;
     sf.facing = facing;
-    float scanned;
-    sf.albedo = mix(ownColourOf(p, lod, settled, scanned), colouring.rgb, colouring.a);
-    sf.dyed = max(colouring.a, scanned);
+    sf.albedo = mix(coatOf(seed), colouring.rgb, colouring.a);
+    sf.dyed = colouring.a;
     sf.occlusion = clamp(1.0 - 1.8 * hollow, 0.0, 1.0);
     sf.grainAt = vec3(p * 140.0, seed * 13.0);
     sf.q = p;
@@ -325,9 +276,8 @@ void main() {
     pixel = vec4(shadeMaterial(sf), sf.body);
     return;
   }
-  // 전파's strain or a logo's brand colour, over the page's own coat.
-  float scanned;
-  vec3 coat = mix(ownColourOf(p, lod, settled, scanned), colouring.rgb, colouring.a);
+  // 전파's strain over the page's own coat.
+  vec3 coat = mix(coatOf(seed), colouring.rgb, colouring.a);
   vec3 reflected = envAt(o, turnLight * toWorld(dir), rough);
   vec3 reflectedClear = clearcoat > 0.0 ? envAt(o, turnLight * toWorld(dir), rough * 0.3) : reflected;
   float nearest = 1e9;
@@ -359,8 +309,7 @@ void main() {
     reflectedClear = mix(reflectedClear, other, neighbourReflection * (1.0 - smoothstep(0.3, 1.0, rough * 0.3)) * square);
   }
   coat = mix(coat, vec3(0.86, 0.87, 0.88), bare);
-  // A face's photograph is its surface's own colour (a scan's), not a metal's tint of the room: it is lacquer where it is scanned.
-  vec3 colour = liquidSurfaceOf(o, wn, facing, coat, reflected, reflectedClear, mix(mix(metalness, 0.0, 0.85 * scanned), 1.0, bare));
+  vec3 colour = liquidSurfaceOf(o, wn, facing, coat, reflected, reflectedClear, mix(metalness, 1.0, bare));
   pixel = vec4(filmic(colour * 1.25 * exposure), bodyId(seed, 1.0));
 }
 `;

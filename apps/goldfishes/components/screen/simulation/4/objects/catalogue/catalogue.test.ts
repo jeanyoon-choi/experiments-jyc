@@ -6,7 +6,7 @@ import type { CatalogueGroup } from "./types.ts";
 import { FIELD_SIZE } from "../fields/fields.ts";
 import { BASE_GROUPS, GROUPS, KIND, KINDS_OF, mergedCatalogue, OBJECT_KINDS, SUBGROUPS_OF } from "../kinds/groups.ts";
 import { groupBit, hashOf, kindIn, kindsInUse, OBJECT_DEFAULTS, onCount, pageKind, type ObjectParameters, withKinds } from "../kinds/parameters.ts";
-import { TIER_FIELD, TIER_MEMBRANE, TIER_PAINT, TIERS } from "../fields/tiers.ts";
+import { TIER_FIELD, TIER_MEMBRANE, TIERS } from "../fields/tiers.ts";
 
 const TILE = "M2 2H22V22H2Z";
 const SAMPLE: CatalogueGroup = {
@@ -43,24 +43,17 @@ test("catalogue groups register after bubble/5–8's: kinds with their making an
 test("catalogue kinds bake into fields without paint (one material); every tier's slice is the full chain's level", () => {
   for (const kind of SAMPLE.kinds.slice(0, 3)) {
     const started = performance.now();
-    const { field, albedo, paint } = bakeMake(kind.make);
+    const { field } = bakeMake(kind.make);
     const took = performance.now() - started;
     assert.ok(field.thickness > 0.02 && field.peak > 0.02, kind.id);
     assert.ok(field.data[1]! > 0, `${kind.id}: the field's border is outside`);
-    assert.equal(paint, null, kind.id);
-    if (albedo) {
-      // The tile is painted red, the square on it white.
-      const at = (128 * 256 + 128) * 4;
-      assert.deepEqual([...albedo.subarray(at, at + 4)], [255, 255, 255, 255]);
-    }
-    const tiers = tiersOf(field, albedo, TIERS);
+    const tiers = tiersOf(field, TIERS);
     for (const tier of tiers) {
       const side = TIER_FIELD[tier.tier];
       let texels = 0;
       for (let s = side; s >= 1; s /= 2) texels += s * s;
       assert.equal(tier.field.length, texels * 4);
       assert.equal(tier.membrane.length, (TIER_MEMBRANE[tier.tier] ** 2 * 4 - 1) / 3);
-      if (tier.paint) assert.equal(tier.paint.length, ((TIER_PAINT[tier.tier] ** 2 * 4 - 1) / 3) * 4);
     }
     // The 512² tier's first texel is the field's own (as a half float).
     const top = tiers[3]!.field;

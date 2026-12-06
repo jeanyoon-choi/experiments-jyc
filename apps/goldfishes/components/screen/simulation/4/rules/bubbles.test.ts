@@ -51,3 +51,14 @@ test("bubble/9's way: a bubble moves on to its own next object, as pageKind(page
   bubbles.moveOn(1, 3);
   assert.equal(bubbles.faceOf(1), 1 + 3 * 1.618);
 });
+
+test("a stroke's face is drawn at random: two strokes, and the first stroke of two visits, bring different faces", () => {
+  const visit = (values: number[]) => {
+    const bubbles = new Bubbles(() => values.shift() ?? 0);
+    return [bubbles.strokeFace(bubbles.begin(null)), bubbles.strokeFace(bubbles.begin(null))];
+  };
+  const one = visit([0.12, 0.57]);
+  const other = visit([0.83, 0.31]);
+  assert.notEqual(one[0], one[1]);
+  assert.notEqual(one[0], other[0]);
+});

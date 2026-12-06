@@ -1,8 +1,7 @@
 // 유명인 얼굴 (user, 2026-11-03): sixteen faces of the tech industry as 3D
 // heads (두상) that roam the raft as the other objects do. Each head is a
 // field like every other kind (fields.ts fieldOfHead), drawn in whatever
-// material is chosen, and, like a 3D scan, coloured by its own photograph
-// (headAlbedo; object-pass.ts, 오브제 · 얼굴 사진 색).
+// material is chosen.
 //
 // The first trial (one egg for every head, the photo's luminance engraved on
 // it) read as sixteen identical death masks (user: "다 똑같은 두상에 얼굴만 대충
@@ -20,8 +19,7 @@
 //     jaw stands over the neck; on it a sculpted face (formAt: brow, sockets, nose, lips, chin,
 //     cheekbones) at the face box's proportions;
 //   its detail — the photograph's luminance band-passed fine (pores of the
-//     hair, the rims of glasses, the lips' line), a thin layer only;
-//   its colour — the photograph itself, cropped to the field's frame.
+//     hair, the rims of glasses, the lips' line), a thin layer only.
 // A head is 3D first and textured second, as a scan is. A per-person depth map
 // (heads/<id>-depth.png, brighter nearer, the same frame as the portrait) can
 // be dropped in later through FaceEntry.depth: it then replaces the sculpted
@@ -67,14 +65,13 @@ export const FACES: Record<FaceKind, FaceEntry> = {
 };
 
 /**
- * A decoded portrait: its luminance (0–1, row by row from the top), its colours (RGBA, sRGB), its head's matte
+ * A decoded portrait: its luminance (0–1, row by row from the top), its head's matte
  * (0–1; null: an oval from the face box stands in) and its depth map (0–1, brighter nearer) if it has one.
  */
 export type Portrait = {
   readonly width: number;
   readonly height: number;
   readonly luminance: Float32Array;
-  readonly colour?: Uint8ClampedArray | null;
   readonly mask?: Float32Array | null;
   readonly depth?: Float32Array | null;
 };
@@ -382,86 +379,6 @@ export function headSurface(portrait: Portrait, box: FaceBox, size: number, exte
   return { height, normal };
 }
 
-/** Texels per side of a face's colour (its albedo) over the field's frame (fields/frame.ts). */
-export { ALBEDO_SIZE } from "../fields/frame.ts";
-
-/**
- * The portrait's colours over the field's frame ([−extent, extent]², as headSurface lays the head), RGBA sRGB,
- * `size`² texels from the top: alpha the matte; outside it, the nearest colour inside carried out, so a blurred or
- * mipmapped read at the edge never takes the background's.
- */
-export function headAlbedo(portrait: Portrait, box: FaceBox, size: number, extent: number) {
-  const { scale, centreX, centreY } = headFrame(portrait, box);
-  const out = new Uint8ClampedArray(size * size * 4);
-  const colour = portrait.colour;
-  const unit = (extent * 2) / size;
-  const filled = new Uint8Array(size * size);
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const fx = ((x + 0.5) * unit - extent) / scale + centreX;
-      const fy = ((y + 0.5) * unit - extent) / scale + centreY;
-      const ix = box.x + fx * box.h;
-      const iy = box.y + fy * box.h;
-      const at = (y * size + x) * 4;
-      const alpha = maskAt(portrait, box, ix, iy);
-      out[at + 3] = Math.round(alpha * 255);
-      if (alpha <= 0.02) continue;
-      filled[y * size + x] = 1;
-      if (!colour) {
-        const l = sample(portrait.luminance, portrait.width, portrait.height, ix, iy, null) * 255;
-        out[at] = out[at + 1] = out[at + 2] = l;
-        continue;
-      }
-      // Bilinear over the RGBA bytes.
-      const cx = Math.max(0, Math.min(portrait.width - 1.001, ix - 0.5));
-      const cy = Math.max(0, Math.min(portrait.height - 1.001, iy - 0.5));
-      const x0 = Math.floor(cx);
-      const y0 = Math.floor(cy);
-      const tx = cx - x0;
-      const ty = cy - y0;
-      for (let c = 0; c < 3; c += 1) {
-        const p = (y0 * portrait.width + x0) * 4 + c;
-        const q = p + portrait.width * 4;
-        out[at + c] = (colour[p]! * (1 - tx) + colour[p + 4]! * tx) * (1 - ty) + (colour[q]! * (1 - tx) + colour[q + 4]! * tx) * ty;
-      }
-    }
-  }
-  // Carry the colours out, ring by ring, as the average of the filled neighbours.
-  for (let pass = 0; pass < size; pass += 1) {
-    const next: number[] = [];
-    for (let y = 0; y < size; y += 1) {
-      for (let x = 0; x < size; x += 1) {
-        if (filled[y * size + x]) continue;
-        let r = 0;
-        let g = 0;
-        let b = 0;
-        let n = 0;
-        for (let dy = -1; dy <= 1; dy += 1) {
-          for (let dx = -1; dx <= 1; dx += 1) {
-            const xx = x + dx;
-            const yy = y + dy;
-            if (xx < 0 || yy < 0 || xx >= size || yy >= size || !filled[yy * size + xx]) continue;
-            const at = (yy * size + xx) * 4;
-            r += out[at]!;
-            g += out[at + 1]!;
-            b += out[at + 2]!;
-            n += 1;
-          }
-        }
-        if (n > 0) next.push(y * size + x, r / n, g / n, b / n);
-      }
-    }
-    if (next.length === 0) break;
-    for (let k = 0; k < next.length; k += 4) {
-      const at = next[k]!;
-      out[at * 4] = next[k + 1]!;
-      out[at * 4 + 1] = next[k + 2]!;
-      out[at * 4 + 2] = next[k + 3]!;
-      filled[at] = 1;
-    }
-  }
-  return out;
-}
 
 /** An image's RGBA pixels, fetched and decoded off the main thread (a worker has fetch, createImageBitmap and OffscreenCanvas). */
 async function pixelsOf(file: string) {
@@ -487,7 +404,7 @@ async function channelOf(file: string | undefined, width: number, height: number
   return values;
 }
 
-/** A face's portrait decoded: its colours and luminance, its head's matte and, if it has one, its depth map. */
+/** A face's portrait decoded: its luminance, its head's matte and, if it has one, its depth map. */
 export async function loadPortrait(face: FaceEntry): Promise<Portrait> {
   const { width, height, pixels } = await pixelsOf(face.file);
   const luminance = new Float32Array(width * height);
@@ -495,5 +412,5 @@ export async function loadPortrait(face: FaceEntry): Promise<Portrait> {
     luminance[at] = (0.2126 * pixels[at * 4]! + 0.7152 * pixels[at * 4 + 1]! + 0.0722 * pixels[at * 4 + 2]!) / 255;
   }
   const [mask, depth] = await Promise.all([channelOf(face.mask, width, height), channelOf(face.depth, width, height)]);
-  return { width, height, luminance, colour: pixels, mask, depth };
+  return { width, height, luminance, mask, depth };
 }

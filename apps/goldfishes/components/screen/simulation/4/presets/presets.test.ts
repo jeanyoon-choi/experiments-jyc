@@ -45,8 +45,8 @@ function digest(state: PresetSlices) {
 // A1–A5 were a2, a3, c2, a4, c1 until 2026-11-24 (renamed). Recorded again for simulation/4, whose 2D 이미지 opens on
 // other values (render/materials/media.ts).
 const RECORDED: Record<string, string> = {
-  a1: "e65f9724bb33bb73",
-  a2: "da4fef2a159687cc",
+  a1: "f761e72aacd21f43",
+  a2: "86b8efc6cc50c5f8",
   a3: "a65cbf29930fcbfa",
   a4: "0cefd254c49165be",
   a5: "abe71accc63739de",
@@ -60,7 +60,7 @@ test("the list is A1 … A5, B1 … B4, opening on A1", () => {
   assert.deepEqual(ALL.map((preset) => preset.label), ["A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4"]);
   assert.deepEqual(ALL.map((preset) => preset.name), ["금붕어", "시계 출렁", "밤 도시", "크게 쏠림", "파스텔", "무지개", "푸른 금속", "초록 바닥", "노랑 바닥"]);
   assert.equal(match(opening()), GOLDFISH);
-  assert.equal(opening().visual.area, 1);
+  assert.equal(opening().visual.area, 0.8);
   assert.equal(opening().objects.facing, 2);
 });
 
@@ -72,7 +72,7 @@ test("every preset, chosen from the opening, is the one the values then are, wit
   }
 });
 
-test("the base is the opening before A2: an LSD preset starts from 버블 면적 0.8, not A1's 1", () => {
+test("the base is the opening before A2: an LSD preset starts from the base's 버블 면적 (0.8)", () => {
   const state = apply(opening(), LSD[0]!);
   assert.equal(state.visual.area, 0.8);
   assert.equal(state.visual.material, 10);

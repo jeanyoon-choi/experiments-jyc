@@ -30,8 +30,8 @@ import type { MaterialEntry } from "./surface";
 // 빛 (mediaLight): the light on the pictures, a row of the material's own chips, so choosing one changes the light
 // and nothing else. 광택 and 덩어리의 명암 scale the first, second and fourth.
 //   0 현재 · 은은한 빛          — the room in the gloss far out of focus (0.7): no lamp is mirrored, only a soft light
-//                                over the form; 광택 × 0.43, 덩어리의 명암 × 1.33. The opening.
-//   1 이전 · simulation/3       — the room alone, nearly sharp (0.06). The reference.
+//                                over the form; 광택 × 0.43, 덩어리의 명암 × 1.33.
+//   1 이전 · simulation/3       — the room alone, nearly sharp (0.06). The opening.
 //   2 개선 · 그림이 곧 빛 (거울)  — one light: the body is a mirror and the picture is its room. Each point shows
 //                                what its slope turns it to (렌즈 × 2.4), so the picture gathers towards the rim and
 //                                goes out of focus there; the rim falls dark and shows the body beside it
@@ -45,11 +45,11 @@ const defaults = {
   mediaSet: 0,
   // 같은 유행 무리에 한 장 as it opens (simulation/3: 0, 버블마다 한 장).
   mediaSpan: 1,
-  mediaScale: 1.3,
+  mediaScale: 0.85,
   mediaLens: 0.4,
   mediaBreath: 0.5,
   mediaWave: 0.5,
-  mediaLight: 0,
+  mediaLight: 1,
   mediaGloss: 0.7,
   mediaShade: 0.6,
   mediaFuse: 0.35,
@@ -58,6 +58,13 @@ const defaults = {
   mediaSeep: 0.6,
   mediaNear: 2.2,
   mediaSeed: 0,
+  // 그림 보정: all neutral, the picture as its file has it.
+  mediaExposure: 0,
+  mediaLift: 0,
+  mediaContrast: 1,
+  mediaSaturation: 1,
+  mediaWarmth: 0,
+  mediaHue: 0,
 };
 
 export const MEDIA_MATERIAL: MaterialEntry<typeof defaults> = {
@@ -76,6 +83,12 @@ uniform float mediaGloss;             // the room's light on it
 uniform float mediaShade;             // 0 the picture as it is … 1 lit and hollowed as a body
 uniform float mediaFuse;              // how far bubbles' pictures run into one another, over a radius
 uniform float mediaBlur;              // how far out of focus a shared point and a changing picture go
+uniform float mediaExposure;          // 그림 보정: stops brighter or darker
+uniform float mediaLift;              // how far the dark and middle tones are raised (white stays)
+uniform float mediaContrast;          // about the middle grey; 1 as it is
+uniform float mediaSaturation;        // 0 grey … 1 as it is … more
+uniform float mediaWarmth;            // −1 cool … 1 warm
+uniform float mediaHue;               // the hues turned, in turns of the colour circle
 uniform float mediaSeep;              // 구역: how far its zone's picture seeps into a bubble that holds its picture alone
 
 // A bubble's texel in the layers after the pictures, by its seed (media/layout.ts).
@@ -100,6 +113,21 @@ vec3 mediaFit(ivec2 key, vec3 disc) {
   float radius = (size.x * 256.0 + size.y) / ${FIT_STEPS}.0;
   if (radius < 0.5) return disc;
   return vec3(vec2(middle.x * 256.0 + middle.y, middle.z * 256.0 + middle.w) / ${FIT_STEPS}.0 - ${FIT_ORIGIN}.0, radius);
+}
+
+// 그림 보정: a picture as shown (display-encoded) corrected and returned as light. The hues turned about grey,
+// saturation, contrast about the middle, the dark tones raised, the colour warmed or cooled, then the exposure.
+vec3 mediaGrade(vec3 c) {
+  if (mediaHue != 0.0) {
+    float turn = mediaHue * 6.2831853;
+    vec3 axis = vec3(0.57735027);
+    c = c * cos(turn) + cross(axis, c) * sin(turn) + axis * dot(axis, c) * (1.0 - cos(turn));
+  }
+  c = mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, mediaSaturation);
+  c = max((c - 0.5) * mediaContrast + 0.5, 0.0);
+  c = pow(c, vec3(1.0 / (1.0 + mediaLift)));
+  c *= vec3(1.0 + 0.25 * mediaWarmth, 1.0, 1.0 - 0.25 * mediaWarmth);
+  return c * c * exp2(mediaExposure);
 }
 
 // The picture of a state at uv, out of focus by blur (0 sharp … 1). While a new one comes in it crosses from the
@@ -215,7 +243,7 @@ vec3 mediaOf(Surface s) {
     seen /= w0 + w1 + w2;
   }
   // The pictures are display-encoded; the room's light is linear.
-  vec3 picture = seen * seen;
+  vec3 picture = mediaGrade(seen);
   if (mirror) {
     // One light: the picture. Towards the rim it falls dark, and shows the body beside this one, out of focus.
     float open = max(mix(1.0, s.occlusion, 0.85), 0.15);
@@ -249,6 +277,12 @@ vec3 mediaOf(Surface s) {
   defaults,
   // 차오르는 시간, 그림, 섞기 and 무리로 묶는 거리 are read by the loop (loop/media.ts), not by the shader.
   controls: [
+    { key: "mediaExposure", label: "그림 · 밝기 (노출, 0: 그대로)", min: -2, max: 2, step: 0.01 },
+    { key: "mediaLift", label: "그림 · 환하게 (어두운 곳을 밝힘)", min: 0, max: 1.5, step: 0.01 },
+    { key: "mediaContrast", label: "그림 · 대비 (1: 그대로)", min: 0.4, max: 2, step: 0.01 },
+    { key: "mediaSaturation", label: "그림 · 채도 (1: 그대로)", min: 0, max: 2, step: 0.01 },
+    { key: "mediaWarmth", label: "그림 · 색온도 (−: 차갑게, +: 따뜻하게)", min: -1, max: 1, step: 0.01 },
+    { key: "mediaHue", label: "그림 · 색상 돌림", min: -0.5, max: 0.5, step: 0.005 },
     { key: "mediaFlood", label: "그림이 차오르는 시간 (초)", min: 0, max: 8, step: 0.05 },
     { key: "mediaLens", label: "렌즈 (굴곡이 그림을 휘는 정도)", min: 0, max: 1.5, step: 0.01 },
     { key: "mediaBreath", label: "숨 (표면의 일렁임)", min: 0, max: 2, step: 0.01 },

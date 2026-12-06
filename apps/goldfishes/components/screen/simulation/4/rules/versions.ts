@@ -54,9 +54,9 @@ export const QUESTIONS: readonly Question[] = [
 
 const BUBBLE_NINE: System = { drift: 0, arrivals: 0, adopt: 0, tire: 0, taste: 0, burstAt: 50, recovery: 30, perFish: 1, strokeSize: 1, strokeQuality: 2, trends: 0 };
 /** 2026-11-25 (simulation/docs/2.md): the circulation is bubble/9's; dispositions decide where it goes. */
-// simulation/4's own: 지치기 시작하는 크기 30 (simulation/3: 50) and 처음 유행 수 6 (0: every bubble its own picture).
+// simulation/4's own: 처음 유행 수 6 (simulation/3: 0, every bubble its own picture).
 // Why, and what else was tried: simulation/docs/4.md.
-const DISPOSITIONS: System = { drift: 1, arrivals: 1, adopt: 1, tire: 1, taste: 1, burstAt: 30, recovery: 30, perFish: 1, strokeSize: 1, strokeQuality: 2, trends: 6 };
+const DISPOSITIONS: System = { drift: 1, arrivals: 1, adopt: 1, tire: 1, taste: 1, burstAt: 50, recovery: 30, perFish: 1, strokeSize: 1, strokeQuality: 2, trends: 6 };
 
 export const VERSIONS: readonly { id: string; label: string; system: System }[] = [
   { id: "bubble-9", label: "bubble/9", system: BUBBLE_NINE },

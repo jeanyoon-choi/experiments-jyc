@@ -53,5 +53,3 @@ export const MEDIA_LIGHTS = [
   { value: 2, label: "개선 · 그림이 곧 빛 (거울)" },
   { value: 3, label: "입체 · 소프트터치 (bubble/9식)" },
 ] as const;
-
-

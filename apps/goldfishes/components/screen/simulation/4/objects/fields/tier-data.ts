@@ -1,13 +1,13 @@
 // A baked field cut into its tiers (tiers.ts): what a worker hands over (field-worker.ts) and what the main thread
 // makes itself for the bubble (field-textures.ts). Apart from bake.ts so the main thread takes no bakes with it.
 
-import { ALBEDO_SIZE, FIELD_SIZE, MEMBRANE_SIZE } from "./frame.ts";
-import { chainOf, fieldLevel, membraneLevel, paintChainOf, paintLevel, sliceChain, toHalf, type Tier } from "./tiers.ts";
+import { FIELD_SIZE, MEMBRANE_SIZE } from "./frame.ts";
+import { chainOf, fieldLevel, membraneLevel, sliceChain, toHalf, type Tier } from "./tiers.ts";
 
-/** One tier's data: its field's mip chain (RGBA half floats), its membrane's (R half floats), its paint's (sRGB RGBA), or none. */
-export type TierData = { tier: Tier; field: Uint16Array; membrane: Uint16Array; paint: Uint8Array | null };
-/** A full bake's mip chains, as the tiers are cut from them: field and membrane as half floats, paint as sRGB bytes. */
-export type Chains = { field: Uint16Array; membrane: Uint16Array; paint: Uint8Array | null };
+/** One tier's data: its field's mip chain (RGBA half floats) and its membrane's (R half floats). */
+export type TierData = { tier: Tier; field: Uint16Array; membrane: Uint16Array };
+/** A full bake's mip chains, as the tiers are cut from them, as half floats. */
+export type Chains = { field: Uint16Array; membrane: Uint16Array };
 
 /**
  * How many kinds' chains a worker keeps (field-worker.ts), the longest unused going first: about 2.9 MB a kind.
@@ -23,11 +23,10 @@ const DEVICE_MEMORY = (globalThis as { navigator?: { deviceMemory?: number } }).
 export const KEPT_BAKES = DEVICE_MEMORY !== undefined && DEVICE_MEMORY >= 8 ? 40 : 24;
 
 /** A full bake's chains. */
-export function chainsOf(field: { data: Float32Array; membrane: Float32Array }, albedo: Uint8ClampedArray | null): Chains {
+export function chainsOf(field: { data: Float32Array; membrane: Float32Array }): Chains {
   return {
     field: toHalf(chainOf(field.data, FIELD_SIZE, 4)),
     membrane: toHalf(chainOf(field.membrane, MEMBRANE_SIZE, 1)),
-    paint: albedo ? paintChainOf(albedo, ALBEDO_SIZE) : null,
   };
 }
 
@@ -37,11 +36,10 @@ export function tiersFrom(chains: Chains, tiers: readonly Tier[]): TierData[] {
     tier,
     field: sliceChain(chains.field, FIELD_SIZE, 4, fieldLevel(tier)),
     membrane: sliceChain(chains.membrane, MEMBRANE_SIZE, 1, membraneLevel(tier)),
-    paint: chains.paint ? sliceChain(chains.paint, ALBEDO_SIZE, 4, paintLevel(tier)) : null,
   }));
 }
 
 /** A field's tiers from its full bake (also used on the main thread for the bubble). */
-export function tiersOf(field: { data: Float32Array; membrane: Float32Array }, albedo: Uint8ClampedArray | null, tiers: readonly Tier[]): TierData[] {
-  return tiersFrom(chainsOf(field, albedo), tiers);
+export function tiersOf(field: { data: Float32Array; membrane: Float32Array }, tiers: readonly Tier[]): TierData[] {
+  return tiersFrom(chainsOf(field), tiers);
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ALBEDO_SIZE, FACES, HEAD_REACH, headAlbedo, headFrame, headSurface, type Portrait } from "./faces.ts";
+import { FACES, HEAD_REACH, headFrame, headSurface, type Portrait } from "./faces.ts";
 import { FIELD_EXTENT, fieldOfHead } from "../fields/fields.ts";
 import { KINDS_OF } from "../kinds/groups.ts";
 
@@ -77,8 +77,7 @@ function matted(): Portrait {
       mask[y * base.width + x] = bob || neck ? 1 : 0;
     }
   }
-  const colour = new Uint8ClampedArray(base.width * base.height * 4).fill(200);
-  return { ...base, mask, colour };
+  return { ...base, mask };
 }
 
 test("the silhouette is the matte's: a wider head reaches wider, the frame fits it to the reach", () => {
@@ -94,11 +93,3 @@ test("the silhouette is the matte's: a wider head reaches wider, the frame fits 
   assert.ok(Math.abs(furthest - HEAD_REACH) < 3 * unit, `reaches ${furthest}`);
 });
 
-test("a face's colours cover its frame: the matte as alpha, its colour carried out beyond it", () => {
-  const albedo = headAlbedo(matted(), box, ALBEDO_SIZE, FIELD_EXTENT);
-  assert.equal(albedo.length, ALBEDO_SIZE * ALBEDO_SIZE * 4);
-  const middle = (ALBEDO_SIZE / 2) * ALBEDO_SIZE + ALBEDO_SIZE / 2;
-  assert.equal(albedo[middle * 4 + 3], 255);
-  assert.equal(albedo[3], 0);
-  assert.equal(albedo[0], 200);
-});

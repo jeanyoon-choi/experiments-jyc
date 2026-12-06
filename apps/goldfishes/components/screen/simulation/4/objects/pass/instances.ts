@@ -5,7 +5,7 @@ import { BUBBLE_FLOATS, NEIGHBOURS } from "./neighbours.ts";
 
 /**
  * Per instance: its bubble, its neighbours', then (turn, from layer, to layer, shape), (melt, half its square,
- * the from and to layers' photographs: 유명인 얼굴, −1 none), its tint (rgb, amount: 전파) and its motion.
+ * two floats unused), its tint (rgb, amount: 전파) and its motion.
  */
 export const INSTANCE_FLOATS = BUBBLE_FLOATS * (1 + NEIGHBOURS) + 16;
 /** Where each of those lies in an instance, after its bubble and its neighbours. */
@@ -15,11 +15,9 @@ const TURN = TAIL;
 const FROM = TAIL + 1;
 const TO = TAIL + 2;
 const SHAPE = TAIL + 3;
-/** `morph`: how melted, half the square it is drawn in (object units), the from and to layers' paints (−1 none). */
+/** `morph`: how melted, half the square it is drawn in (object units); its last two floats are unused. */
 const MELT = TAIL + 4;
 const HALF = TAIL + 5;
-const SCAN_FROM = TAIL + 6;
-const SCAN_TO = TAIL + 7;
 /** `tint`: rgb and amount (tint.ts writes it). */
 export const TINT = TAIL + 8;
 /** `settle`: the sway's and the mirror's strength (morph.ts motion), the from and to layers' extra blur (tiers.ts blurOf). */
@@ -74,8 +72,6 @@ export function writeInstance(
   shape: number,
   melt: number,
   half: number,
-  fromPaint: number,
-  toPaint: number,
   sway: number,
   sheen: number,
   fromBlur: number,
@@ -88,8 +84,6 @@ export function writeInstance(
   data[to + SHAPE] = shape;
   data[to + MELT] = melt;
   data[to + HALF] = half;
-  data[to + SCAN_FROM] = fromPaint;
-  data[to + SCAN_TO] = toPaint;
   data[to + SWAY] = sway;
   data[to + SHEEN] = sheen;
   data[to + BLUR_FROM] = fromBlur;

@@ -9,8 +9,6 @@ export const FIELD_SIZE = 512;
 export const MEMBRANE_SIZE = 128;
 /** Rasterised this many times finer, then averaged down, so the outline's distance is exact to a fraction of a texel. */
 export const SUPERSAMPLE = 2;
-/** Texels per side of a face's colour (its albedo) over the field's frame. */
-export const ALBEDO_SIZE = 256;
 
 export type Field = {
   /** FIELD_SIZE² texels, RGBA: height, signed distance, normal x, normal y. */

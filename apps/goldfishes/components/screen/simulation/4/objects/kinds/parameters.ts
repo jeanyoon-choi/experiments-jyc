@@ -73,10 +73,6 @@ export type ObjectParameters = {
    * into its own, and from its own into the shape of the page it reaches (morph.ts passage); 0: it keeps its own.
    */
   portionMorph: number;
-  /** 브랜드 색: how much a logo takes its brand's colour (marks.ts), and a catalogue kind its own paint, 0 none … 1 all. */
-  brand: number;
-  /** 얼굴 사진 색: how much a face (유명인 얼굴) takes its photograph's colours, as a 3D scan does, 0 an uncoloured sculpture … 1 all. */
-  faceColour: number;
 } & Liquid &
   /** Per kind: on (≥ 0.5) or off (`${kind}On`), and how often it comes, relative to the others in its group (`${kind}`). */
   Record<`${BaseKind}On` | BaseKind, number> & { [kindOrOn: string]: number };
@@ -97,10 +93,6 @@ export const OBJECT_DEFAULTS: ObjectParameters = {
   facing: 0,
   // Portions morph at both ends of their way (user, 2026-10-27).
   portionMorph: 1,
-  // Uncoloured by default (user, 2026-11-03): the material reads first; 브랜드 색 brings the brands in (the catalogue's paint too).
-  brand: 0,
-  // Off by default (user, 2026-11-03): heads follow the chosen material like every other object; the photo's colour only on request.
-  faceColour: 0,
   ...LIQUID_DEFAULTS,
   ...(Object.fromEntries(
     OBJECT_KINDS.flatMap((kind) => [
@@ -124,14 +116,11 @@ export const SHOW_LABELS = {
   heart: "하트만",
 } as Record<Show, string>;
 
-export type ObjectControl = { key: "size" | "puff" | "brand" | "faceColour"; label: string; min: number; max: number; step: number };
+export type ObjectControl = { key: "size" | "puff"; label: string; min: number; max: number; step: number };
 
 export const OBJECT_CONTROLS: readonly ObjectControl[] = [
   { key: "size", label: "오브제 크기 (버블 원 대비)", min: 0.5, max: 1.5, step: 0.01 },
   { key: "puff", label: "부풂 (높이 배율)", min: 0, max: 2, step: 0.01 },
-  // 로고의 브랜드 색 until bubble/9, whose catalogue kinds bring their own colours under it too.
-  { key: "brand", label: "브랜드 색", min: 0, max: 1, step: 0.01 },
-  { key: "faceColour", label: "얼굴 사진 색", min: 0, max: 1, step: 0.01 },
 ];
 
 /** A stable value in [0, 1) per number. */

@@ -40,7 +40,7 @@
 //   pass/neighbours.ts      each bubble's nearest neighbours,
 //   pass/page-morphs.ts     each page's morph,
 //   pass/turns.ts           how each object is turned,
-//   pass/tint.ts            전파's tint and the logos' brand colours,
+//   pass/tint.ts            전파's tint,
 //   fields/field-textures.ts the fields on the GPU,
 //   fields/bake-queue.ts    the workers and what they bake next.
 // It alone knows the raft's renderer (render/foam.ts).
@@ -58,7 +58,7 @@ import { clearNeighbours, createInstances, INSTANCE_FLOATS, placeBubble, placeNe
 import { BUBBLE_FLOATS, createNeighbours } from "./pass/neighbours";
 import { createPageMorphs, MAX_TRACKED } from "./pass/page-morphs";
 import { FRAGMENT, VERTEX } from "./pass/shader";
-import { createTint } from "./pass/tint";
+import { writeTint } from "./pass/tint";
 import { createTurns } from "./pass/turns";
 
 /** The texture unit the first pass's winners are read from while shading (8–19 the fields' and 인쇄물's, 20 the last frame). */
@@ -130,8 +130,6 @@ export function createObjectPass(foam: FoamRenderer, maxBubbles: number): Object
     swell: uniform("swell"),
     mercury: uniform("mercury"),
     residue: uniform("residue"),
-    faceColour: uniform("faceColour"),
-    brand: uniform("brand"),
     shading: uniform("shading"),
   };
   // Stands in for the winners while they are being written (a texture may not be read where it is drawn to).
@@ -150,7 +148,6 @@ export function createObjectPass(foam: FoamRenderer, maxBubbles: number): Object
   const neighbours = createNeighbours(maxBubbles);
   const morphs = createPageMorphs(MAX_TRACKED);
   const turns = createTurns(MAX_TRACKED);
-  const tint = createTint();
   const pageExtent = new Float32Array(MAX_TRACKED).fill(1);
   let lastTime = 0;
 
@@ -167,9 +164,9 @@ export function createObjectPass(foam: FoamRenderer, maxBubbles: number): Object
   let floorSway = 0;
   /**
    * Writes one instance's morph, turn and tint (its bubble and neighbours are written first): 전파's tint when
-   * the page has one, else its brand colour by `brand`, blended between the two layers it flows between.
+   * the page has one.
    */
-  const write = (slot: number, flowFrom: number, flowTo: number, shape: number, melt: number, sway: number, sheen: number, turn: number, tints: Float32Array | null, tintPage: number, brand: number, size: number) => {
+  const write = (slot: number, flowFrom: number, flowTo: number, shape: number, melt: number, sway: number, sheen: number, turn: number, tints: Float32Array | null, tintPage: number, size: number) => {
     // Its size on screen, for the pools: the kinds it flows between want a tier as fine as that.
     const radius = data[slot * INSTANCE_FLOATS + 2]! * size;
     bakes.seen(flowFrom, radius);
@@ -182,8 +179,8 @@ export function createObjectPass(foam: FoamRenderer, maxBubbles: number): Object
     // A style's melt floor alone only sways the outline, by at most about wobble × residue.
     const loose = melt > 0 || sway > 0 || shape < 0 || shape > 1 ? 0.22 + Math.max(0, shape - 1, -shape) * Math.abs(toReach - fromReach) : floorSway;
     const half = Math.min(FIELD_EXTENT, Math.max(fromReach, toReach) + loose);
-    writeInstance(data, slot, turn, residency.address[fromLayer]!, residency.address[toLayer]!, shape, melt, half, fields.paintAddress(fromLayer), fields.paintAddress(toLayer), sway, sheen, residency.blurOf(fromLayer), residency.blurOf(toLayer));
-    tint.write(data, slot * INSTANCE_FLOATS + TINT, tints, tintPage, fromLayer, toLayer, shape, brand);
+    writeInstance(data, slot, turn, residency.address[fromLayer]!, residency.address[toLayer]!, shape, melt, half, sway, sheen, residency.blurOf(fromLayer), residency.blurOf(toLayer));
+    writeTint(data, slot * INSTANCE_FLOATS + TINT, tints, tintPage);
   };
 
   /** The frame's start: the pools' clock, the style's floor sway. */
@@ -206,9 +203,7 @@ export function createObjectPass(foam: FoamRenderer, maxBubbles: number): Object
     gl.uniform1f(at.swell, parameters.swell);
     gl.uniform1f(at.mercury, parameters.mercury);
     gl.uniform1f(at.residue, styleOf(parameters).residue);
-    gl.uniform1f(at.faceColour, parameters.faceColour ?? 1);
-    gl.uniform1f(at.brand, parameters.brand);
-    // Units 8–18 (WebGL2 has at least 32; the raft's own programs use 0–7).
+    // Units 8–14 (WebGL2 has at least 32; the raft's own programs use 0–7).
     fields.bind();
   };
   const finish = (count: number) => {
@@ -323,7 +318,7 @@ export function createObjectPass(foam: FoamRenderer, maxBubbles: number): Object
       else clearNeighbours(data, drawn);
       let turn = turns.aim(facing, seed, headingOf[index]!, flowFrom, flowTo, shape);
       if (index >= pageStartIndex && page < MAX_TRACKED) turn = turns.spring(page, turn, dt);
-      write(drawn, flowFrom, flowTo, shape, melt, sway, sheen, turn, frame.tints, page, parameters.brand, parameters.size);
+      write(drawn, flowFrom, flowTo, shape, melt, sway, sheen, turn, frame.tints, page, parameters.size);
       drawn += 1;
     }
     // Once a frame (it was asked again at every plan), and its answer made once.
@@ -344,7 +339,7 @@ export function createObjectPass(foam: FoamRenderer, maxBubbles: number): Object
     data[1] = lab.y;
     data[2] = lab.radius;
     data[3] = 0.37;
-    write(0, lab.morph.from, lab.morph.to, shape, melt, sway, sheen, lab.turn, null, -1, parameters.brand, parameters.size);
+    write(0, lab.morph.from, lab.morph.to, shape, melt, sway, sheen, lab.turn, null, -1, parameters.size);
     const size = foam.size();
     bakes.plan(lab.time, parameters, size.width / Math.max(1, size.pixelWidth));
     begin(parameters, lab.time, size);

@@ -49,9 +49,6 @@ export const MARKS: Record<LogoKind, Mark> = {
   android: siAndroid,
 };
 
-// A mark's brand colour, 0–1: from brands.ts, which holds the hexes alone (the object pass takes them without the paths).
-export { brandOf } from "./brands.ts";
-
 type Point = [number, number];
 
 /** The path flattened into closed polygons (curves and arcs as short segments). */

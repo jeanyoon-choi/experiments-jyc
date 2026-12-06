@@ -84,7 +84,8 @@ export function run(step: Step, seconds: number, strokes: readonly number[] = []
   const lifeContext = { parameters: LIFE_DEFAULTS, colourOf: () => {} };
   const fish: FishParameters = { ...FISH, taste: system.taste, tireByDisposition: system.tire };
   const disposed = system.taste > 0 || system.tire >= 0.5;
-  const bubbles = new Bubbles();
+  // The run's own generator (below), so a run with the same seed lays the same strokes.
+  const bubbles = new Bubbles(() => next());
   const contact = new Float64Array(1_000);
   const watched = new Float32Array(1_000);
   const turns = new Uint32Array(1_000);

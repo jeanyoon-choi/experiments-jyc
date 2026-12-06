@@ -29,7 +29,8 @@ import type { MaterialEntry } from "./surface";
 
 const defaults = {
   mediaSet: 0,
-  mediaSpan: 0,
+  // 같은 유행 무리에 한 장 as it opens (버블마다 한 장 until 2026-12-06).
+  mediaSpan: 1,
   mediaScale: 1.3,
   mediaLens: 0.4,
   mediaBreath: 0.5,

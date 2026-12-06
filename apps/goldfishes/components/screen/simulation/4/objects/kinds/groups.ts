@@ -12,7 +12,7 @@
 //   inflated — a flat outline blown up as a balloon (shapes.ts),
 //   model    — a hard-surface mesh (models.ts, gpu-card.ts),
 //   mark     — an SVG mark filled and blown up as one membrane (marks.ts),
-//   face     — a person's head (두상) as a 3D scan: their silhouette, volume and photo colour (faces.ts),
+//   face     — a person's head (두상) as a 3D scan: their silhouette and volume (faces.ts),
 //   glyph    — a type glyph's outline, made bold and blown up as a mark is (currency.ts).
 // 유명인 얼굴 (user, 2026-11-03) is the fourth group: sixteen faces of the tech
 // industry as sculpted heads roaming the raft. 통화 기호 (user, 2026-11-03) is the
@@ -142,7 +142,7 @@ export type SnsKind = keyof (typeof OBJECT_GROUPS)["sns"]["kinds"];
 export const BASE_GROUPS = Object.keys(OBJECT_GROUPS) as BaseGroup[];
 
 /** Ids a catalogue kind may not take: the bubble's, and the objects' own settings (parameters.ts) and their `On` keys. */
-const RESERVED = new Set(["bubble", "page", "pages", "portions", "size", "puff", "facing", "portionMorph", "brand", "faceColour", "duration", "melt", "soften", "wobble", "ripple", "overshoot", "swell", "mercury"]);
+const RESERVED = new Set(["bubble", "page", "pages", "portions", "size", "puff", "facing", "portionMorph", "duration", "melt", "soften", "wobble", "ripple", "overshoot", "swell", "mercury"]);
 
 export type MergedGroup = { id: string; label: string; kinds: { id: string; entry: KindEntry }[] };
 

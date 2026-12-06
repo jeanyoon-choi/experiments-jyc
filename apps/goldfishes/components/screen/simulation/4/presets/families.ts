@@ -39,9 +39,9 @@ export function presetFamilies(base: PresetSlices): readonly PresetFamily[] {
     visual: { neighbourReflection: base.visual.neighbourReflection as number, area: base.visual.area as number, background: [0, 0, 0] as readonly [number, number, number] },
   } satisfies PresetPatch;
   // A1 and A2 since 2026-11-18 (user): the bubbles' sizes as far apart as 크게 쏠림's (its 순위 쏠림), a larger raft
-  // (버블 면적 1, was 0.8) and the objects turned the way they move. MOVEMENT itself stays the opening these were,
+  // (버블 면적 1, was 0.8; simulation/4: 0.8 again) and the objects turned the way they move. MOVEMENT itself stays the opening these were,
   // since the LSD family below is written as its difference from it.
-  const ALIGNED = { rates: { ...MOVEMENT.rates, floor: 0.2106029267357361 }, objects: { ...MOVEMENT.objects, facing: 2 }, visual: { ...MOVEMENT.visual, area: 1 } } satisfies PresetPatch;
+  const ALIGNED = { rates: { ...MOVEMENT.rates, floor: 0.2106029267357361 }, objects: { ...MOVEMENT.objects, facing: 2 }, visual: { ...MOVEMENT.visual, area: 0.8 } } satisfies PresetPatch;
   const goldfish: Preset = { id: "a1", label: "A1", name: "금붕어", patch: { ...MOVEMENT, ...ALIGNED } };
   const clock: Preset = { id: "a2", label: "A2", name: "시계 출렁", patch: { ...MOVEMENT, ...ALIGNED, objects: { ...ALIGNED.objects, style: 1, duration: MORPH_STYLES[1].duration } } };
   // The user's own setup (exported 2026-11-17, bubble-9-2026-11-17T07-27-27-078Z.json), every value in which it

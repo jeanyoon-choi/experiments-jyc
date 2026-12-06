@@ -9,7 +9,7 @@
 //   tier 2  256²  a pool,
 //   tier 3  512²  a pool (the largest objects, the 랩's),
 //
-// each tier with its membrane (fields.ts) and paint (a face's photograph) at the same
+// each tier with its membrane (fields.ts) at the same
 // relative size. The pools are fixed at the start from one memory budget, so GPU memory never grows with the
 // catalogue; a kind is drawn from the finest tier it has. Every frame the object pass records each kind's largest
 // object on screen; a few times a second `Residency.plan` ranks the kinds wanting each pool (largest first, the
@@ -20,22 +20,19 @@
 // kinds on screen): each kind's largest object wanted tier 3 for 17–19 kinds, tier 2 for 7–12, tier 1 for 9–13 and
 // tier 0 for ~10. The pools below hold all of that, so the opening draws every object as exactly as bubble/8 did.
 
-/** Texels per side of a full field (fields.ts FIELD_SIZE) and of its membrane (MEMBRANE_SIZE), and a face's paint (ALBEDO_SIZE). */
+/** Texels per side of a full field (fields.ts FIELD_SIZE) and of its membrane (MEMBRANE_SIZE). */
 const FULL = 512;
 const FULL_MEMBRANE = 128;
-const FULL_PAINT = 256;
 
 export type Tier = 0 | 1 | 2 | 3;
 export const TIERS: readonly Tier[] = [0, 1, 2, 3];
 const TOP_TIER: Tier = 3;
-/** Each tier's field, membrane and paint, texels per side. */
+/** Each tier's field and membrane, texels per side. */
 export const TIER_FIELD = [64, 128, 256, 512] as const;
 export const TIER_MEMBRANE = [32, 64, 128, 128] as const;
-export const TIER_PAINT = [32, 64, 128, 256] as const;
-/** The mip level of the full field (and paint, membrane) each tier starts at. */
+/** The mip level of the full field (and membrane) each tier starts at. */
 export const fieldLevel = (tier: Tier) => Math.log2(FULL / TIER_FIELD[tier]);
 export const membraneLevel = (tier: Tier) => Math.log2(FULL_MEMBRANE / TIER_MEMBRANE[tier]);
-export const paintLevel = (tier: Tier) => Math.log2(FULL_PAINT / TIER_PAINT[tier]);
 
 /** A shader address: tier × ADDRESS_TIER + slot (tier 0's slot is the layer itself). */
 export const ADDRESS_TIER = 4096;
@@ -50,10 +47,10 @@ function chainBytes(size: number, bytes: number) {
   return total;
 }
 
-/** Bytes one tier holds per kind or slot: field RGBA16F, membrane R16F, paint SRGB8_ALPHA8, each with its mips. */
-export const tierBytes = (tier: Tier) => chainBytes(TIER_FIELD[tier], 8) + chainBytes(TIER_MEMBRANE[tier], 2) + chainBytes(TIER_PAINT[tier], 4);
+/** Bytes one tier holds per kind or slot: field RGBA16F and membrane R16F, each with its mips. */
+export const tierBytes = (tier: Tier) => chainBytes(TIER_FIELD[tier], 8) + chainBytes(TIER_MEMBRANE[tier], 2);
 
-/** Fields, membranes and paints together stay within this (bubble/8 held ~154 MiB for its 55 layers and 16 photographs). */
+/** Fields and membranes together stay within this. */
 export const MEMORY_BUDGET = 150 * 2 ** 20;
 /** The pools wanted (slots of tiers 1–3); smaller only where the budget asks. */
 const WANTED = { 1: 128, 2: 40, 3: 24 } as const;
@@ -112,35 +109,6 @@ export function chainOf(data: Float32Array, size: number, channels: number) {
     }
     from = to;
     to += side * side * channels;
-  }
-  return chain;
-}
-
-const LINEAR = Float32Array.from({ length: 256 }, (_, value) => {
-  const c = value / 255;
-  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-});
-const toSrgb = (linear: number) => Math.round(255 * (linear <= 0.0031308 ? linear * 12.92 : 1.055 * linear ** (1 / 2.4) - 0.055));
-
-/** A paint chain (sRGB RGBA bytes): averaged in linear light, as an sRGB texture's mips are. */
-export function paintChainOf(data: Uint8ClampedArray | Uint8Array, size: number) {
-  const chain = new Uint8Array(chainBytes(size, 4));
-  chain.set(data.subarray(0, size * size * 4));
-  let from = 0;
-  let to = size * size * 4;
-  for (let side = size / 2; side >= 1; side /= 2) {
-    const wide = side * 2;
-    for (let y = 0; y < side; y += 1) {
-      for (let x = 0; x < side; x += 1) {
-        const a = from + ((y * 2) * wide + x * 2) * 4;
-        const b = a + wide * 4;
-        const out = to + (y * side + x) * 4;
-        for (let c = 0; c < 3; c += 1) chain[out + c] = toSrgb((LINEAR[chain[a + c]!]! + LINEAR[chain[a + 4 + c]!]! + LINEAR[chain[b + c]!]! + LINEAR[chain[b + 4 + c]!]!) * 0.25);
-        chain[out + 3] = Math.round((chain[a + 3]! + chain[a + 7]! + chain[b + 3]! + chain[b + 7]!) * 0.25);
-      }
-    }
-    from = to;
-    to += side * side * 4;
   }
   return chain;
 }

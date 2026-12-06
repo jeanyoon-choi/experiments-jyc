@@ -37,6 +37,12 @@ export class Bubbles {
   /** What each stroke brought in: its disposition and face. */
   private readonly strokes: { disposition: Float32Array; face: number }[] = [];
 
+  /** `random`: where a stroke's face is drawn from (0–1), so no two strokes, and no two visits, bring the same. */
+  private readonly random: () => number;
+  constructor(random: () => number = Math.random) {
+    this.random = random;
+  }
+
   /**
    * Every bubble up to `size` has a pair: a world started over (a new `state`) starts them over, and one come since
    * has its own (its disposition by its number, its face bubble/9's for that page).
@@ -94,12 +100,12 @@ export class Bubbles {
     return this.strokes[number]?.face ?? -1;
   }
 
-  /** A stroke begins: a disposition of its own and a face not on the screen now (if one is found). Its number. */
+  /** A stroke begins: a disposition of its own and a face drawn at random, not on the screen now (if one is found). Its number. */
   begin(objects: ObjectParameters | null) {
     const shown = new Set<number>();
     for (let bubble = 0; bubble < this.known; bubble += 1) shown.add(this.kinds[bubble]!);
     const number = this.strokes.length;
-    const base = 10_000 + number * 7.31;
+    const base = 10_000 + Math.floor(this.random() * 1_000_000) * 7.31;
     let face = base;
     for (let tries = 0; objects && tries < 48; tries += 1) {
       const key = base + tries * 0.618;
