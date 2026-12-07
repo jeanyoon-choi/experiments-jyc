@@ -17,6 +17,17 @@ export function looksOf(visual: Visual) {
 export const choicesOf = (visual: Visual) =>
   (materialOf(visual.material)?.choices ?? []).map((choice) => ({ ...choice, value: Math.round(Number((visual as Record<string, unknown>)[choice.key] ?? 0)) }));
 
+/** The material's rows of chips that are on any number at once, each with its mask now and the options offered. */
+export const togglesOf = (visual: Visual) => {
+  const values = visual as unknown as Record<string, number>;
+  return (materialOf(visual.material)?.toggles ?? []).map((toggle) => ({
+    key: toggle.key,
+    label: toggle.label,
+    mask: Math.round(Number(values[toggle.key] ?? 0)),
+    options: toggle.options.filter((option) => !option.shown || option.shown(values)),
+  }));
+};
+
 const NO_ROOM = -1;
 export const ROOM_OPTIONS = [{ value: NO_ROOM, label: "없음" }, ...PHOTO_ROOMS.map((room) => ({ value: room.mode as number, label: room.label }))];
 

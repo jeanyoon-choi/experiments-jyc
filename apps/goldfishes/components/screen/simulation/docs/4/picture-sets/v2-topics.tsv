@@ -1,0 +1,97 @@
+set	file	topic
+news	05	a wildfire
+news	06	a flooded town
+news	07	a typhoon seen from a satellite
+news	08	a volcano erupting
+news	09	a city under heavy snow
+news	10	rubble after an earthquake
+news	11	a missile launch
+news	12	a battle tank
+news	13	a nuclear mushroom cloud
+news	14	a fighter jet
+news	15	a crowd of protesters
+news	16	a line of riot shields
+news	17	a ballot box
+news	18	two leaders shaking hands at a summit
+news	19	a cluster of press microphones on a lectern
+news	20	a press photo line outside a courthouse
+news	21	a crowded refugee boat at sea
+news	22	a border wall
+news	23	a sinking ship
+news	24	the wreck of a crashed aeroplane
+news	25	a worker in a white hazmat suit
+news	26	a cathedral with a cross
+news	27	a golden Buddha statue
+news	28	a UFO over a field
+market	05	a physical Bitcoin coin
+market	06	gold bars
+market	07	bundles of US dollar bills
+market	08	bundles of Korean 50,000-won notes
+market	09	a large cut diamond
+market	10	an offshore oil rig
+market	11	a loaded container ship
+market	12	a stock exchange ticker board
+market	13	the Wall Street Charging Bull statue
+market	14	a Korean high-rise apartment complex
+market	15	tower cranes over a construction site
+market	16	a Lamborghini supercar
+market	17	a Rolex wristwatch
+market	18	a luxury leather handbag
+market	19	a superyacht
+market	20	a private jet
+market	21	casino chips
+market	22	lottery balls
+market	23	a gold credit card
+market	24	an open bank vault
+market	25	a shopping trolley piled high
+market	26	a big red SALE sign
+market	27	a pink piggy bank
+market	28	a human skull wearing a gold crown
+tech	05	a GPU graphics card
+tech	06	a silicon wafer
+tech	07	a humanoid robot
+tech	08	a robot dog
+tech	09	an Apple Vision Pro style VR headset
+tech	10	smart glasses
+tech	11	a foldable smartphone
+tech	12	a smartwatch
+tech	13	a data centre
+tech	14	a server rack
+tech	15	a rocket launch
+tech	16	a satellite in orbit
+tech	17	a quadcopter drone
+tech	18	a self-driving taxi with roof sensors
+tech	19	a Tesla Supercharger stall
+tech	20	an industrial robot arm
+tech	21	a quantum computer chandelier
+tech	22	a 3D printer printing
+tech	23	a brain-chip implant
+tech	24	a field of solar panels
+tech	25	an undersea internet cable
+tech	26	a keynote stage with a giant screen
+tech	27	a chatbot conversation on a phone screen
+tech	28	an AI-generated human face, too perfect
+gossip	05	a red carpet
+gossip	06	a wall of paparazzi camera flashes
+gossip	07	a K-pop idol group on stage
+gossip	08	a glowing concert light stick
+gossip	09	a golden trophy
+gossip	10	a jewelled crown
+gossip	11	a diamond engagement ring
+gossip	12	a tall wedding cake
+gossip	13	tanghulu, candied fruit skewers
+gossip	14	a bowl of red malatang
+gossip	15	a cup of bubble tea
+gossip	16	Korean fried chicken
+gossip	17	a limited-edition Nike sneaker
+gossip	18	a red lipstick
+gossip	19	a perfume bottle
+gossip	20	a face with plastic-surgery marker lines
+gossip	21	a weight-loss injection pen
+gossip	22	a dumbbell
+gossip	23	a pair of running shoes
+gossip	24	a wooden sauna
+gossip	25	a Labubu plush toy in a claw machine
+gossip	26	a Shiba Inu dog, the doge meme dog
+gossip	27	a cat staring into the lens
+gossip	28	a Mickey Mouse balloon

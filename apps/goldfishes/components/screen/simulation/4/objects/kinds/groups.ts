@@ -1,35 +1,34 @@
 // 오브제 그룹: what a page can be shown as comes in groups,
-// each a vocabulary of kinds that are still, ontologically, bubbles. 테크 하이프
-// and SNS are test
-// vocabularies, not the work's settled one, so groups are expected to come and
-// go. 테크 로고 is the third: the industry's symbol marks (Claude's starburst,
+// each a vocabulary of kinds that are still, ontologically, bubbles. Groups are test
+// vocabularies, not the work's settled one, so they are expected to come and
+// go (테크 하이프, the first, was taken out: simulation/docs/4.md). SNS is the platforms' own signs; 테크 로고 the
+// industry's symbol marks (Claude's starburst,
 // OpenAI's knot, Apple, NVIDIA's eye …) blown up into 3D objects themselves. Wordmarks are left out:
 // a mark must read as a shape.
 //
 // This file is the single registry. Each kind names how its field is made
 // (fields.ts):
-//   inflated — a flat outline blown up as a balloon (shapes.ts),
-//   model    — a hard-surface mesh (models.ts, gpu-card.ts),
+//   relief   — a platform's shipped artwork as a moulded part (sns.ts, catalogue/relief.ts),
 //   mark     — an SVG mark filled and blown up as one membrane (marks.ts),
 //   face     — a person's head (두상) as a 3D scan: their silhouette and volume (faces.ts),
 //   glyph    — a type glyph's outline, made bold and blown up as a mark is (currency.ts).
-// 유명인 얼굴 is the fourth group: sixteen faces of the tech
+// 유명인 얼굴 is the third group: sixteen faces of the tech
 // industry as sculpted heads roaming the raft. 통화 기호 is the
-// fifth: eight currency signs ($ € £ ¥ ₩ ₿ ₹ ₽), each a chunky balloon of its glyph.
+// fourth: eight currency signs ($ € £ ¥ ₩ ₿ ₹ ₽), each a chunky balloon of its glyph.
 // Adding a group is one entry here (and, for marks, their paths in marks.ts):
 // the panels, the pages' and portions' choices, the 랩, 전파 and the feed's
 // vocabulary all read it.
 //
 // 기호의 파티: the catalogue's groups (catalogue/index.ts, one module each) come after these
-// five, kind for kind as theirs, each kind carrying how it is made (`make`: a relief or a model) and its subgroup
+// four, kind for kind as theirs, each kind carrying how it is made (`make`: a relief or a model) and its subgroup
 // (`sub`, the panels' folds). They start off in the pages' mask. Their kinds' ids are
-// plain strings: ObjectKind keeps the five groups' literal ids and admits any other.
+// plain strings: ObjectKind keeps the four groups' literal ids and admits any other.
 
 import { CATALOGUE } from "../catalogue/index.ts";
 import type { CatalogueGroup, ReliefMake } from "../catalogue/types.ts";
 import { SNS_MAKES } from "../shapes/sns.ts";
 
-export type KindSource = "inflated" | "model" | "mark" | "face" | "glyph" | "relief";
+export type KindSource = "mark" | "face" | "glyph" | "relief";
 
 /** One kind: its label in the panels, the feed's keyword, how its field is made, and whether it is on at the start. */
 export type KindEntry = {
@@ -44,24 +43,6 @@ export type KindEntry = {
 };
 
 export const OBJECT_GROUPS = {
-  tech: {
-    label: "테크 하이프",
-    kinds: {
-      sparkle: { label: "AI 반짝이", feed: "AI", source: "inflated" },
-      cloud: { label: "클라우드", feed: "Cloud", source: "inflated" },
-      gpu: { label: "GPU", feed: "GPU", source: "model" },
-      // 로봇 (머리), 테슬라 로드스터, 챗봇 말풍선 and 원숭이 JPEG are off by default.
-      robot: { label: "로봇 (머리)", feed: "Robots", source: "inflated", off: true },
-      humanoid: { label: "휴머노이드 로봇", feed: "Humanoid", source: "model" },
-      robotDog: { label: "로봇개", feed: "Robot dog", source: "model" },
-      roadster: { label: "테슬라 로드스터", feed: "Tesla", source: "model", off: true },
-      headset: { label: "VR 헤드셋", feed: "VR", source: "model" },
-      ape: { label: "원숭이 JPEG", feed: "NFT", source: "model", off: true },
-      rocket: { label: "로켓", feed: "Rocket", source: "model" },
-      chat: { label: "챗봇 말풍선", feed: "Chatbot", source: "inflated", off: true },
-      spinner: { label: "로딩 스피너", feed: "Loading", source: "model" },
-    },
-  },
   sns: {
     label: "SNS",
     kinds: {
@@ -130,7 +111,7 @@ export const OBJECT_GROUPS = {
 /** The groups and kinds written out above (the built-in ones), by their literal ids. */
 export type BuiltInGroup = keyof typeof OBJECT_GROUPS;
 export type BuiltInKind = { [G in BuiltInGroup]: keyof (typeof OBJECT_GROUPS)[G]["kinds"] }[BuiltInGroup];
-/** Any group or kind: the five groups' literal ids, or a catalogue's. */
+/** Any group or kind: the four groups' literal ids, or a catalogue's. */
 export type ObjectGroup = BuiltInGroup | (string & {});
 export type ObjectKind = BuiltInKind | (string & {});
 export type LogoKind = keyof (typeof OBJECT_GROUPS)["logo"]["kinds"];

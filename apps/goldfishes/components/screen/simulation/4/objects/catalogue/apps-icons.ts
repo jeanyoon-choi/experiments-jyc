@@ -1,16 +1,16 @@
 // The app icons, one row each: its id, labels, source, the tile it is framed by and its glyph's parts (see apps.ts).
 
 import {
-  siAirbnb, siAlipay, siApplemusic, siApplepodcasts, siAppletv, siAppstore, siBaidu, siBereal, siBilibili, siBinance,
+  siAirbnb, siApplemusic, siApplepodcasts, siAppletv, siAppstore, siBaidu, siBereal, siBilibili, siBinance,
   siBluesky, siBookingdotcom, siCashapp, siClaude, siCrunchyroll, siDeliveroo, siDiscord, siDoordash, siDropbox,
   siDuolingo, siEbay, siEpicgames, siEtsy, siFacebook, siGmail, siGojek, siGoogle, siGooglecalendar, siGooglechrome,
   siGoogledrive, siGooglemaps, siGooglemeet, siGoogleplay, siGrab, siIfood, siImessage, siInstagram, siKakaotalk,
-  siKlarna, siKuaishou, siLine, siLyft, siMcdonalds, siMeituan, siMessenger, siNaver, siNeteasecloudmusic, siNetflix,
+  siKlarna, siKuaishou, siLine, siLyft, siMcdonalds, siMessenger, siNaver, siNeteasecloudmusic, siNetflix,
   siNotion, siNubank, siPaypal, siPaytm, siPhonepe, siPicpay, siPinterest, siPlaystation, siReddit, siRevolut,
   siRobinhood, siRoblox, siSafari, siShazam, siShopee, siSignal, siSnapchat, siSoundcloud, siSpotify, siSteam,
   siStrava, siSwiggy, siTarget, siTelegram, siThreads, siTiktok, siTinder, siTripadvisor, siTwitch, siUber,
-  siUbereats, siVenmo, siViber, siVinted, siWaze, siWebtoon, siWechat, siWhatsapp, siWise, siX, siXiaohongshu,
-  siYoutube, siZhihu, siZomato,
+  siUbereats, siVenmo, siViber, siVinted, siWaze, siWebtoon, siWechat, siWhatsapp, siWise, siX,
+  siYoutube, siZomato,
 } from "simple-icons";
 import { LOBE_COPILOT, LOBE_DEEPSEEK, LOBE_DOUBAO, LOBE_GEMINI, LOBE_GROK, LOBE_KIMI, LOBE_OPENAI, LOBE_PERPLEXITY, LOBE_QWEN } from "./apps-paths.ts";
 import { area, cutOut, drop, evenOdd, moved, pick, type Point, rect, type Shape, shape } from "./polygons.ts";
@@ -293,13 +293,9 @@ export const ICONS: Icon[] = [
 
   // 중국
   { id: "appWechat", label: "위챗", feed: "WeChat", sub: CHINA, source: of("wechat"), side: 33, parts: mono(si(siWechat)) },
-  { id: "appAlipay", label: "알리페이", feed: "Alipay", sub: CHINA, source: of("alipay"), side: 24.6, parts: mono(cutOut(si(siAlipay))) },
   { id: "appDouyin", label: "더우인", feed: "Douyin", sub: CHINA, source: of("tiktok"), side: 40, parts: tiktokNote },
-  { id: "appMeituan", label: "메이퇀", feed: "Meituan", sub: CHINA, source: of("meituan"), side: 24, parts: mono(drop(si(siMeituan), 0)) },
-  { id: "appXiaohongshu", label: "샤오홍슈", feed: "Xiaohongshu", sub: CHINA, source: of("xiaohongshu"), side: 31, parts: mono(si(siXiaohongshu)) },
   { id: "appBilibili", label: "빌리빌리", feed: "Bilibili", sub: CHINA, source: of("bilibili"), side: 34, parts: mono(si(siBilibili)) },
   { id: "appKuaishou", label: "콰이쇼우", feed: "Kuaishou", sub: CHINA, source: of("kuaishou"), side: 34, parts: mono(si(siKuaishou)) },
-  { id: "appZhihu", label: "즈후", feed: "Zhihu", sub: CHINA, source: of("zhihu"), side: 24, parts: mono(drop(si(siZhihu), 0)) },
   { id: "appBaidu", label: "바이두", feed: "Baidu", sub: CHINA, source: of("baidu"), side: 32, parts: mono(si(siBaidu)) },
   { id: "appNeteaseMusic", label: "왕이윈뮤직", feed: "NetEase Cloud Music", sub: CHINA, source: of("neteasecloudmusic"), side: 24, parts: mono(drop(si(siNeteasecloudmusic), 2)) },
 

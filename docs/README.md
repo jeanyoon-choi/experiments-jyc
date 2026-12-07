@@ -26,6 +26,7 @@ history when their subject affects the task, not for every code change.
 - [반포자이즘 EC2와 SCC socket 공동 운영 결정](./harness/banpo-ec2-scc-cohosting.md)
 - [SCC relay deployment](./harness/scc-relay-deployment.md)
 - [Local image collections](./harness/local-image-collections.md)
+- [Making pictures with Codex](./harness/image-generation-codex.md)
 - [Visual rendering research](./harness/visual-rendering-research.md)
 - [WebGPU/TSL particle source-clone protocol](./harness/webgpu-tsl-particles.md)
 - [Tinkering as the SCC working method](./foundations/tinkering.md)

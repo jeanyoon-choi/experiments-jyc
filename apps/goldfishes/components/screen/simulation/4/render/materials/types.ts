@@ -21,6 +21,8 @@ export type MaterialEntry<Values extends Record<string, number>> = {
   looks: readonly { id: string; label: string; look: Partial<Values> & Record<string, number | Colour> }[];
   /** Rows of chips under its 연출, each setting one of its uniforms and kept when a 연출 is chosen (인쇄물's 방향). */
   choices?: readonly { key: string; label: string; options: readonly { value: number; label: string }[] }[];
+  /** Rows of chips of which any number are on at once: `key` is a mask of the options' bits; an option is offered while `shown`. */
+  toggles?: readonly { key: string; label: string; options: readonly { bit: number; label: string; shown?: (values: Record<string, number>) => boolean }[] }[];
   /** What choosing a colour (a chip, 섞음 or the picker) also sets, so the colour takes (젤: 코팅 색 사용 1). */
   coatChosen?: Partial<Values>;
   /**

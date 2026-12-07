@@ -99,7 +99,7 @@ export function hull(p: readonly Point[]): Point[] {
 }
 
 /**
- * What a container mark cuts out of itself (a glyph drawn as a hole in its badge, as simple-icons draws Alipay's 支 or
+ * What a container mark cuts out of itself (a glyph drawn as a hole in its badge, as simple-icons draws
  * Facebook's f): a sheet larger than the badge minus the badge, clipped to the badge's hull drawn in by `inset`.
  */
 export function cutOut(s: Shape, container = 0, inset = 0.04): Shape {

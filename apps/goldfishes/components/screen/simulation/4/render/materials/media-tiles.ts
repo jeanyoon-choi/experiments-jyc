@@ -1,26 +1,21 @@
 // 2D 이미지's pictures as a texture (media.ts samples it on units.ts's printMap unit, which 인쇄물 and it never use
-// together): one array of TILE_COUNT square tiles, every collection in it (media/layout.ts), so going between 그림
+// together): one array of TILE_COUNT square tiles, every set in it (media/pictures.ts), so going between 그림
 // is a uniform and not a reload.
 //
-// The pictures: archive/pillars' cats, kisses and politicians (Wikimedia Commons; ledgers in
-// archive/media-grid/1/model/*-sources.json). After them one more layer, which is not a picture: what each bubble
+// The pictures: media/pictures.ts lists them (versions and their sets). After them one more layer, which is not a picture: what each bubble
 // shows now, by its seed (media/layout.ts DATA_LAYER), written every frame by loop/media.ts.
 //
 // Nothing is made or fetched until the material is first chosen: until then the sampler holds one grey texel. Then
 // each picture is fetched, cut square to the tile and uploaded on its own, four at a time. The mipmaps are built
-// once, when the last has come (rebuilding them as pictures arrive is passes over all 145 layers during the
+// once, when the last has come (rebuilding them as pictures arrive is passes over all the layers during the
 // opening, while the objects are being baked: simulation/docs/3.md); until then the
 // tiles are read at full size only.
 
 import { sampling } from "../gl";
-import cats from "./media/cat.json";
-import kisses from "./media/kiss.json";
 import { DATA_LAYER, DATA_LAYERS, DATA_SIDE, TILE_COUNT, TILE_SIZE } from "./media/layout";
-import politicians from "./media/politician.json";
+import { PICTURES } from "./media/pictures";
 
 const AT_ONCE = 4;
-/** In media/layout.ts's order. */
-const PICTURES: readonly string[] = [...cats, ...kisses, ...politicians];
 
 export function createMediaTiles(gl: WebGL2RenderingContext) {
   let disposed = false;
@@ -41,7 +36,6 @@ export function createMediaTiles(gl: WebGL2RenderingContext) {
   };
 
   const start = async () => {
-    if (PICTURES.length !== TILE_COUNT) console.warn(`simulation/4 2D 이미지: ${PICTURES.length} pictures, media/layout.ts says ${TILE_COUNT}.`);
     let next = 0;
     const worker = async () => {
       const canvas = document.createElement("canvas");

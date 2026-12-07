@@ -24,6 +24,14 @@ Goldfish are people; bubbles are platforms and their algorithms; a bubble carrie
 
 "디지털 시대/액체시대/금붕어 시대의 유통되는 기호에 관심있어 (그래서 이게 유통의 단위, 달러 등 통화기호, 혹은 다른 치환될만한 기호)." What a page is shown as is, in the long run, a sign that circulates in this age: a unit of circulation — a currency sign such as the dollar — or another sign that can stand in for one. Said as AI 슬롭 was taken out of simulation/4.
 
+## Objects are the vehicle, pictures are what circulates (artist, 2026-12-07)
+
+"이건 정보나 새로운 소문이나 이런게 유통되는, 골드피시의 정보 유통의 vehicle 이 아니라 정보의 대상이다 - 앞으로 … 오브제 모양은 이 기호학에 있어서 기표 그 자체 (즉 이런 아이템들) 이 아니라 어떤 vehicle 즉 이 기표들이 어떻게 유통되는지 구조일 것이고, 이미지들 … 이 이제 명시적으로 나오는 이미지들 즉 무엇이 유통되는가 의 문제일것이다."
+
+- An object's shape stands for how signs circulate (the vehicle: a platform's mark, a currency sign, an app icon), not for a thing that news is about.
+- What circulates (the news, the tech, the obsession) is shown by the pictures laid on the raft (2D 이미지's sets).
+- So 테크 하이프 (GPU, robots, the roadster, the rocket …) was taken out of simulation/4's objects: those are things spoken about. Earlier versions keep the code if it is needed again.
+
 ## Where it stands (2026-11-18)
 
 Every version's line of descent, what was rejected in it and the rules that came out: [the lineage](./lineage.md).

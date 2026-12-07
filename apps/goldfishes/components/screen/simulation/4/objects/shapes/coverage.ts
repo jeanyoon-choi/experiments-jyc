@@ -2,7 +2,7 @@
 
 import { polygonsOf } from "./svg-path.ts";
 
-/** How far the mark's furthest point reaches past the disc (as shapes.ts FILL: about as much screen as the bubble). */
+/** How far the mark's furthest point reaches past the disc (about as much screen as the bubble). */
 export const MARK_FILL = 1.18;
 
 /**

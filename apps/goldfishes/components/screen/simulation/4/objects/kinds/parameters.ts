@@ -4,7 +4,7 @@
 // (NOTES 1020: "It's still ontologically all bubbles, but shaped as 3d
 // objects"; Koons, the object, pop, the readymade).
 //
-// What a page can be is a group of kinds (groups.ts: 테크 하이프, SNS, 테크 로고).
+// What a page can be is a group of kinds (groups.ts: SNS, 테크 로고, 유명인 얼굴 …).
 // The pages take any combination of groups (or stay bubbles); the portions under way along the
 // links take their source page's object, a group of their own, or stay
 // bubbles — SNS can be the portions' alone.

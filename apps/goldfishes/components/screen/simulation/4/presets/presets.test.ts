@@ -42,15 +42,15 @@ function digest(state: PresetSlices) {
 }
 
 const RECORDED: Record<string, string> = {
-  a1: "ed695797ef7b99e0",
-  a2: "d5010359fe309681",
-  a3: "382390fe8f7a5e98",
-  a4: "fdadfdc6647337e7",
-  a5: "8aea71ef3e38bc74",
-  b1: "2f2b052d05a95964",
-  b2: "c48248c15f227067",
-  b3: "593c9d67a06b43df",
-  b4: "aa108f99e497e9fd",
+  a1: "f12068b5f067de9f",
+  a2: "1c724832c2519da3",
+  a3: "08c1a48d3e152b7d",
+  a4: "9665b314ff25cb86",
+  a5: "9aee2e301a32b1ae",
+  b1: "7c0c25cd97a1d6df",
+  b2: "9d57a672399dca7a",
+  b3: "a49abd5f0ecdf661",
+  b4: "bb61dbea98b1b1ce",
 };
 
 test("the list is A1 … A5, B1 … B4, opening on A1", () => {

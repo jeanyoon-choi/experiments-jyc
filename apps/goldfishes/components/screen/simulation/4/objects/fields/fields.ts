@@ -1,7 +1,7 @@
 // 액체 모핑: every object, and the bubble itself, as one
 // field over the plane, so any shape can flow into any other. The raft is seen
-// from above: an object is only what faces the camera, a height over the disc
-// (shapes.ts). Baked once per kind from its mesh, the field holds per texel
+// from above: an object is only what faces the camera, a height over the disc.
+// Baked once per kind, the field holds per texel
 //   r: the height of its top surface (0 outside),
 //   g: the signed distance to its outline (negative inside, object units),
 //   b, a: the top surface's normal, x and y (z is the rest of a unit vector).
@@ -19,12 +19,10 @@ import { headSurface, type FaceBox, type Portrait } from "../shapes/faces.ts";
 import { GLYPHS, GLYPH_BOLD } from "../shapes/currency.ts";
 import { KIND, type CurrencyKind, type LogoKind, type ObjectKind } from "../kinds/groups.ts";
 import { coverageOf, MARK_FILL, MARKS } from "../shapes/marks.ts";
-import { shapeOf, type MeshKind, type ShapeMesh } from "../shapes/shapes.ts";
 import { bubbleField } from "./bubble-field.ts";
 import { distanceTo } from "./distance.ts";
 import { fieldOfFill } from "./fill-field.ts";
 import { FIELD_EXTENT, FIELD_SIZE, MEMBRANE_SIZE, SUPERSAMPLE, type Field } from "./frame.ts";
-import { rasterise } from "./rasterise.ts";
 import { fieldOfSurface } from "./surface-field.ts";
 
 export { FIELD_EXTENT, FIELD_SIZE, MEMBRANE_SIZE, SUPERSAMPLE, type Field };
@@ -32,18 +30,10 @@ export { FIELD_EXTENT, FIELD_SIZE, MEMBRANE_SIZE, SUPERSAMPLE, type Field };
 export { distanceTo } from "./distance.ts";
 export { MARK_HEIGHT, MARK_MEMBRANE } from "./fill-field.ts";
 export { solveMembrane } from "./membrane.ts";
-export { rasterise } from "./rasterise.ts";
 export { fieldOfSurface } from "./surface-field.ts";
 
 /** What the fields are kept for: the bubble (layer 0), then every kind. */
 export type FieldKind = "bubble" | ObjectKind;
-
-/** A mesh's field (see the header). */
-function fieldOfMesh(mesh: ShapeMesh): Field {
-  const fine = FIELD_SIZE * SUPERSAMPLE;
-  const { height, normal } = rasterise(mesh, fine);
-  return fieldOfSurface(height, normal);
-}
 
 /**
  * A mark's field (marks.ts): its fill blown up as one balloon, ∇²u = −1 inside, height 2√u (a sphere over a
@@ -84,5 +74,5 @@ export function fieldOf(kind: FieldKind): Field {
   if (KIND[kind].source === "glyph") return fieldOfGlyph(kind as CurrencyKind);
   if (KIND[kind].source === "face") throw new Error(`${kind}: a face's field is baked from its portrait (fieldOfHead)`);
   if (KIND[kind].make) throw new Error(`${kind}: a catalogue kind is baked by bake.ts (catalogue/relief.ts)`);
-  return fieldOfMesh(shapeOf(kind as MeshKind));
+  throw new Error(`${kind}: no field is made from a ${KIND[kind].source}`);
 }

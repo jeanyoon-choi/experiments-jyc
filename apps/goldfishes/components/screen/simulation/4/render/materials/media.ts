@@ -20,7 +20,8 @@
 // noise) and print.ts's `printMap` sampler, declared before it: the pictures are that unit's array while this is
 // in use (render/assets.ts).
 
-import { DATA_LAYER, DATA_SIDE, FIT_ORIGIN, FIT_STEPS, MEDIA_LIGHTS, MEDIA_SETS, MEDIA_SPANS, WHOLE_KEY } from "./media/layout";
+import { DATA_LAYER, DATA_SIDE, FIT_ORIGIN, FIT_STEPS, MEDIA_LIGHTS, MEDIA_SPANS, WHOLE_KEY } from "./media/layout";
+import { ALL_SETS, MEDIA_VERSIONS, PICTURE_SETS } from "./media/pictures";
 import type { MaterialEntry } from "./surface";
 
 // 빛 (mediaLight): the light on the pictures, a row of the material's own chips, so choosing one changes the light
@@ -34,7 +35,9 @@ import type { MaterialEntry } from "./surface";
 // Why these three: simulation/docs/4.md.
 
 const defaults = {
-  mediaSet: 0,
+  // 그림: every version, every set of it.
+  mediaVersion: 0,
+  mediaSets: ALL_SETS,
   // 같은 유행 무리에 한 장 as it opens.
   mediaSpan: 1,
   mediaScale: 0.85,
@@ -276,8 +279,10 @@ vec3 mediaOf(Surface s) {
   choices: [
     { key: "mediaLight", label: "빛", options: MEDIA_LIGHTS },
     { key: "mediaSpan", label: "놓는 방식", options: MEDIA_SPANS },
-    { key: "mediaSet", label: "그림", options: MEDIA_SETS },
+    { key: "mediaVersion", label: "그림", options: MEDIA_VERSIONS },
   ],
+  // 그림 세트: the chosen version's sets, any of them at once.
+  toggles: [{ key: "mediaSets", label: "그림 세트", options: PICTURE_SETS.map((set) => ({ bit: set.bit, label: set.label, shown: (values) => !values.mediaVersion || values.mediaVersion === set.version })) }],
   // On black, as the route opens: coming to it from another 재질 lands on the same ground.
   looks: [{ id: "media", label: "2D 이미지", look: { background: [0, 0, 0] } }],
 };

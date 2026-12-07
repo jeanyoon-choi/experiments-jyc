@@ -30,7 +30,9 @@
 // Written each frame into one texel a bubble, found by the bubble's seed (media/layout.ts), and handed to the
 // renderer. Only while the material is in use.
 
-import { dataKeyOf, DATA_LAYERS, DATA_SIDE, FIT_ORIGIN, FIT_STEPS, MEDIA_SETS, TILE_COUNT, WHOLE_KEY } from "../render/materials/media/layout";
+import { dataKeyOf, DATA_LAYERS, DATA_SIDE, FIT_ORIGIN, FIT_STEPS, TILE_COUNT, WHOLE_KEY } from "../render/materials/media/layout";
+import type { PictureSet } from "../render/materials/media/pictures";
+import { ALL_SETS, setsOf } from "../render/materials/media/pictures";
 
 const MOST = 4096;
 const LAYER = DATA_SIDE * DATA_SIDE * 4;
@@ -46,16 +48,15 @@ const SEEP = 1.5;
 const REGROUP = 6;
 /** How fast where a bubble's picture lies follows its group, a second. */
 const EASE = 1.5;
-const SETS = MEDIA_SETS.filter((set): set is Extract<(typeof MEDIA_SETS)[number], { first: number }> => "first" in set);
 
 function hashed(value: number, salt: number) {
   const result = Math.sin(value * 12.9898 + salt * 78.233) * 43_758.5453;
   return result - Math.floor(result);
 }
 
-/** The layer of the picture a face is, among `set`'s (0: all of them). */
-function pictureOf(face: number, set: number, shuffle: number) {
-  const chosen = SETS.find((entry) => entry.value === set) ?? SETS[Math.min(SETS.length - 1, Math.floor(hashed(face, 3.7 + shuffle) * SETS.length))]!;
+/** The layer of the picture a face is: one of `sets`, then one of its pictures. */
+function pictureOf(face: number, sets: readonly PictureSet[], shuffle: number) {
+  const chosen = sets[Math.min(sets.length - 1, Math.floor(hashed(face, 3.7 + shuffle) * sets.length))]!;
   return chosen.first + Math.min(chosen.count - 1, Math.floor(hashed(face, 1.3 + shuffle) * chosen.count));
 }
 
@@ -118,7 +119,7 @@ export class MediaFlow {
     bubbles: Float32Array,
     faceOf: (page: number) => number,
     senderOf: (page: number) => number,
-    settings: { mediaSet?: number; mediaFlood?: number; mediaSeed?: number; mediaSpan?: number; mediaSeep?: number; mediaNear?: number },
+    settings: { mediaVersion?: number; mediaSets?: number; mediaFlood?: number; mediaSeed?: number; mediaSpan?: number; mediaSeep?: number; mediaNear?: number },
   ) {
     const { data, now, before, since, from, group, fit, aim, sums, members, zone, zoned, seep, zoneFit, zoneAim, grouped } = this;
     const pages = Math.min(MOST, emitted.count - emitted.pageStart);
@@ -134,11 +135,11 @@ export class MediaFlow {
     }
     const seconds = this.last < 0 || fresh ? 1 : Math.min(0.25, Math.max(0, time - this.last));
     this.last = time;
-    const set = Math.round(settings.mediaSet ?? 0);
+    const sets = setsOf(Math.round(settings.mediaVersion ?? 0), Math.round(settings.mediaSets ?? ALL_SETS));
     const flood = Math.max(0, settings.mediaFlood ?? 0);
     const shuffle = Math.round(settings.mediaSeed ?? 0);
     for (let page = 0; page < pages; page += 1) {
-      const picture = pictureOf(faceOf(page), set, shuffle);
+      const picture = pictureOf(faceOf(page), sets, shuffle);
       if (picture === now[page]) continue;
       // Its first picture is simply there; a later one comes in from where its sender is (or from anywhere).
       if (now[page]! >= 0) {

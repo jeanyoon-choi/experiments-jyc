@@ -2,14 +2,12 @@
 // at on a contact sheet beside its measures (study/kinds.ts: pieces, holes, share of its convex hull filled):
 //   - in pieces: several separate parts (a spinner's strokes, bars, a wordmark's letters, a logo cut in segments);
 //   - a ring or a line: a hole through the middle, or strokes thinner than a body (@, #, +, a magnifier, outlined marks);
-//   - deeply hollowed: thin limbs or spikes reaching out of a small body (the humanoid, a starburst).
+//   - deeply hollowed: thin limbs or spikes reaching out of a small body (a starburst).
 // Kept though they are a little hollow: glyphs and letters drawn as one thick tube (통화 기호 whole), a head with eyes.
 // 유명인 얼굴 is kept whole (each is one head) and is not listed here. A kind that is off in 기존 세트 stays off.
 // The measures and the sheets: simulation/docs/4.md.
 
 export const SELECTED_KINDS: ReadonlySet<string> = new Set([
-  // 테크 하이프: 3 of 8.
-  "cloud", "gpu", "rocket",
   // SNS: 4 of 4.
   "heart", "like", "comment", "share",
   // 테크 로고: 6 of 14.
@@ -21,7 +19,7 @@ export const SELECTED_KINDS: ReadonlySet<string> = new Set([
   "uiCamera", "uiVideocam", "uiBatteryFull", "uiBatteryCharging", "uiLock", "uiSettings", "uiAirplane", "uiLocation",
   "uiHome", "uiToggle", "uiBag", "uiPriceTag", "uiShipping", "uiClock", "uiHourglass", "uiWarning", "uiInfo",
   "uiHelp", "uiCursor", "uiPointer", "uiGrab", "uiFolder", "uiImage", "uiCloud", "uiTrash", "uiSave",
-  // 앱 아이콘: 36 of 102.
+  // 앱 아이콘: 36 of 98.
   "appSnapchat", "appPinterest", "appReddit", "appBluesky", "appTinder", "appMessenger", "appTelegram", "appDiscord",
   "appMessages", "appYoutube", "appTiktok", "appNetflix", "appSpotify", "appShazam", "appCrunchyroll", "appPaypal",
   "appVenmo", "appCashapp", "appWise", "appVinted", "appDoordash", "appDeliveroo", "appWaze", "appStrava",

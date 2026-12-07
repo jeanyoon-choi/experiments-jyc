@@ -59,7 +59,7 @@ export function createFlows(morphs: PageMorphs, outline: Float32Array, pageExten
     const parameters = drawing!;
     const target = frame!.targetOf[index]!;
     if (portionMorph && target >= 0) {
-      // Its source page's shape → its own (bubble, heart, tech, …) → the shape of the page it reaches.
+      // Its source page's shape → its own (bubble, heart, a logo, …) → the shape of the page it reaches.
       const own = layerOf(portionKind(page, seed, parameters));
       passageInto(passed, frame!.travelOf[index]!, shownAs(page), own, shownAs(target), parameters);
       flow.from = passed.from;

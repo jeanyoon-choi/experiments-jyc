@@ -25,15 +25,15 @@ const SAMPLE: CatalogueGroup = {
 test("catalogue groups register after bubble/5–8's: kinds with their making and subgroup, taken ids left out", () => {
   const warn = console.warn;
   console.warn = () => {};
-  const [group, ...rest] = mergedCatalogue([SAMPLE, { ...SAMPLE, id: "tech" }]);
+  const [group, ...rest] = mergedCatalogue([SAMPLE, { ...SAMPLE, id: "logo" }]);
   console.warn = warn;
   assert.equal(rest.length, 0, "a group id already taken is left out");
   assert.deepEqual(group!.kinds.map((kind) => kind.id), ["sampleTile", "sampleRing", "sampleBox"]);
   assert.equal(group!.kinds[0]!.entry.source, "relief");
   assert.equal(group!.kinds[2]!.entry.off, true);
   assert.equal(group!.kinds[0]!.entry.sub, "가");
-  // The registry as the app has it: the five groups first, every kind once; the opening's pages are 3종 (테크 로고, 통화 기호, 앱 아이콘).
-  assert.deepEqual(GROUPS.slice(0, 5), BUILT_IN_GROUPS);
+  // The registry as the app has it: the four groups first, every kind once; the opening's pages are 3종 (테크 로고, 통화 기호, 앱 아이콘).
+  assert.deepEqual(GROUPS.slice(0, BUILT_IN_GROUPS.length), BUILT_IN_GROUPS);
   assert.equal(new Set(OBJECT_KINDS).size, OBJECT_KINDS.length);
   assert.deepEqual(GROUPS.filter((g) => (OBJECT_DEFAULTS.pages & groupBit(g)) !== 0), ["logo", "currency", "apps"]);
   for (const kind of OBJECT_KINDS) assert.ok(KIND[kind] && KINDS_OF[KIND[kind].group].includes(kind), kind);
@@ -93,7 +93,7 @@ test("a page's kind from cached share tables is the one the per-kind walk gives"
     }
     return last;
   };
-  const shares: ObjectParameters = { ...OBJECT_DEFAULTS, gpu: 3, cloud: 0, rocket: 0.5, heartOn: 0, claude: 2 };
+  const shares: ObjectParameters = { ...OBJECT_DEFAULTS, openai: 3, gemini: 0, apple: 0.5, heartOn: 0, claude: 2 };
   for (const group of BUILT_IN_GROUPS) {
     for (let index = 0; index < 500; index += 1) {
       const roll = hashOf(index * 7.31);
@@ -107,7 +107,7 @@ test("a page's kind from cached share tables is the one the per-kind walk gives"
 
 test("the panels' subgroups cover each group's kinds once; 모두 켬 / 모두 끔 set a subgroup", () => {
   for (const group of GROUPS) assert.deepEqual(SUBGROUPS_OF[group]!.flatMap((sub) => sub.kinds), [...KINDS_OF[group]!], group);
-  assert.equal(SUBGROUPS_OF.tech.length, 1);
+  assert.equal(SUBGROUPS_OF.logo.length, 1);
   const kinds = KINDS_OF.sns;
   const off = withKinds(OBJECT_DEFAULTS, kinds, false);
   assert.equal(onCount(off, kinds), 0);

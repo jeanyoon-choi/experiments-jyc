@@ -56,10 +56,10 @@ test("a morph retargeted midway starts from what it shows most of; the lab's hea
   retarget(morph, 4, morph.start + LIQUID_DEFAULTS.duration * 0.9, LIQUID_DEFAULTS);
   assert.deepEqual([morph.from, morph.to], [3, 4]);
   const visited = { last: -1 };
-  const kinds = ["heart", "gpu", "cloud"] as const;
-  assert.equal(nextInSequence("heart", "heart", kinds, visited), "gpu");
-  assert.equal(nextInSequence("heart", "gpu", kinds, visited), "heart");
-  assert.equal(nextInSequence("heart", "heart", kinds, visited), "cloud");
+  const kinds = ["heart", "dollar", "claude"] as const;
+  assert.equal(nextInSequence("heart", "heart", kinds, visited), "dollar");
+  assert.equal(nextInSequence("heart", "dollar", kinds, visited), "heart");
+  assert.equal(nextInSequence("heart", "heart", kinds, visited), "claude");
 });
 
 test("a portion flows from its source page's shape through its own into the target's, liquid all the way", () => {

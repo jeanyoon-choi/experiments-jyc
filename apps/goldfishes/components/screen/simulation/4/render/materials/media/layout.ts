@@ -3,15 +3,8 @@
 /** A tile's side in texels. */
 export const TILE_SIZE = 256;
 
-/** 그림: the collections, in layer order (archive/pillars' photographs). 0 is all of them. */
-export const MEDIA_SETS = [
-  { value: 0, label: "모두" },
-  { value: 1, label: "고양이", first: 0, count: 20 },
-  { value: 2, label: "키스", first: 20, count: 62 },
-  { value: 3, label: "정치인", first: 82, count: 60 },
-] as const;
-
-export const TILE_COUNT = 142;
+export { TILE_COUNT } from "./pictures";
+import { TILE_COUNT } from "./pictures";
 
 /**
  * The layer after the pictures holds no picture: one texel a bubble, found by the bubble's seed (DATA_SIDE² texels;

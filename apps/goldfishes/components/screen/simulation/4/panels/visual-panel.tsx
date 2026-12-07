@@ -5,7 +5,7 @@ import type { Visual } from "../state/schema";
 import { Chip, Chips, ControlSliders, DIGITS_BY_UNIT, Note, Panel, Pick, Reset, Section } from "../ui/controls";
 import { ColourPickers } from "./visual/colour-pickers";
 import { HslCoat } from "./visual/hsl-coat";
-import { choicesOf, coatLabelOf, FAMILY_OPTIONS, LIVE_OPTIONS, liveOf, looksOf, ROOM_OPTIONS, roomOf, sliderGroupsOf, withRoom } from "./visual/options";
+import { choicesOf, togglesOf, coatLabelOf, FAMILY_OPTIONS, LIVE_OPTIONS, liveOf, looksOf, ROOM_OPTIONS, roomOf, sliderGroupsOf, withRoom } from "./visual/options";
 
 type Props = {
   visual: Visual;
@@ -48,6 +48,15 @@ export const VisualPanel = memo(function VisualPanel({ visual, setVisual, onExpo
       )}
       {choicesOf(visual).map((choice) => (
         <Pick key={choice.key} label={choice.label} note={choice.label} options={choice.options} value={choice.value} onChange={(value) => setVisual((current) => ({ ...current, [choice.key]: value }))} />
+      ))}
+      {togglesOf(visual).map((toggle) => (
+        <Chips key={toggle.key} label={toggle.label}>
+          {toggle.options.map((option) => (
+            <Chip key={option.bit} pressed={(toggle.mask & option.bit) !== 0} onClick={() => setVisual((current) => ({ ...current, [toggle.key]: Math.round(Number((current as unknown as Record<string, number>)[toggle.key] ?? toggle.mask)) ^ option.bit }))}>
+              {option.label}
+            </Chip>
+          ))}
+        </Chips>
       ))}
       <Pick label="환경" note="환경" options={ROOM_OPTIONS} value={roomOf(visual)} onChange={(room) => setVisual((current) => withRoom(current, room))} />
       {/* A live picture hung in the room, beside its light (render/live/source.ts): the 환경 stays as chosen. */}

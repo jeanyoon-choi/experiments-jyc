@@ -6,7 +6,7 @@ import { fieldOfSurface } from "./surface-field.ts";
 
 /** The membrane's grid for a mark: fine enough for its thinnest strokes (a few texels across). */
 export const MARK_MEMBRANE = 256;
-/** A mark's balloon height over its inscribed radius (shapes.ts's heart: 0.9). */
+/** A mark's balloon height over its inscribed radius (0.9). */
 export const MARK_HEIGHT = 0.9;
 
 /** A filled outline (1 inside, 0 outside, on the fine grid) blown up as one balloon (fieldOfMark). */
