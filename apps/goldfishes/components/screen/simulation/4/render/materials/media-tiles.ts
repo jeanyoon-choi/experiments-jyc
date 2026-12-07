@@ -8,8 +8,8 @@
 //
 // Nothing is made or fetched until the material is first chosen: until then the sampler holds one grey texel. Then
 // each picture is fetched, cut square to the tile and uploaded on its own, four at a time. The mipmaps are built
-// once, when the last has come (they were rebuilt every 24 arrivals at first: six passes over all 145 layers during
-// the opening, while the objects are being baked — measured 2026-12-04, simulation/docs/3.md); until then the
+// once, when the last has come (rebuilding them as pictures arrive is passes over all 145 layers during the
+// opening, while the objects are being baked: simulation/docs/3.md); until then the
 // tiles are read at full size only.
 
 import { sampling } from "../gl";

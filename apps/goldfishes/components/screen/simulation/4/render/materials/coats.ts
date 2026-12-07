@@ -1,6 +1,5 @@
-// Colours by HSL (user, 2026-11-06: "그냥 hsl 로"): no hand-picked palettes.
-//   hsl / hslOf — the panels' chips and picker (a material's chips were once hueWheel here: the wheel's 12 hues at
-//              one saturation and lightness; removed unused, 2026-11-18).
+// Colours by HSL: no hand-picked palettes.
+//   hsl / hslOf — the panels' chips and picker.
 //   MIXED_COATS — 섞음: hues a golden angle (137.5°) apart, so each next one lands in the widest gap left and no two
 //              near in the list are near in hue, at full saturation and three lightnesses in turn. Each sphere or
 //              object takes one by its seed; the shader (shading.ts) and the school (frame-loop) read the same list.
@@ -43,7 +42,7 @@ export const MIXED_COATS: readonly Rgb[] = MIXED_HUES.map((hue, index) => hsl(hu
 
 /**
  * The coat 섞음 gives a seed, as the shader's mixedCoat picks it. `saturation` and `lightness` are 섞음's S and L
- * (user, 2026-11-13: the sliders move the whole mix and keep it mixed): every coat takes the saturation, and the
+ * (the sliders move the whole mix and keep it mixed): every coat takes the saturation, and the
  * lightness with its own step kept (0, +0.12, −0.08 by turns), so the mix stays three lightnesses deep. `turn` is
  * 섞음's H: every hue turned by that many degrees. `depth` scales the steps: 1 as 섞음's own palette, 0 when 섞음 was
  * turned on over a chosen colour, whose saturation and lightness every coat then has exactly (only the hue is mixed).

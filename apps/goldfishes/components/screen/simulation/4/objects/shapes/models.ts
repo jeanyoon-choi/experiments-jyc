@@ -1,7 +1,5 @@
-// The hard-surface objects (user, 2026-10-25: "휴머노이드 로봇 (Optimus/
-// Figure), 로봇개 (Spot), VR 헤드셋,
-// 원숭이 JPEG (Bored Ape), 로켓" — since 2026-10-27 Starship —, and a Tesla Roadster in place of a robot vacuum that read only as a
-// disc: "차라리 빼고 테슬라 로드마스터를 넣자"), each modelled from three.js primitives as
+// The hard-surface objects (휴머노이드 로봇 (Optimus/Figure), 로봇개 (Spot), VR 헤드셋,
+// 원숭이 JPEG (Bored Ape), 로켓 (Starship), and a Tesla Roadster), each modelled from three.js primitives as
 // the product reads in its press photograph, in one material as every
 // object. Built in three.js's frame (y up, the front towards +z); shapes.ts
 // turns them into the raft's (y down) and fits them to the disc.
@@ -166,8 +164,8 @@ const ape: Builder = (d) => {
 };
 
 /**
- * SpaceX's Starship (the ship, 2024–25 flights; user, 2026-10-27: the 🚀 did not read as a "hyper real
- * spacex rocket"): a stainless-steel cylinder 9 m across and 50 m long, its rings welded every 1.8 m, the
+ * SpaceX's Starship (the ship, 2024–25 flights; an emoji 🚀 does not read as a hyperreal
+ * SpaceX rocket): a stainless-steel cylinder 9 m across and 50 m long, its rings welded every 1.8 m, the
  * ogive nose, two small forward flaps high on it and two broad aft flaps at its base, the chine along its
  * side where the heat shield ends, and six Raptor bells (three sea-level inside, three vacuum outside)
  * under it; lying on its side, three-quarter from above, flying up to the right. 1 unit = 50 m.

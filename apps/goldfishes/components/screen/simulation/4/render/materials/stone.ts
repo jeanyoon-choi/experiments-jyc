@@ -1,6 +1,5 @@
-// 석고 v2 (bubble/8, user 2026-11-03): "석고 v2 하나 만들어서 조금 더 hyperrealistic 한 재질" — v1
-// (render/plaster.ts) read "너무 일반 3d graphic 같음", and its marble "전혀 로댕같지 않음". One shader, two stones,
-// drawn from photographs looked at side by side (2026-11-03), not from an idea of either.
+// 석고 v2: a more hyper-real stone than 석고 (plaster-glsl.ts). One shader, two stones,
+// drawn from photographs looked at side by side, not from an idea of either.
 //
 // PLASTER CASTS, seen in: the Ashmolean's cast gallery (https://www.ashmolean.org/cast-gallery-department), Springfield
 // Museums' casts of Michelangelo's Medici tomb and Ludovisi Ares under green walls and arched windows
@@ -270,7 +269,7 @@ vec3 stoneOf(Surface s) {
     { key: "stonePolish", label: "광택 (대리석)", min: 0, max: 1, step: 0.01 },
     { key: "stoneVein", label: "결 (대리석)", min: 0, max: 1, step: 0.01 },
   ],
-  // Over bubble/7's studio: a large, soft key (a skylight, a gallery window) and the shade lifted.
+  // Over 크롬's studio: a large, soft key (a skylight, a gallery window) and the shade lifted.
   looks: [
     // A cast as most galleries show it (Cambridge, Munich, the Hermes, Canova's models): chalk white, a touch of ivory, little age.
     { id: "stone", label: "석고상 v2", look: { coating: [0.95, 0.94, 0.91], coatingMix: 0, stoneMarble: 0, stoneWarmth: 0.25, stoneAge: 0.3, stoneDust: 0.25, keyStrength: 1.25, keySize: 0.7, shadowLift: 0.2 } },

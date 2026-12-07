@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { beam, clang, pipe, tink } from "./voices/metal.ts";
+import { beam, clang, pipe } from "./voices/metal.ts";
 import { chime, droop, hymn, pop, swoosh, tap } from "./voices/notify.ts";
 import { midiToHz, SYNTH_RATE } from "./synth.ts";
 
@@ -29,11 +29,9 @@ function harmonicShare(data: Float32Array, note: number, start: number) {
 }
 
 const voices = {
-  aluminium: clang(62, true, 1.4),
-  steel: clang(50, false, 2),
+  steel: clang(50, 2),
   beam: beam(38, 3.6),
   pipe: pipe(62, 2.4),
-  tink: tink(86),
   hymn: hymn(62),
   yelledChime: droop("chime", 50, 1.4),
   yelledPop: droop("pop", 62, 1.1),
@@ -59,7 +57,6 @@ test("every 금속 and 알림 voice is finite, at one peak, and ends in silence"
 test("the voices sit on their notes, so the harmony holds; 금속 stays off them", () => {
   // A random spectrum would give 2·25 Hz / f0 of its power to the harmonics: 9–17% here.
   // 금속 must not resolve to a tuned tone as 유리 does (0–2% off its harmonics 0.3 s in).
-  assert.ok(harmonicShare(voices.aluminium, 62, 0.3) < 0.7);
   assert.ok(harmonicShare(voices.steel, 50, 0.3) < 0.7);
   assert.ok(harmonicShare(voices.hymn, 62, 0.6) > 0.8);
   assert.ok(harmonicShare(voices.chime, 62, 0.05) > 0.6);

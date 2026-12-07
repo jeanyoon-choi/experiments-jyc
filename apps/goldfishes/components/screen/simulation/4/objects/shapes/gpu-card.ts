@@ -1,5 +1,5 @@
-// The GPU as hard-surface product, not a balloon (user, 2026-10-25: the
-// inflated card was "별로 hyperreal 하지 않음"): a triple-fan graphics card
+// The GPU as hard-surface product, not a balloon (an inflated card does not
+// read as hyperreal): a triple-fan graphics card
 // seen from above, in the raft's frame (x right, y down, z towards the
 // camera). Shroud with machined, bevelled edges and three round openings;
 // in each a raised frame ring, a domed hub and swept, pitched blades; the

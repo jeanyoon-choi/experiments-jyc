@@ -1,4 +1,4 @@
-// The spheres' neighbour lists, pinned on what foam.ts's sweep gave before it moved here (2026-11-18).
+// The spheres' neighbour lists, pinned on recorded values of the sweep.
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";

@@ -1,6 +1,6 @@
-// 석고 (bubble/8): the plaster cast (render/plaster.ts). Kept as the user's first 석고 (user, 2026-11-03).
+// 석고: the plaster cast (plaster-glsl.ts).
 
-import { PLASTER } from "../plaster";
+import { PLASTER } from "./plaster-glsl";
 import type { MaterialEntry } from "./surface";
 
 const defaults = { plasterSheen: 0.03, plasterTranslucency: 0.1, plasterOcclusion: 0.85, plasterGrain: 0.5 };

@@ -23,10 +23,8 @@ export type TrackRecord = {
   /** Dynamic: the share of the displayed weight under way, and how many portions were drawn. */
   carried: number;
   portions: number;
-  /** Dynamic: objects that began to change, bursts, fish that changed bubble, all per second; fish on the screen. */
+  /** Dynamic: objects that began to change, per second; fish on the screen. */
   morphs: number;
-  bursts: number;
-  moves: number;
   fish: number;
   /** Of them, how many are held by a bubble (the rest swim free); and the dead so far, by cause. */
   held: number;
@@ -35,7 +33,7 @@ export type TrackRecord = {
   shut: number;
   /** Dynamic: neighbours a bubble gained or lost per second (how much the raft rearranges). */
   rearrange: number;
-  /** simulation/2: the last stroke's object — how many bubbles show it, and its share of the area (0 before any). */
+  /** The last stroke's object — how many bubbles show it, and its share of the area (0 before any). */
   strokeBubbles: number;
   strokeArea: number;
   /** Frame time over the second, ms: its median and its worst. */
@@ -55,9 +53,6 @@ export class Track {
   private morphs = 0;
   private portions = 0;
   private samples = 0;
-  /** Counts handed in by the loop since the last record. */
-  bursts = 0;
-  moves = 0;
 
   /** One frame: `delta` seconds, `portions` drawn, `kinds` each bubble's layer (null: not objects), `fish` alive. */
   step(delta: number, time: number, raft: Raft, model: Model, kinds: ArrayLike<number> | null, portions: number, fish: number, held = 0, deaths: { spent: number; crushed: number; shut: number } | null = null, strokeKind = -3) {
@@ -130,8 +125,6 @@ export class Track {
       carried: round(model.carried),
       portions: Math.round(this.portions / Math.max(1, this.samples)),
       morphs: round(this.morphs / seconds),
-      bursts: round(this.bursts / seconds),
-      moves: round(this.moves / seconds),
       fish,
       held: round(held),
       spent: deaths?.spent ?? 0,
@@ -147,8 +140,6 @@ export class Track {
     this.morphs = 0;
     this.portions = 0;
     this.samples = 0;
-    this.bursts = 0;
-    this.moves = 0;
     const host = window as unknown as { goldfishTrack?: TrackRecord[]; goldfishTrackSummary?: (seconds?: number) => Record<string, number> };
     const log = (host.goldfishTrack ??= []);
     log.push(record);

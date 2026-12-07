@@ -1,4 +1,4 @@
-// The school off the main thread (user, 2026-11-03: a thousand fish with no
+// The school off the main thread (a thousand fish with no
 // cost to the frame). The frame loop talks to a SchoolThread exactly as it
 // talked to the GoldfishSchool; the school itself lives in a worker
 // (school-worker.ts) and steps on a copy of this frame's discs, ranks, links
@@ -129,9 +129,9 @@ export class SchoolThread {
     pageStart: number,
     pageCount: number,
     parameters: FishParameters,
+    dispositions: Float32Array,
     life?: LifeContext,
     pageExtent: Float32Array | null = null,
-    dispositions: Float32Array | null = null,
   ) {
     this.touchCount = 0;
     this.pending += seconds;
@@ -145,12 +145,9 @@ export class SchoolThread {
     // Still with the worker: these seconds wait for the next frame.
     if (!frame) return;
     this.fill(frame, web, shown, bubbles, bubbleCount, pageStart, pageCount, parameters, life, pageExtent);
-    frame.disposed = dispositions !== null;
-    if (dispositions) {
-      const length = pageCount * DISPOSITION_SIZE;
-      if (frame.dispositions.length < length) frame.dispositions = new Float32Array(length * 2);
-      frame.dispositions.set(dispositions.subarray(0, length));
-    }
+    const length = pageCount * DISPOSITION_SIZE;
+    if (frame.dispositions.length < length) frame.dispositions = new Float32Array(length * 2);
+    frame.dispositions.set(dispositions.subarray(0, length));
     if (this.worker) {
       this.frame = null;
       this.worker.postMessage(frame, buffersOf(frame));

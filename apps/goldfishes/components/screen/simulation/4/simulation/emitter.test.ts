@@ -1,7 +1,6 @@
 // The emitter, driven as the frame loop drives it (the model's step, the display's, arrange, emit): mass is
-// conserved, and every bit of the bubbles and their page, heading, target and travel is pinned on what
-// render/frame-loop.ts emitBubbles wrote before it moved here (2026-11-18). A deliberate change of behaviour
-// updates the digests (printed on failure).
+// conserved, and every bit of the bubbles and their page, heading, target and travel is pinned. A deliberate change
+// of behaviour updates the digests (printed on failure).
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -24,7 +23,7 @@ function fold(hash: number, values: ArrayLike<number>) {
 
 /** One frame as loop/frame-loop.ts orders it, up to the emitter; `between`: what the pointer does before the layout. */
 function frame(raft: Raft, emitter: Emitter, bubbles: Float32Array, seconds: number, motionTime: number, visual: { area: number; portions: number; flow: number }, between?: () => void) {
-  raft.step(seconds, { ...MODEL_DEFAULTS, growth: 1.5 });
+  raft.world.step(seconds, MODEL_DEFAULTS);
   stepDisplay(raft.world, seconds);
   between?.();
   raft.arrange(raft.world.shown, DELTA, seconds, false, visual.area);
@@ -45,9 +44,7 @@ function digest(pages: number, groups: number, steps: number) {
     if (step < 160 || step >= 170) motionTime += DELTA;
     const visual = { area: AREA_BUDGET, portions: step >= 220 ? 0 : 0.5, flow: step >= 180 && step < 200 ? 0 : 1 };
     const pageStart = frame(raft, emitter, bubbles, seconds, motionTime, visual, () => {
-      if (step === 40) raft.toggleFocus(5);
       if (step === 70) raft.createPage(300, 200, null);
-      if (step === 80) raft.toggleLink(3, 11);
       if (step === 100) raft.changeView("ranking");
       if (step === 150) raft.changeView("network");
     });
@@ -65,12 +62,12 @@ function digest(pages: number, groups: number, steps: number) {
   return hash.toString(16).padStart(8, "0");
 }
 
-test("the emitter's bubbles are what the frame loop's emitBubbles wrote", () => {
+test("the emitter's bubbles, frame by frame, are pinned", () => {
   const found = [digest(120, 2, 260), digest(400, 1, 120), digest(1000, 4, 40)];
   assert.deepEqual(found, PINNED, `emitter digests: ${JSON.stringify(found)}`);
 });
 
-const PINNED = ["88bc084a", "a85e6545", "d5b35259"];
+const PINNED = ["baaf9167", "b4184e3e", "df545e77"];
 
 test("the portions under way and the pages' pools together hold the displayed weight", () => {
   // A scale at which a page's area is its pool exactly, unless it is held at the least radius.

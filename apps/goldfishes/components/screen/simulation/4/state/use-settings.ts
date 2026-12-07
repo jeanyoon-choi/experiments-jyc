@@ -5,7 +5,7 @@ import { useEffect, useMemo, useReducer, useRef, useState, type Dispatch, type S
 import { matchPreset, openingUnder, type Preset } from "../presets";
 import type { Raft } from "../raft/raft";
 import type { ViewId } from "../raft/views";
-import type { LoopSettings } from "../loop/frame-loop";
+import type { LoopSettings } from "../loop/types";
 import { DEFAULT_PARAMETERS } from "../web/model";
 import { OPENING } from "./opening";
 import { initialSettings, reduceSettings, type SettingsAction } from "./reducer";
@@ -23,14 +23,13 @@ function settersOf(dispatch: Dispatch<SettingsAction>): SettingsSetters {
   return Object.fromEntries(SLICES.map(setter)) as SettingsSetters;
 }
 
-/** What the loop reads of the settings (loop/frame-loop.ts). */
-function loopSettingsOf({ system, rates, visual, fishCount, fish, fishPalette, feedback, life, objects, mode, lab, spread }: Pick<Settings, "system" | "rates" | Exclude<keyof LoopSettings, "parameters">>): LoopSettings {
-  return { parameters: { ...DEFAULT_PARAMETERS, ...rates }, system, visual, fishCount, fish, fishPalette, feedback, life, objects, mode, lab, spread };
+/** What the loop reads of the settings (loop/types.ts): the model's parameters are the network panel's and the system's over its defaults. */
+function loopSettingsOf({ system, rates, visual, fishCount, fish, fishPalette, feedback, life, objects, mode, lab, spread }: Pick<Settings, "rates" | Exclude<keyof LoopSettings, "parameters">>): LoopSettings {
+  return { parameters: { ...DEFAULT_PARAMETERS, ...rates, burstAt: system.burstAt, recovery: system.recovery }, system, visual, fishCount, fish, fishPalette, feedback, life, objects, mode, lab, spread };
 }
 
-/** `setup`: the member of the first preset family to open on (../clock.tsx), read once. */
-export function useSettings(raft: Raft, setup: number) {
-  const [opening] = useState(() => openingUnder(setup));
+export function useSettings(raft: Raft) {
+  const [opening] = useState(openingUnder);
   const [state, dispatch] = useReducer(reduceSettings, opening, initialSettings);
 
   // What the frame loop reads every frame, kept current after each render.

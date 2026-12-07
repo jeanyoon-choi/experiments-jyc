@@ -3,266 +3,49 @@
 // geometry asked of them — is a point free, where is a page's free face, is a
 // page buried or a point shut in, and the nearest point clear of every disc.
 // Rebuilt each step from the renderer's bubbles; positions are CSS px.
+//
+// The discs and their cells are disc-grid.ts; the queries on a page's free face, exposure.ts. This file is the
+// class the school holds, and how a fish is moved clear of the discs (resolve).
 
+import { DiscGrid } from "./disc-grid.ts";
+import { buried, createBurial, enclosed, exposedAngle } from "./exposure.ts";
 import { unit } from "./math.ts";
-import { EDGE_GAP, MAX_PAGES, MOUTH, SIDE, TAIL, type Fish } from "./model.ts";
+import { EDGE_GAP, MOUTH, SIDE, TAIL, type Fish } from "./model.ts";
 
-const CELL = 40;
-const ANGLE_STEPS = 12;
-const TAU = Math.PI * 2;
-/** Radians by which neighbours' arcs must overlap for buried() to call a hold circle closed. */
-const ARC_MARGIN = 1e-6;
-/** Distances beyond a hold point (px) that must be open water too. */
-const OPEN_WATER = [36, 80, 130] as const;
-/** Rays and their reach (px) for enclosed(): blocked every way means enclosed. */
-const ENCLOSURE_RAYS = 12;
-const ENCLOSURE_REACH = 220;
-
-export class Obstacles {
-  private width = 1;
-  private height = 1;
-  private gridColumns = 1;
-  private gridRows = 1;
-  private cellHead = new Int32Array(1);
-  private entryNext = new Int32Array(4_096);
-  private entryBubble = new Int32Array(4_096);
-  /** This step's discs (x y radius seed), `count` of them; pages occupy [pageStart, pageStart + pageCount). */
-  discs: Float32Array = new Float32Array(0);
-  count = 0;
-  pageStart = 0;
-  pageCount = 0;
-  /** Per page, the step its burial was last worked out in and the answer (buried()); scratch for its arcs. */
-  private readonly buriedStep = new Int32Array(MAX_PAGES).fill(-1);
-  private readonly buriedValue = new Uint8Array(MAX_PAGES);
-  private stepIndex = 0;
-  private readonly arcs = new Float64Array(512);
-  private arcOrder = new Int32Array(256);
-  private seen = new Int32Array(2_048);
-  private seenStamp = 0;
+export class Obstacles extends DiscGrid {
+  /** What buried() has worked out this step (exposure.ts). */
+  private readonly burial = createBurial();
   /** The deepest a page's bubble came over the fish in the last resolve (px). */
   pagePush = 0;
   /** cos and sin of the facing of the fish resolve() is moving (its facing does not change there), for exclusion(). */
   private facingCos = 1;
   private facingSin = 0;
 
-  /** The field's size (at least 1 each way). */
-  resize(width: number, height: number) {
-    this.width = width;
-    this.height = height;
-    this.gridColumns = Math.max(1, Math.ceil(width / CELL));
-    this.gridRows = Math.max(1, Math.ceil(height / CELL));
-    this.cellHead = new Int32Array(this.gridColumns * this.gridRows);
-  }
-
   /** A new step's discs: the grid is rebuilt, and what was worked out for the last step's (buried()) is forgotten. */
   build(bubbles: Float32Array, count: number, pageStart: number, pageCount: number, scale: number) {
-    this.discs = bubbles;
-    this.count = count;
-    this.pageStart = pageStart;
-    this.pageCount = pageCount;
-    this.cellHead.fill(-1);
-    const reach = (TAIL + SIDE) * scale + EDGE_GAP;
-    let entries = 0;
-    for (let index = 0; index < count; index += 1) {
-      const x = bubbles[index * 4]!;
-      const y = bubbles[index * 4 + 1]!;
-      const r = bubbles[index * 4 + 2]! + reach;
-      if (r <= reach) continue;
-      const x0 = Math.max(0, Math.floor((x - r) / CELL));
-      const x1 = Math.min(this.gridColumns - 1, Math.floor((x + r) / CELL));
-      const y0 = Math.max(0, Math.floor((y - r) / CELL));
-      const y1 = Math.min(this.gridRows - 1, Math.floor((y + r) / CELL));
-      for (let row = y0; row <= y1; row += 1) {
-        for (let column = x0; column <= x1; column += 1) {
-          if (entries >= this.entryNext.length) {
-            const grownNext = new Int32Array(this.entryNext.length * 2);
-            grownNext.set(this.entryNext);
-            this.entryNext = grownNext;
-            const grownBubble = new Int32Array(this.entryBubble.length * 2);
-            grownBubble.set(this.entryBubble);
-            this.entryBubble = grownBubble;
-          }
-          const cell = row * this.gridColumns + column;
-          this.entryBubble[entries] = index;
-          this.entryNext[entries] = this.cellHead[cell]!;
-          this.cellHead[cell] = entries;
-          entries += 1;
-        }
-      }
-    }
-    this.stepIndex += 1;
-    if (this.seen.length < count) this.seen = new Int32Array(count * 2);
-  }
-
-  private cellOf(x: number, y: number) {
-    const column = Math.min(this.gridColumns - 1, Math.max(0, Math.floor(x / CELL)));
-    const row = Math.min(this.gridRows - 1, Math.max(0, Math.floor(y / CELL)));
-    return row * this.gridColumns + column;
-  }
-
-  /** True when a point lies clear of every page disc (other than `except`) by `clearance`. */
-  free(x: number, y: number, clearance: number, except: number) {
-    if (x < 0 || y < 0 || x > this.width || y > this.height) return false;
-    const { discs, entryNext, entryBubble, pageStart } = this;
-    const skipped = pageStart + except;
-    for (let entry = this.cellHead[this.cellOf(x, y)]!; entry !== -1; entry = entryNext[entry]!) {
-      const bubble = entryBubble[entry]!;
-      if (bubble < pageStart || bubble === skipped) continue;
-      const dx = x - discs[bubble * 4]!;
-      const dy = y - discs[bubble * 4 + 1]!;
-      const r = discs[bubble * 4 + 2]! + clearance;
-      if (dx * dx + dy * dy < r * r) return false;
-    }
-    return true;
+    super.build(bubbles, count, pageStart, pageCount, scale);
+    this.burial.stepIndex += 1;
+    if (this.burial.seen.length < count) this.burial.seen = new Int32Array(count * 2);
   }
 
   /** True when buried() has already found `page` buried in this step (nothing is worked out here). */
   knownBuried(page: number) {
-    return this.buriedStep[page] === this.stepIndex && this.buriedValue[page] === 1;
+    return this.burial.step[page] === this.burial.stepIndex && this.burial.value[page] === 1;
   }
 
-  /** Index into `discs` of a page's disc (x, y, radius follow). */
-  discOf(page: number) {
-    return (this.pageStart + page) * 4;
-  }
-
-  /**
-   * The free angle around `page` nearest to `preferred`, searched both ways in
-   * ANGLE_STEPS around the whole circle; null when the page is buried. A
-   * hold point counts only if water stays open along OPEN_WATER beyond it,
-   * so a cavity between bubbles inside the raft is not a place to go.
-   */
+  /** The free angle around `page` nearest to `preferred`; null when the page is buried (exposure.ts). */
   exposedAngle(page: number, preferred: number, hold: number, clearance: number) {
-    // A page whose whole hold circle lies under its neighbours has no free angle, whichever is preferred.
-    if (this.buried(page, hold, clearance)) return null;
-    const at = this.discOf(page);
-    const discX = this.discs[at]!;
-    const discY = this.discs[at + 1]!;
-    const radius = this.discs[at + 2]! + hold;
-    for (let step = 0; step <= ANGLE_STEPS / 2; step += 1) {
-      // Step 0 once, then each step either way.
-      for (let sign = 1; sign >= (step === 0 ? 1 : -1); sign -= 2) {
-        const angle = preferred + (sign * step * Math.PI * 2) / ANGLE_STEPS;
-        const cos = Math.cos(angle);
-        const sin = Math.sin(angle);
-        if (!this.free(discX + cos * radius, discY + sin * radius, clearance, page)) continue;
-        let open = true;
-        for (const distance of OPEN_WATER) {
-          const bx = discX + cos * (radius + distance);
-          const by = discY + sin * (radius + distance);
-          // The field's edge counts as open water.
-          if (bx < 0 || by < 0 || bx > this.width || by > this.height) break;
-          if (!this.free(bx, by, clearance, page)) {
-            open = false;
-            break;
-          }
-        }
-        if (open) return angle;
-      }
-    }
-    return null;
+    return exposedAngle(this, this.burial, page, preferred, hold, clearance);
   }
 
-  /**
-   * True when the neighbouring page discs (grown by `clearance`) cover the
-   * page's whole hold circle (radius + `hold`), so no point exposedAngle()
-   * could try is free. Worked out once per page per step, from the arcs each
-   * neighbour covers; arcs must overlap by ARC_MARGIN, so a circle only just
-   * closed counts as open and is searched as before.
-   */
+  /** True when the neighbouring page discs cover the page's whole hold circle (exposure.ts). */
   buried(page: number, hold: number, clearance: number) {
-    if (this.buriedStep[page] === this.stepIndex) return this.buriedValue[page] === 1;
-    this.buriedStep[page] = this.stepIndex;
-    this.buriedValue[page] = 0;
-    const { discs, entryNext, entryBubble, pageStart, arcs, seen } = this;
-    const own = pageStart + page;
-    const cx = discs[own * 4]!;
-    const cy = discs[own * 4 + 1]!;
-    const radius = discs[own * 4 + 2]! + hold;
-    // Every disc that covers a point of the circle inside the field is listed in that point's cell.
-    const x0 = Math.max(0, Math.floor((cx - radius) / CELL));
-    const x1 = Math.min(this.gridColumns - 1, Math.floor((cx + radius) / CELL));
-    const y0 = Math.max(0, Math.floor((cy - radius) / CELL));
-    const y1 = Math.min(this.gridRows - 1, Math.floor((cy + radius) / CELL));
-    this.seenStamp += 1;
-    let count = 0;
-    for (let row = y0; row <= y1; row += 1) {
-      for (let column = x0; column <= x1; column += 1) {
-        for (let entry = this.cellHead[row * this.gridColumns + column]!; entry !== -1; entry = entryNext[entry]!) {
-          const bubble = entryBubble[entry]!;
-          if (bubble < pageStart || bubble === own || seen[bubble] === this.seenStamp) continue;
-          seen[bubble] = this.seenStamp;
-          const dx = discs[bubble * 4]! - cx;
-          const dy = discs[bubble * 4 + 1]! - cy;
-          const reach = discs[bubble * 4 + 2]! + clearance;
-          const distance = Math.hypot(dx, dy);
-          if (distance + radius < reach - ARC_MARGIN) {
-            // The whole circle lies inside this one disc.
-            this.buriedValue[page] = 1;
-            return true;
-          }
-          if (distance < 1e-9) continue;
-          const cos = (radius * radius + distance * distance - reach * reach) / (2 * radius * distance);
-          if (cos >= 1) continue;
-          const half = Math.acos(Math.max(-1, cos));
-          let start = Math.atan2(dy, dx) - half;
-          start -= Math.floor(start / TAU) * TAU;
-          if (count * 2 + 2 > arcs.length) return false;
-          arcs[count * 2] = start;
-          arcs[count * 2 + 1] = start + 2 * half;
-          count += 1;
-        }
-      }
-    }
-    if (count === 0) return false;
-    // Sorted by start; swept from the first start round to it again, each arc and its copy a turn later.
-    // (An insertion sort, stable as Array.prototype.sort is: the same order, without a call per comparison.)
-    const order = this.arcOrder;
-    for (let index = 0; index < count; index += 1) {
-      const key = arcs[index * 2]!;
-      let to = index - 1;
-      while (to >= 0 && arcs[order[to]! * 2]! > key) {
-        order[to + 1] = order[to]!;
-        to -= 1;
-      }
-      order[to + 1] = index;
-    }
-    const first = arcs[order[0]! * 2]!;
-    let end = first;
-    for (let turn = 0; turn < 2; turn += 1) {
-      for (let index = 0; index < count; index += 1) {
-        const arc = order[index]!;
-        const start = arcs[arc * 2]! + turn * TAU;
-        if (start > end - ARC_MARGIN && !(turn === 0 && index === 0)) return false;
-        end = Math.max(end, arcs[arc * 2 + 1]! + turn * TAU);
-        if (end >= first + TAU + ARC_MARGIN) {
-          this.buriedValue[page] = 1;
-          return true;
-        }
-      }
-    }
-    return false;
+    return buried(this, this.burial, page, hold, clearance);
   }
 
-  /** True when every ray from (x, y) meets a page bubble within ENCLOSURE_REACH: a cavity inside the raft. */
+  /** True when every ray from (x, y) meets a page bubble: a cavity inside the raft (exposure.ts). */
   enclosed(x: number, y: number, clearance: number) {
-    for (let ray = 0; ray < ENCLOSURE_RAYS; ray += 1) {
-      const angle = (ray / ENCLOSURE_RAYS) * Math.PI * 2;
-      const cos = Math.cos(angle);
-      const sin = Math.sin(angle);
-      let blocked = false;
-      for (let distance = 10; distance <= ENCLOSURE_REACH; distance += 10) {
-        const px = x + cos * distance;
-        const py = y + sin * distance;
-        if (px < 0 || py < 0 || px > this.width || py > this.height) break;
-        if (!this.free(px, py, clearance, -1)) {
-          blocked = true;
-          break;
-        }
-      }
-      if (!blocked) return false;
-    }
-    return true;
+    return enclosed(this, x, y, clearance);
   }
 
   /** Mouth-first distance a fish needs from a disc, by its orientation (from Goldfishes). */

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { FISH_DEFAULTS, GoldfishSchool } from "./goldfish.ts";
+import { dispositionsOf } from "./test-raft.ts";
 import { attend, createRankedWeb } from "../web/model.ts";
 
 const WIDTH = 1200;
@@ -46,7 +47,7 @@ test("fish never overlap a drawn bubble and gather around the raft", () => {
   for (let frame = 0; frame < 60 * 40; frame += 1) {
     const time = frame / 60;
     const count = raft(pages, 34, time, bubbles, portions);
-    school.step(1 / 60, web, shown, bubbles, count, portions, pages, parameters);
+    school.step(1 / 60, web, shown, bubbles, count, portions, pages, parameters, dispositionsOf(pages));
     school.drainContact(pages, contact);
     for (let page = 0; page < pages; page += 1) attended[page] = attended[page]! + contact[page]!;
     worst = Math.min(worst, school.deepestOverlap());
@@ -85,7 +86,7 @@ test("buried pages are never targeted", () => {
       bubbles[at++] = 34;
       bubbles[at++] = 0;
     }
-    school.step(1 / 60, web, shown, bubbles, pages, 0, pages, { ...FISH_DEFAULTS, follow: 0 });
+    school.step(1 / 60, web, shown, bubbles, pages, 0, pages, { ...FISH_DEFAULTS, follow: 0 }, dispositionsOf(pages));
     for (const fish of school.fish) assert.notEqual(fish.target, 12);
   }
 });
@@ -127,6 +128,6 @@ test("a fish shut in a cavity of the raft swims in again from the edge", () => {
   const fish = school.fish[0]!;
   fish.x = WIDTH / 2;
   fish.y = HEIGHT / 2;
-  for (let frame = 0; frame < 60 * 20; frame += 1) school.step(1 / 60, web, shown, bubbles, ring, 0, ring, FISH_DEFAULTS);
+  for (let frame = 0; frame < 60 * 20; frame += 1) school.step(1 / 60, web, shown, bubbles, ring, 0, ring, FISH_DEFAULTS, dispositionsOf(ring));
   assert.ok(Math.hypot(fish.x - WIDTH / 2, fish.y - HEIGHT / 2) > 120, "the fish is still inside the ring");
 });

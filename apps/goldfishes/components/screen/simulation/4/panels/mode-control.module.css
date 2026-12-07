@@ -1,4 +1,4 @@
-/* bubble/7's mode switch at the bottom left, its mode's settings folding out above it. */
+/* The mode switch at the bottom left, its mode's settings folding out above it. */
 .modes {
   position: fixed;
   left: max(16px, env(safe-area-inset-left));

@@ -1,17 +1,15 @@
-// 메시 복원 (bubble/9, user 2026-11-11: "네이버 랩스 실험과 같은 재질 … 알록달록 하게"): the look of the recovered
+// 메시 복원: the look of the recovered
 // human meshes in NAVER LABS Europe's Multi-HMR 2 demo — every body one flat, saturated colour of its own, lit by a
 // single light at the camera, nothing mirrored.
 //
-// Sources, each read in its repository's own visualisation code (2026-11-11/12):
+// Sources, each read in its repository's own visualisation code:
 //   0 Multi-HMR 2 (NAVER LABS Europe) — https://naverlabs.com/blogDetail?seq=10034836 ,
 //     https://github.com/naver/multi-hmr-2 src/multihmr2/utils/render.py, color.py: pyrender,
 //     MetallicRoughnessMaterial(metallic 0, roughness 0.5), ambient 0.3, one DirectionalLight(3) at the camera,
 //     demo_color (nine colours), no tone curve (clamped).
 //   1 포스터 유광 — EasyMocap (Zhejiang, easymocap/visualize/pyrender_wrapper.py): metallic 0, roughness 0,
 //     ambient 0.5, DirectionalLight(3) at the camera, its six colours.
-// Fifteen groups' renderers were surveyed (components/screen/bubble/docs/9.md); six more became 연출 (Berkeley clay,
-// tri-colour lights, normal map, depth, parts, wireframe) and were removed again (user, 2026-11-12: keep only
-// 포스터 유광 of the new ones).
+// (The survey of other groups' renderers: components/screen/bubble/docs/9.md.)
 // Transferred as they are: palettes, material factors, the light, the clamp. Adapted: the raft's seams and an
 // object's hollows are shaded a little (맞닿은 곳 그늘; the sources have no shadows), 조명 can turn the camera's
 // light to the studio's key, 거칠기 차이 gives each object its own roughness, and a chosen coat (a chip, 섞음, the
@@ -107,7 +105,7 @@ vec3 hmrOf(Surface s) {
   ],
   coatChosen: { hmrPalette: 0 },
   looks: [
-    // render.py as it is, over bubble/7's white ground.
+    // render.py as it is, over 크롬's studio (looks/base.ts materialLook).
     { id: "hmr", label: "Multi-HMR 2 (네이버랩스)", look: {} },
     // Each object its own finish, dry clay to wet gloss.
     { id: "hmr-finishes", label: "Multi-HMR 2 · 재질 폭", look: { hmrSpread: 1.3, hmrRough: 0.45 } },

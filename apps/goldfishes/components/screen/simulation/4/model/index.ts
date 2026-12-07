@@ -3,7 +3,7 @@
 
 import { DEFAULT_PARAMETERS, MAX_PAGES, type WebParameters } from "../web/model.ts";
 
-export type { Relation, World, WorldEvent, WorldMetrics, WorldState } from "./world.ts";
+export type { World, WorldState } from "./world.ts";
 
 /** What the panels set of the model, handed to World.step. */
 export type ModelParameters = WebParameters;

@@ -1,9 +1,6 @@
-// 전파 (user, 2026-10-27: "특정 추가 버블이 특정 컬러를 가지고 들어오면 그
-// 컬러에 의해 차근차근히 전파되는 … 점차 전염이 되는 말 그대로 cas"). A page
-// that comes in carries a colour of its own — and, if asked, an object of its
-// own — and passes it on. The newcomer is placed by hand (user, 2026-10-27:
-// "색 선택 … 선택한 이후에, 화면 아무데나 클릭하면 그 오브제가 나오는거 … 그 색에 맞춰서
-// 쭉 전파"): a colour and an object are chosen in the 전파 panel, and a tap puts
+// 전파: a page that comes in carries a colour of its own — and, if asked, an
+// object of its own — and passes it on. The newcomer is placed by hand: a
+// colour and an object are chosen in the 전파 panel, and a tap puts
 // a new page there carrying them. Then: every page that has taken a colour exposes the pages
 // it touches (pressed against it in the raft, or linked to it), and each one
 // exposed catches it at a rate per second, takes it on over a few seconds, may
@@ -18,7 +15,7 @@
 import { MAX_PAGES, type RankedWeb } from "../web/model.ts";
 
 // For the importers that take them from here; the simulation uses none of them.
-export { SPREAD_CONTROLS, SPREAD_DEFAULTS, SPREAD_ROUTE_LABELS, SPREAD_ROUTES, type SpreadControl } from "./controls.ts";
+export { SPREAD_CONTROLS, SPREAD_DEFAULTS, SPREAD_ROUTE_LABELS, SPREAD_ROUTES } from "./controls.ts";
 
 /** The strains' colours, one per newcomer in turn: Squid Game's pink and teal, acid yellow, electric blue, orange. */
 export const STRAINS: readonly (readonly [number, number, number])[] = [
@@ -41,8 +38,8 @@ export type SpreadParameters = {
   /** The object a tap brings in: a field kind (bubble included). */
   pick: string;
   /**
-   * What the pages are shown as under 전파: SNS by default, hearts and likes (user, 2026-10-27). A mask over GROUPS like
-   * the objects' `pages` (groupBit), any combination mixed (user, 2026-11-03); 0 bubbles.
+   * What the pages are shown as under 전파: SNS by default, hearts and likes. A mask over GROUPS like
+   * the objects' `pages` (groupBit), any combination mixed; 0 bubbles.
    */
   unit: number;
   /** Index in SPREAD_ROUTES (controls.ts): 0 contacts, 1 links, 2 both. */
@@ -61,7 +58,7 @@ export class Contagion {
   readonly strain = new Int8Array(MAX_PAGES).fill(-1);
   /** Per page: how far it has taken the strain on, 0–1. */
   readonly level = new Float32Array(MAX_PAGES);
-  /** Per page: the object its strain carries (a field layer), or −1. Int16: bubble/9's catalogue has hundreds of layers. */
+  /** Per page: the object its strain carries (a field layer), or −1. Int16: the catalogue has hundreds of layers. */
   readonly caught = new Int16Array(MAX_PAGES).fill(-1);
   /** Per page: tint rgb and amount, for the object pass. */
   readonly tints = new Float32Array(MAX_PAGES * 4);
@@ -156,9 +153,9 @@ export class Contagion {
     }
 
     // Taking on, or letting go. The colour shown eases towards the strain's (and its amount towards 1, or 0 once
-    // it has none), so a page taken from one strain by another passes through the colours between them. Before, its
-    // colour switched at once and its amount fell to 0 and rose again: with several strains about, pages flickered
-    // from one colour to silver to the next (user, 2026-10-27: "너무 갑작스럽게 애니메이션 없이").
+    // it has none), so a page taken from one strain by another passes through the colours between them (a
+    // colour that switched at once, its amount falling to 0 and rising again, would flicker from one colour to
+    // silver to the next with several strains about).
     const shape = parameters.shape >= 0.5;
     const ease = 1 - Math.exp(-delta / Math.max(0.05, parameters.takeOn / 3));
     for (let page = 0; page < count; page += 1) {

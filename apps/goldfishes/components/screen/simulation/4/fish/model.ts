@@ -7,13 +7,10 @@ import type { Life, LifeParameters, Rgb } from "./lifecycle.ts";
 /** What the school needs from the scene to live: its lifecycle settings, and the colour of a drawn bubble (by index). */
 export type LifeContext = { parameters: LifeParameters; colourOf: (bubble: number, out: Rgb) => void };
 
-/** Raised from 400 to 1,000 (user, 2026-11-03); the school steps off the main thread (school-thread.ts). */
+/** A thousand at most; the school steps off the main thread (school-thread.ts). */
 export const MAX_FISH = 1_000;
 
-/**
- * The most pages the school keeps anything for (the web's own cap, web/model.ts MAX_PAGES). Also the stride of a
- * fish's memory key (attention.ts: fish id × MAX_PAGES + page).
- */
+/** The most pages the school keeps anything for (the web's own cap, web/model.ts MAX_PAGES). */
 export const MAX_PAGES = 1_000;
 
 /** A school's size from a setting: whole, 0 … MAX_FISH. */
@@ -48,15 +45,11 @@ export type FishParameters = {
   /** Back-and-forth movement along the bubble's edge. */
   patrol: number;
   /**
-   * simulation/2: how much a goldfish's own disposition counts in what it goes to (rules/disposition.ts): a bubble's
-   * pull is multiplied by e^(taste × match). 0: bubble/9's (a fixed value per fish and page, 0.8–1.2).
+   * How much a goldfish's own disposition counts in what it goes to (rules/disposition.ts): a bubble's pull is
+   * multiplied by e^(taste × match). 0: not at all (looking about, a fixed value per fish and page, 0.8–1.2, in its
+   * place). The system's (rules/versions.ts), which the loop writes over the panel's.
    */
   taste: number;
-  /**
-   * simulation/2: 1: a goldfish tires of a disposition, wherever it meets it, not of the one bubble it watched.
-   * 0: bubble/9's.
-   */
-  tireByDisposition: number;
 };
 
 export const FISH_DEFAULTS: FishParameters = {
@@ -69,7 +62,6 @@ export const FISH_DEFAULTS: FishParameters = {
   schooling: 1,
   patrol: 1,
   taste: 0,
-  tireByDisposition: 0,
 };
 
 export type Fish = {

@@ -1,8 +1,7 @@
-// 인쇄물 (bubble/9, user 2026-11-11: "한국적인 신문지 매거진 등 텍스쳐로 한번 입혀보는 거 — 나중에 조금 더 hyperreal
-// 싼마이 텍스쳐 느낌으로 보다 파거니까 그거 염두하고"): every object pasted over with printed matter — newsprint, glossy
+// 인쇄물: every object pasted over with printed matter — newsprint, glossy
 // covers, flyers — as papier-mâché: torn scraps at their own angles, the print following the volume.
 //
-// 방향 (user, 2026-11-12): the same three kinds from three bodies of print, a row of chips beside the 연출 —
+// 방향: the same three kinds from three bodies of print, a row of chips beside the 연출 —
 // 한국 (a daily, a classified weekly, a sports daily; a weekly's cover; a supermarket flyer, a delivery menu),
 // 뉴욕 (a broadsheet, a tabloid, a markets page; a city weekly's cover; a tear-off photocopy, a take-out menu, a
 // gig poster) and 빅테크 (a newsroom post, terms of service, a benchmark slide; a keynote hero, a feature grid; a
@@ -145,7 +144,7 @@ vec3 printOf(Surface s) {
   coatChosen: { printTint: 0.7 },
   choices: [{ key: "printRegion", label: "방향", options: PRINT_REGIONS }],
   looks: [
-    // Everything at once, torn and pasted, over bubble/7's white ground.
+    // Everything at once, torn and pasted, over 크롬's studio (looks/base.ts materialLook).
     { id: "print", label: "인쇄물 콜라주", look: {} },
     // Newsprint alone, one sheet an object: the page read across the volume.
     { id: "print-news", label: "신문지", look: { printKind: 1, printScraps: 1, printAge: 0.7, printScale: 0.6 } },

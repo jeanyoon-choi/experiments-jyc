@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import { RAW_KINDS } from "../options.ts";
-import { beam, clang, pipe, tink } from "./metal.ts";
+import { beam, clang, pipe } from "./metal.ts";
 import { chime, droop, hymn, pop, swoosh, tap } from "./notify.ts";
 import { rawVoice } from "./raw.ts";
 
@@ -20,8 +20,6 @@ const PINNED: Record<string, readonly [length: number, digest: string]> = {
   "clang steel 69 1.2": [38400, "2741bc0d817a2f28"],
   "clang steel 74 1.2": [38400, "098b9bf7accc46a4"],
   "clang steel 50 2": [64000, "f5a0fa2f4fa45ff4"],
-  "clang aluminium 62 1.4": [44800, "448c31caca761bf3"],
-  "tink 86": [9600, "54e7ccde1ba77308"],
   "beam 43 3.6": [115200, "41e9c0b6feb4572d"],
   "beam 50 3.6": [115200, "89aa4cbbeddfa45b"],
   "beam 57 3.2": [102400, "6b3649868144a584"],
@@ -85,10 +83,8 @@ const PINNED: Record<string, readonly [length: number, digest: string]> = {
 };
 
 const renders: Record<string, () => Float32Array> = {};
-for (const note of [55, 58, 62, 67, 69, 74]) renders[`clang steel ${note} 1.2`] = () => clang(note, false, 1.2);
-renders["clang steel 50 2"] = () => clang(50, false, 2);
-renders["clang aluminium 62 1.4"] = () => clang(62, true, 1.4);
-renders["tink 86"] = () => tink(86);
+for (const note of [55, 58, 62, 67, 69, 74]) renders[`clang steel ${note} 1.2`] = () => clang(note, 1.2);
+renders["clang steel 50 2"] = () => clang(50, 2);
 for (const note of [43, 50]) renders[`beam ${note} 3.6`] = () => beam(note, 3.6);
 renders["beam 57 3.2"] = () => beam(57, 3.2);
 for (const note of [55, 62, 69]) renders[`pipe ${note} 2.4`] = () => pipe(note, 2.4);

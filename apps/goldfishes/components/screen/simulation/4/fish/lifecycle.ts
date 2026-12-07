@@ -1,4 +1,4 @@
-// The goldfish's lifecycle (bubble/4, user 2026-10-22). A fish lives on the
+// The goldfish's lifecycle. A fish lives on the
 // time it spends watching the raft's content: every second beside a page
 // wears it down (and, more slowly, every second it swims about), so the busier
 // it flits from page to page, the sooner it is spent. Its colour tells its
@@ -19,7 +19,7 @@
 export type Rgb = [number, number, number];
 
 export type LifeParameters = {
-  /** 1: fish wear down, die and are replaced; 0: they live for ever (bubble/3). */
+  /** 1: fish wear down, die and are replaced; 0: they live for ever. */
   enabled: number;
   /** Seconds of watching a fresh fish can take before it is spent (its mean; fish differ by `spread`). */
   lifespan: number;
@@ -28,7 +28,7 @@ export type LifeParameters = {
   /** How much lifespans differ between fish, 0 alike … 1 from about a third to three times. */
   spread: number;
   /**
-   * 1: a fish takes on the colour of the bubbles it watches; 0 (the default, user 2026-11-07): it keeps its own colour
+   * 1: a fish takes on the colour of the bubbles it watches; 0 (the default): it keeps its own colour
    * all its life and greys only the moment it dies — the bubbles' colours are then never looked up at all.
    */
   tint: number;
@@ -57,7 +57,7 @@ export const LIFE_DEFAULTS: LifeParameters = {
   waveEvery: 6,
 };
 
-/** The lifecycle off (bubble/3: nobody wears down): what the school and the scene assume until told otherwise. */
+/** The lifecycle off (nobody wears down): what the school and the scene assume until told otherwise. */
 export const LIFE_OFF: Readonly<LifeParameters> = Object.freeze({ ...LIFE_DEFAULTS, enabled: 0 });
 
 export type Life = {

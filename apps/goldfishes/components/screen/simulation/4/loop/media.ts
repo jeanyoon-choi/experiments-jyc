@@ -5,37 +5,27 @@
 // change; it only notices one, and remembers where it came from and when, so the shader can let the new picture
 // flood in from that side.
 //
-// 흐름 버블: a portion taking the picture of the bubble it is passing over, flooding in, was tried on 2026-12-04
-// (artist: "흐름 버블은 항상 지나가는 그곳의 dominating texture로 계속 바뀌도록") and taken out the same day ("방금
-// 그 기능 개구림. 빼자"): simulation/docs/3.md.
+// 흐름 버블: a portion keeps the picture of the bubble it left all its way; it does not take the pictures of the
+// bubbles it passes over (simulation/docs/3.md).
 //
-// 놓는 방식 → 같은 유행 무리에 한 장: where a picture lies. Three ways were tried on 2026-12-04:
-//   1. over bubbles that touch and hold the same picture — the artist: "맞닿았는데도 전혀 안 함" (touching is
-//      rare: the objects are smaller than their discs, and few neighbours hold the same picture);
-//   2. over every bubble that holds the picture, wherever it is (artist: "그 해당 이미지 있는 버블들 쭉 계산하고 걔를
-//      커버할 만한 텍스처 … 그 안에 버블") — a picture's bubbles are scattered over the whole raft, so every copy
-//      was as large as the raft and a bubble showed a patch of colour; the artist: "이미지 위치를 잘 계산하고";
-//   3. this: bubbles that hold the same picture and are *near* one another (their centres within NEAR times their
-//      radii's sum, touching or not) are one group, and one copy of the picture lies over the group — its middle
-//      theirs by area, as large as reaches the furthest of them. A bubble with none near holds the picture whole.
-//      The copy was first cut to 0.8 of that reach (artist: "완전 boundary를 literally 잡는다기보다는 가운데부터 80%
-//      정도 cut"); seen, the artist: "80% … 하고 나서 오히려 안좋은것 같음, 이거 100%로" — COVER is 1 now: the copy
-//      lies over the group's whole reach.
+// 놓는 방식 → 같은 유행 무리에 한 장: where a picture lies. Bubbles that hold the same picture and are *near* one
+// another (their centres within NEAR times their radii's sum, touching or not) are one group, and one copy of the
+// picture lies over the group — its middle theirs by area, as large as reaches the furthest of them (COVER 1: the
+// group's whole reach). A bubble with none near holds the picture whole. Touching is not asked for, because it is
+// rare (the objects are smaller than their discs, and few neighbours hold the same picture); nor is a group every
+// bubble that holds the picture, because those are scattered over the whole raft and the copy would be as large as
+// the raft, each bubble showing a patch of colour.
 //
-// 구역 (artist, 2026-12-04: "일종의 '구역'제로 해서 — 얘네가 하나만 동떨어져 있다면 주변에 dominate한 구역에 조금
-// 스며들도록"; the aim: "이미지들의 콜라주적인 모습이 스무스하게 잘 보이는 느낌", "지금은 텍스쳐가 별로 안 읽힘"): a
-// bubble that holds its picture alone looks for the groups (two bubbles or more) with a member within ZONE times
-// their radii's sum and takes the one of the most area as its zone. The zone's picture, laid where the zone's own
-// copy lies, seeps into the bubble from its rim (media.ts); how far is eased, and starts again from nothing when
+// 구역: a bubble that holds its picture alone looks for the groups (two bubbles or more) with a member within ZONE
+// times their radii's sum and takes the one of the most area as its zone. The zone's picture, laid where the zone's
+// own copy lies, seeps into the bubble from its rim (media.ts); how far is eased, and starts again from nothing when
 // the zone's picture is another.
-// Fewer, larger pieces were tried next (NEAR 3, ZONE 4, 구역 over the whole bubble at 0.85) and undone the same
-// day (artist: "갑작스런 그런 change 하지 말라 했지? 더 이상해짐. change 할 때는 항상 부드럽게 흘러가야"); NEAR stays a
-// slider at 2.2. From that: nothing here may jump. A zone's picture is never swapped while it shows — the old one
-// seeps out first, and the new one is taken only once it is gone; where a group's picture lies follows slowly
-// (EASE 1.5 a second, was 5: a group that gained a bubble lurched).
+// Nothing here may jump. A zone's picture is never swapped while it shows — the old one seeps out first, and the
+// new one is taken only once it is gone; where a group's picture lies follows slowly (EASE: faster, a group that
+// gains a bubble lurches).
 // Where it lies is eased per bubble, so it slides as a group gains and loses bubbles instead of jumping. The groups
-// are found again only every REGROUP frames (artist: "계산이 너무 많이 들면 안 되게끔"; they change slowly and the
-// easing covers the steps), and not at all under the other two 놓는 방식.
+// are found again only every REGROUP frames (they change slowly and the easing covers the steps, and finding them
+// is the costly part), and not at all under the other two 놓는 방식.
 //
 // Written each frame into one texel a bubble, found by the bubble's seed (media/layout.ts), and handed to the
 // renderer. Only while the material is in use.

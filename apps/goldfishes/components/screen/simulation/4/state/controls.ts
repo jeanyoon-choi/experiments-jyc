@@ -8,7 +8,7 @@ import type { Feedback } from "./schema";
 
 export const MIN_PAGES = 20;
 
-/** 흐름 버블's slider (네트워크, its first fold; it was 비주얼 → 라프트's until 2026-11-12): what it shows is the web's flow, not a look. */
+/** 흐름 버블's slider (네트워크, its first fold): what it shows is the web's flow, not a look. */
 export const FLOW_CONTROL = { label: "흐름 버블 양 (적을수록 많이)", min: 0, max: 10, step: 0.05 } as const;
 
 // Goldfish
@@ -27,7 +27,6 @@ export const FISH_CONTROLS: readonly SliderControl<keyof FishParameters>[] = [
 export const FEEDBACK_CONTROLS: readonly SliderControl<keyof Feedback>[] = [
   { key: "influence", label: "품질에 주는 영향", min: 0, max: 20, step: 0.01 },
   { key: "ceiling", label: "영향 상한", min: 0, max: 10, step: 0.1 },
-  { key: "perFish", label: "무리 크기 반영 (0 나눠 갖기 · 1 한 마리씩)", min: 0, max: 1, step: 0.01 },
 ];
 
 // Lifecycle

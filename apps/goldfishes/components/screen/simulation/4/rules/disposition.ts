@@ -1,7 +1,6 @@
 // The disposition (기질): the one thing a bubble and a goldfish each have of their own, and how well two of them go
 // together. For now it is the simplest thing that can differ: a direction on a circle, kept as its two numbers
-// (artist, 2026-11-25: simple parameters, to see the feeling; nothing semantic, nothing taken from the objects, whose
-// vocabulary is not settled). **To put another kind of disposition in its place, replace this file**: the rest reads
+// (nothing semantic, nothing taken from the objects). **To put another kind of disposition in its place, replace this file**: the rest reads
 // only SIZE, `drawn`, `match` and `copy`, and keeps dispositions as SIZE numbers apiece in flat arrays.
 //
 // No imports: the school's worker reads it too (fish/school-core.ts).

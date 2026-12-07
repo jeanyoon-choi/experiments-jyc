@@ -31,8 +31,7 @@ export class Spread {
     const under = raft.pageAt(x, y);
     const page = raft.createPage(x, y, from ?? under);
     if (page === null) {
-      // The web is full (it also fills by itself as it grows): the page there, or the nearest, takes them on
-      // instead. Before, a tap on empty space at the cap did nothing at all.
+      // The web is full: the page there, or the nearest, takes them on instead.
       const nearest = under ?? this.nearestPage(raft, x, y);
       if (nearest !== null) this.contagion.seed(nearest, spread.strain, kind);
       return nearest;

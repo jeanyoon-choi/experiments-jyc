@@ -8,8 +8,8 @@ import type { SpreadParameters } from "./contagion.ts";
 export const SPREAD_ROUTES = ["contact", "links", "both"] as const;
 export const SPREAD_ROUTE_LABELS: Record<(typeof SPREAD_ROUTES)[number], string> = { contact: "맞닿음", links: "링크", both: "둘 다" };
 
-// Measured at 0.6 and 2.5 s (2026-10-27): the whole raft in 20 s; now a hop takes several seconds.
-// Every page catching it fades again after 20 s on average (user, 2026-11-04); bubble/7 kept it for ever.
+// A hop takes several seconds (measured at rate 0.6 and takeOn 2.5 s: the whole raft in 20 s).
+// Every page catching it fades again after 20 s on average.
 export const SPREAD_DEFAULTS: SpreadParameters = { rate: 0.1, takeOn: 3.5, keep: 20, strain: 0, pick: "heart", unit: groupBit("sns"), route: 0, shape: 1 };
 
 export type SpreadControl = { key: "rate" | "takeOn" | "keep"; label: string; min: number; max: number; step: number };

@@ -10,11 +10,9 @@ import {
   addCandidate,
   addPage,
   attend,
-  candidate,
   concentration,
   createRankedWeb,
   DEFAULT_PARAMETERS,
-  fadeCandidate,
   leader,
   MAX_PAGES,
   setDamping,
@@ -49,15 +47,14 @@ function same(world: PageRankWorld, web: RankedWeb, shown: Float64Array, step: n
   }
 }
 
-function run(start: PageRankStart, steps: number, growth = 2) {
-  const parameters: WebParameters = { ...DEFAULT_PARAMETERS, growth };
+function run(start: PageRankStart, steps: number) {
+  const parameters: WebParameters = DEFAULT_PARAMETERS;
   // Through the contract wherever it reaches; the adapter's own for the rest (restart, d).
   const adapter = new PageRankWorld(start);
   const world: World<WebParameters> = adapter;
 
   let web = createRankedWeb(start.pages, start.seed, start.groups, start.diversity);
   setDamping(web, start.damping);
-  let pending = { value: 0 };
   const shown = new Float64Array(MAX_PAGES);
   const stepped = new Float64Array(MAX_PAGES);
   const weights = new Float64Array(MAX_PAGES);
@@ -68,12 +65,12 @@ function run(start: PageRankStart, steps: number, growth = 2) {
     const seconds = step % 5 === 0 ? 0.3 / 60 : 1 / 60;
     const fraction = Math.min(1, seconds / 1.1);
 
-    const born = stepRankedWeb(web, seconds, parameters, pending);
+    stepRankedWeb(web, seconds, parameters);
     outWeights(web, weights);
     iterate(web, shown, stepped, weights);
     for (let page = 0; page < web.size; page += 1) shown[page] = shown[page]! + (stepped[page]! - shown[page]!) * fraction;
 
-    assert.deepEqual(world.step(seconds, parameters), born, `events at step ${step}`);
+    world.step(seconds, parameters);
     world.show(fraction);
 
     // Portions.
@@ -96,11 +93,11 @@ function run(start: PageRankStart, steps: number, growth = 2) {
       }
     }
 
-    // By hand: a page (linked, and a 전파 newcomer's quality), a link drawn, a link let go, d.
+    // By hand: a page (linked, and a 전파 newcomer's quality), a page in the neediest group, a link drawn, d.
     if (step % 40 === 17) {
       const from = step % web.size;
       const group = web.group[from]!;
-      const page = addPage(web, 0, group);
+      const page = addPage(web, group);
       assert.equal(world.add(group), page);
       if (page !== null) {
         assert.equal(world.relate(from, page, 0.5), addCandidate(web, from, page, 0.5));
@@ -112,12 +109,7 @@ function run(start: PageRankStart, steps: number, growth = 2) {
     if (step % 25 === 9) {
       const from = (step * 3) % web.size;
       const to = (step * 5 + 1) % web.size;
-      const live = candidate(web, from, to);
-      assert.equal(world.relation(from, to)?.weight, live?.weight);
-      if (live && !live.fading) assert.equal(world.release(from, to), fadeCandidate(web, from, to));
-      else assert.equal(world.relate(from, to, 0.5), addCandidate(web, from, to, 0.5));
-      const first = web.out[from]![0];
-      if (first) assert.equal(world.release(from, first.target), fadeCandidate(web, from, first.target));
+      assert.equal(world.relate(from, to, 0.5), addCandidate(web, from, to, 0.5));
     }
     if (step === 150) {
       setDamping(web, 0.7);
@@ -127,7 +119,6 @@ function run(start: PageRankStart, steps: number, growth = 2) {
       const again = { ...start, pages: start.pages + 30, damping: 0.7 };
       web = createRankedWeb(again.pages, again.seed, again.groups, again.diversity);
       setDamping(web, again.damping);
-      pending = { value: 0 };
       shown.fill(0);
       shown.fill(1 / Math.max(1, web.size), 0, web.size);
       const before = world.state;
@@ -144,6 +135,6 @@ function run(start: PageRankStart, steps: number, growth = 2) {
 test("the PageRank adapter, stepped beside the web called directly, agrees to the bit", () => {
   assert.ok(run({ pages: 100, seed: 0x2545f491, groups: 2, diversity: 0.6, damping: 0.85 }, 480) > 100);
   assert.ok(run({ pages: 300, seed: 12_345, groups: 1, diversity: 0.6, damping: 0.6 }, 300) > 300);
-  // At the cap: nothing more comes in, by itself or by hand.
-  assert.equal(run({ pages: 960, seed: 99, groups: 4, diversity: 1, damping: 0.9 }, 300, 40), MAX_PAGES);
+  // At the cap: nothing more comes in.
+  assert.equal(run({ pages: 969, seed: 99, groups: 4, diversity: 1, damping: 0.9 }, 300), MAX_PAGES);
 });

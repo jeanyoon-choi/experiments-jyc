@@ -1,9 +1,7 @@
-// 유리 (bubble/8, user 2026-11-03: "유리도 하나 추가해라"; the stub "전혀 유리 같아 보이지 않음"): solid glass
-// objects on bubble/7's white studio ground, as glass is photographed on white.
-// bubble/9 (user, 2026-11-05: "유리 전혀 유리같지가 않음. 제대로 유리같게끔 재스타일링"; "색 지정이 안됨 … 색 좀 제대로
-// 넣을 수 있도록"): bubble/8's glass read as white plastic or grey silicone (a dead-white middle at the ground's own
-// white, a wide flat black outline, no colour unless 색 유리 was chosen). Restyled; the coat (the 유리 색 chips and
-// picker, 섞음 per object, a logo's brand) is now the glass's own colour in every look.
+// 유리: solid glass objects on a white studio ground, as glass is photographed on white. What keeps it from
+// reading as white plastic or grey silicone: no dead-white middle at the ground's own white, no wide flat black
+// outline. The coat (the 유리 색 chips and picker, 섞음 per object, a logo's brand) is the glass's own colour in
+// every look.
 //
 // References looked at, across makers and kinds of photograph:
 // - product shots on white: Iittala's Birds by Toikka, clear and coloured, on white sweeps
@@ -269,7 +267,7 @@ vec3 glassOf(Surface s) {
   ],
   // Each look opens on a colour of its own; the 유리 색 chips and picker (and 섞음) then colour it.
   looks: [
-    // 유리 with every object its own colour (섞음; user, 2026-11-07), first: choosing 유리 opens on it.
+    // 유리 with every object its own colour (섞음), first: choosing 유리 opens on it.
     { id: "glass-mix", label: "유리 · 섞음", look: { coating: CLEAR, coatingMix: 1 } },
     { id: "glass", label: "유리", look: { coating: CLEAR, coatingMix: 0 } },
     { id: "glass-tinted", label: "색 유리", look: { glassAbsorb: 0.5, coating: [0.2, 0.62, 0.58], coatingMix: 0 } },

@@ -20,6 +20,10 @@ Do not copy the notes here. If a note and this file disagree, the note is right 
 
 Goldfish are people; bubbles are platforms and their algorithms; a bubble carries a sign (a keyword, an object). Each agent optimises only what is in front of it — the fish its next stimulus, the bubble its own audience — with no long-term aim (근시사회, local optimisation). Nobody controls the whole, the audience who make bubbles included; what the screen does is what emerges. The work is the 2020s web and attention economy, never earlier devices.
 
+## The pages' objects: the long-term aim (artist, 2026-12-07; a note only, nothing to build from it yet)
+
+"디지털 시대/액체시대/금붕어 시대의 유통되는 기호에 관심있어 (그래서 이게 유통의 단위, 달러 등 통화기호, 혹은 다른 치환될만한 기호)." What a page is shown as is, in the long run, a sign that circulates in this age: a unit of circulation — a currency sign such as the dollar — or another sign that can stand in for one. Said as AI 슬롭 was taken out of simulation/4.
+
 ## Where it stands (2026-11-18)
 
 Every version's line of descent, what was rejected in it and the rules that came out: [the lineage](./lineage.md).

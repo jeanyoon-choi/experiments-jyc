@@ -16,18 +16,18 @@ export { FEEDBACK_DEFAULTS, type Feedback } from "./feedback";
 
 export type PanelId = "system" | "network" | "objects" | "visual" | "fish" | "sound";
 
-/** bubble/7: the raft (군집), the raft with 전파, or the 랩's one object. */
+/** The raft (군집), the raft with 전파, or the 랩's one object. */
 export type Mode = "raft" | "spread" | "lab";
 
 /** The web parameters the network panel sets. */
-export type Rates = { growth: number; volatility: number; floor: number; dynamics: number; burstAt: number; recovery: number };
+export type Rates = { floor: number };
 
 /** Portions carrying less than this share of the mean flow are not drawn (they would read as specks). */
 export const LEAST_PORTION = 0.5;
 
 /**
  * Everything the visual panel adjusts: the renderer's look plus the raft's own scale and flow.
- * `flow` 0 draws no flow bubbles at all (네트워크 → 흐름 버블 끔; user, 2026-11-12); `portions` is how small a flow is still drawn.
+ * `flow` 0 draws no flow bubbles at all (네트워크 → 흐름 버블 끔); `portions` is how small a flow is still drawn.
  */
 export type Visual = Look & { area: number; portions: number; flow: number };
 
@@ -46,7 +46,7 @@ export function lookOf(visual: Visual): Look {
 
 /** Every panel's values: one slice each, replaced whole when it changes (the frame loop caches by a slice's identity). */
 export type Settings = {
-  // 시스템: simulation/2's answers (rules/versions.ts)
+  // 시스템: the amounts of the rules (rules/versions.ts)
   system: System;
   // 네트워크
   view: ViewId;

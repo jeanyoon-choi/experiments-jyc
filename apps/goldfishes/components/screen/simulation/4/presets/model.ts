@@ -23,8 +23,8 @@ export type PresetFamily = { letter: string; label: string; items: readonly Pres
 
 /**
  * The slices, and `owing`: the preset with `resets` chosen last, until one without is chosen. Known by its having
- * been chosen, not by the values still being exactly its own (a slider moved since, and the material stayed: user,
- * 2026-11-18), so nothing but choosing a preset changes it.
+ * been chosen, not by the values still being exactly its own (a slider moved since, and the material stayed),
+ * so nothing but choosing a preset changes it.
  */
 export type PresetState = PresetSlices & { owing: Preset | null };
 

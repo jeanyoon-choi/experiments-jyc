@@ -43,8 +43,7 @@
 import { SOUND_DEFAULTS, type SoundParameters } from "./options.ts";
 import { BAR, BARS_PER_CHORD, BEAT, CHORDS, crowd, glass, hash, hymn, metal, notice, notify, raw, real, type Rig, type Touch } from "./scapes.ts";
 
-export { SOUND_DEFAULTS, SOUNDSCAPES, type SoundParameters, type Soundscape } from "./options.ts";
-export type { Touch } from "./scapes.ts";
+export { SOUND_DEFAULTS, SOUNDSCAPES, type SoundParameters } from "./options.ts";
 
 const MAX_VOICES = 12;
 /** 브루털's ceiling: buffer sources are cheap; this only keeps a stampede from running away. */

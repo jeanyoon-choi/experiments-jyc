@@ -5,7 +5,8 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { BubbleFeed, FEED_ENABLED } from "../link/feed"; // 연결
 import type { Raft } from "../raft/raft";
-import { startFrameLoop, type FrameLoop, type LoopHooks, type LoopSettings } from "./frame-loop";
+import { startFrameLoop } from "./frame-loop";
+import type { FrameLoop, LoopHooks, LoopSettings } from "./types";
 
 type Canvases = { raft: RefObject<HTMLCanvasElement | null>; fish: RefObject<HTMLCanvasElement | null> };
 

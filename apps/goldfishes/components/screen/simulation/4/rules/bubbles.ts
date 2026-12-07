@@ -1,7 +1,6 @@
 // What each bubble carries besides its size: a disposition (rules/disposition.ts) and a face — the object it is shown
-// as. The two have nothing to do with one another in content (artist, 2026-11-25: the disposition is the bubble's,
-// not the sign's; the objects will all change); they only travel together. A bubble that changes takes both from the
-// bubble that sends it the most (artist, 2026-11-24: "the object of the neighbour that sent the portion"); a stroke
+// as. The two have nothing to do with one another in content (the disposition is the bubble's, not the sign's);
+// they only travel together. A bubble that changes takes both from the bubble that sends it the most; a stroke
 // brings in one new pair for all the bubbles it lays. Nothing here decides anything: the loop says when.
 
 import { layerOf } from "../objects/kinds/layers.ts";
@@ -31,7 +30,7 @@ export class Bubbles {
   readonly kinds = new Int16Array(MOST).fill(-2);
   private known = 0;
   private state: unknown = null;
-  /** simulation/3: how many faces the bubbles open with between them (0: every bubble its own, simulation/2). */
+  /** How many faces the bubbles open with between them (0: every bubble its own). */
   private trends = 0;
   private objects: ObjectParameters | null = null;
   /** What each stroke brought in: its disposition and face. */
@@ -45,9 +44,9 @@ export class Bubbles {
 
   /**
    * Every bubble up to `size` has a pair: a world started over (a new `state`) starts them over, and one come since
-   * has its own (its disposition by its number, its face bubble/9's for that page).
+   * has its own (its disposition by its number; its face its own too, or one of the `trends`).
    */
-  keep(state: unknown, size: number, turns: ArrayLike<number> | null = null, trends = 0) {
+  keep(state: unknown, size: number, trends = 0) {
     const few = Math.max(0, Math.round(trends));
     if (state !== this.state || few !== this.trends) {
       // A world started over, or another number of opening faces: every bubble is given its pair again.
@@ -59,10 +58,9 @@ export class Bubbles {
     }
     for (let bubble = this.known; bubble < Math.min(size, MOST); bubble += 1) {
       drawn(bubble, this.dispositions, bubble * SIZE);
-      const turn = turns ? (turns[bubble] ?? 0) : 0;
-      // simulation/3: with `trends`, the bubbles open with that many faces between them, scattered: a face is then
-      // on many bubbles at once from the start (a trend), and which survive is the model's doing.
-      this.faces[bubble] = few > 0 ? Math.floor(scatter(bubble) * few) * 3.3 + 0.7 : turn === 0 ? bubble : bubble + turn * 1.618;
+      // With `trends`, the bubbles open with that many faces between them, scattered: a face is then on many bubbles
+      // at once from the start (a trend), and which survive is the model's doing.
+      this.faces[bubble] = few > 0 ? Math.floor(scatter(bubble) * few) * 3.3 + 0.7 : bubble;
       this.kinds[bubble] = -2;
     }
     this.known = Math.max(this.known, Math.min(size, MOST));
@@ -76,13 +74,6 @@ export class Bubbles {
     this.faces[bubble] = this.faces[from]!;
     this.kinds[bubble] = -2;
     return true;
-  }
-
-  /** bubble/9's way: `bubble` moves on to its own next object; its disposition stays. */
-  moveOn(bubble: number, turn: number) {
-    if (bubble >= this.known) return;
-    this.faces[bubble] = turn === 0 ? bubble : bubble + turn * 1.618;
-    this.kinds[bubble] = -2;
   }
 
   /** `bubble`'s face: the same number, the same object (for counting kinds without the objects' tables). */
@@ -105,16 +96,18 @@ export class Bubbles {
     const shown = new Set<number>();
     for (let bubble = 0; bubble < this.known; bubble += 1) shown.add(this.kinds[bubble]!);
     const number = this.strokes.length;
-    const base = 10_000 + Math.floor(this.random() * 1_000_000) * 7.31;
-    let face = base;
+    // Its face is drawn at random (which object and picture it brings); its disposition goes by its number, as in
+    // simulation/3, so what the goldfish make of the nth stroke is that route's.
+    const first = 10_000 + Math.floor(this.random() * 1_000_000) * 7.31;
+    let face = first;
     for (let tries = 0; objects && tries < 48; tries += 1) {
-      const key = base + tries * 0.618;
+      const key = first + tries * 0.618;
       if (shown.has(layerFor(key, objects))) continue;
       face = key;
       break;
     }
     const disposition = new Float32Array(SIZE);
-    drawn(base, disposition, 0);
+    drawn(10_000 + number * 7.31, disposition, 0);
     this.strokes.push({ disposition, face });
     return number;
   }

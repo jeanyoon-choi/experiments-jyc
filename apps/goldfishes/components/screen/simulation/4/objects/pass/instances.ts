@@ -1,13 +1,13 @@
-// What one object carries to the shader (shader.ts: locations 2–10, nine vec4s), the buffer the frame's objects are
+// What one object carries to the shader (shader.ts: locations 2–10, eight vec4s and a vec2), the buffer the frame's objects are
 // written into, and the square they are all drawn as in one instanced draw.
 
 import { BUBBLE_FLOATS, NEIGHBOURS } from "./neighbours.ts";
 
 /**
- * Per instance: its bubble, its neighbours', then (turn, from layer, to layer, shape), (melt, half its square,
- * two floats unused), its tint (rgb, amount: 전파) and its motion.
+ * Per instance: its bubble, its neighbours', then (turn, from layer, to layer, shape), (melt, half its square),
+ * its tint (rgb, amount: 전파) and its motion.
  */
-export const INSTANCE_FLOATS = BUBBLE_FLOATS * (1 + NEIGHBOURS) + 16;
+export const INSTANCE_FLOATS = BUBBLE_FLOATS * (1 + NEIGHBOURS) + 14;
 /** Where each of those lies in an instance, after its bubble and its neighbours. */
 const TAIL = BUBBLE_FLOATS * (1 + NEIGHBOURS);
 /** `turning`: its turn (radians), the addresses of the fields it flows from and to (tiers.ts), how far along. */
@@ -15,16 +15,16 @@ const TURN = TAIL;
 const FROM = TAIL + 1;
 const TO = TAIL + 2;
 const SHAPE = TAIL + 3;
-/** `morph`: how melted, half the square it is drawn in (object units); its last two floats are unused. */
+/** `morph`: how melted, half the square it is drawn in (object units). */
 const MELT = TAIL + 4;
 const HALF = TAIL + 5;
 /** `tint`: rgb and amount (tint.ts writes it). */
-export const TINT = TAIL + 8;
+export const TINT = TAIL + 6;
 /** `settle`: the sway's and the mirror's strength (morph.ts motion), the from and to layers' extra blur (tiers.ts blurOf). */
-const SWAY = TAIL + 12;
-const SHEEN = TAIL + 13;
-const BLUR_FROM = TAIL + 14;
-const BLUR_TO = TAIL + 15;
+const SWAY = TAIL + 10;
+const SHEEN = TAIL + 11;
+const BLUR_FROM = TAIL + 12;
+const BLUR_TO = TAIL + 13;
 
 /** An instance's bubble: `bubbles`' `index`th (x y radius seed). */
 export function placeBubble(data: Float32Array, slot: number, bubbles: Float32Array, index: number) {
@@ -110,12 +110,17 @@ export function createInstances(gl: WebGL2RenderingContext, max: number): Instan
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
-  // Locations 2–10: the bubble, its four neighbours, then the four vec4s after them.
-  for (let slot = 0; slot < NEIGHBOURS + 5; slot += 1) {
-    gl.enableVertexAttribArray(2 + slot);
-    gl.vertexAttribPointer(2 + slot, 4, gl.FLOAT, false, INSTANCE_FLOATS * 4, slot * 16);
-    gl.vertexAttribDivisor(2 + slot, 1);
-  }
+  // Locations 2–10: the bubble, its four neighbours and `turning` (vec4s, one after another), then `morph` (a vec2),
+  // `tint` and `settle` (vec4s) where the offsets above put them.
+  const attribute = (location: number, floats: number, at: number) => {
+    gl.enableVertexAttribArray(location);
+    gl.vertexAttribPointer(location, floats, gl.FLOAT, false, INSTANCE_FLOATS * 4, at * 4);
+    gl.vertexAttribDivisor(location, 1);
+  };
+  for (let slot = 0; slot < NEIGHBOURS + 2; slot += 1) attribute(2 + slot, 4, slot * BUBBLE_FLOATS);
+  attribute(NEIGHBOURS + 4, 2, MELT);
+  attribute(NEIGHBOURS + 5, 4, TINT);
+  attribute(NEIGHBOURS + 6, 4, SWAY);
   gl.bindVertexArray(null);
   return {
     data,

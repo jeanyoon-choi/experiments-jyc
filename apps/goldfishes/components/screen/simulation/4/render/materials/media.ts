@@ -1,7 +1,5 @@
-// 2D 이미지 (simulation/3; artist's note 1128 p.7 and p.17: "Bubbles can be much more pop-like: image texture? 2D
-// texture, not 3D"; "… + camouflage (gradient-smoothing): GLSL"). The tries and what the artist said of each are in
-// simulation/docs/3.md. This is the fifth's rendering, which the artist chose to keep over the sixth's flat one
-// (2026-12-04: "이미지의 렌더링 방식과 필링이 이전이 더 나았다"), with the sixth's 놓는 방식.
+// 2D 이미지: the bubbles as flat pictures, an image texture and not a 3D one. (The tries before this one:
+// simulation/docs/3.md.)
 //
 // Nothing is drawn on a surface, as LSD's rule has it (acid.ts). The picture lies flat on the screen behind the
 // thing, and the thing is a clear wet body that shows it:
@@ -12,13 +10,11 @@
 //   - which picture is the model's doing (loop/media.ts): a bubble's picture is its face's, so it comes from the
 //     neighbour that sends it the most and floods in from that side; a stroke's bubbles hold one;
 //   - where bubbles reach into one another their pictures are one: each by how far its bubble reaches the point;
-//   - 놓는 방식 — 버블마다 한 장: a picture fitted to each bubble. 같은 유행 무리에 한 장 (artist: "같은 부분
-//     가리키는 버블들은 재질이 gigantic하게 inter-bubble로"): bubbles near one another that hold the same picture
-//     are pieces of one copy of it, as large as the group (loop/media.ts, with the two ways tried before it).
+//   - 놓는 방식 — 버블마다 한 장: a picture fitted to each bubble. 같은 유행 무리에 한 장: bubbles near
+//     one another that hold the same picture are pieces of one copy of it, as large as the group (loop/media.ts).
 //     전체에 한 장: one picture over the whole raft, that of the trend holding the most of it now;
-//   - nothing changes at a line (artist: "경계간 blurry (GLSL 액체적 처리) 및 각 버블 이미지 바뀔 때 animation도 그런
-//     blurry 처리"): where two bubbles' pictures share a point both are read out of focus, the more evenly they
-//     share it, and a new picture comes in over a wide front along which both it and the old one go out of focus.
+//   - nothing changes at a line: where two bubbles' pictures share a point both are read out of focus, the more
+//     evenly they share it, and a new picture comes in over a wide front along which both it and the old one go out of focus.
 // Cost a pixel: up to nine texel fetches, one to six texture reads, four value-noise taps, one read of the room.
 // Needs SHADING (hash, irradiance, filmic, toWorld, exposure, frame), surface.ts (Surface, screenAt,
 // noise) and print.ts's `printMap` sampler, declared before it: the pictures are that unit's array while this is
@@ -28,22 +24,18 @@ import { DATA_LAYER, DATA_SIDE, FIT_ORIGIN, FIT_STEPS, MEDIA_LIGHTS, MEDIA_SETS,
 import type { MaterialEntry } from "./surface";
 
 // 빛 (mediaLight): the light on the pictures, a row of the material's own chips, so choosing one changes the light
-// and nothing else. 광택 and 덩어리의 명암 scale the first, second and fourth.
+// and nothing else. 광택 and 덩어리의 명암 scale all three. (2 is not used.)
 //   0 현재 · 은은한 빛          — the room in the gloss far out of focus (0.7): no lamp is mirrored, only a soft light
 //                                over the form; 광택 × 0.43, 덩어리의 명암 × 1.33.
 //   1 이전 · simulation/3       — the room alone, nearly sharp (0.06). The opening.
-//   2 개선 · 그림이 곧 빛 (거울)  — one light: the body is a mirror and the picture is its room. Each point shows
-//                                what its slope turns it to (렌즈 × 2.4), so the picture gathers towards the rim and
-//                                goes out of focus there; the rim falls dark and shows the body beside it
-//                                (surface.ts neighbourAlong). No lamp, no gloss.
 //   3 입체 · 소프트터치          — the form by shading alone, as mix.ts's soft-touch silicone: the room's even light
 //                                turned towards the key, falling off towards the outline, a little wrapped past the
 //                                terminator, one broad dull sheen (0.72). Each body has the room turned its own way.
-// Why these four, what was tried before them and what the artist said of each: simulation/docs/4.md.
+// Why these three: simulation/docs/4.md.
 
 const defaults = {
   mediaSet: 0,
-  // 같은 유행 무리에 한 장 as it opens (simulation/3: 0, 버블마다 한 장).
+  // 같은 유행 무리에 한 장 as it opens.
   mediaSpan: 1,
   mediaScale: 0.85,
   mediaLens: 0.4,
@@ -73,7 +65,7 @@ export const MEDIA_MATERIAL: MaterialEntry<typeof defaults> = {
   familyLabel: "2D 이미지",
   colourLabel: "바탕",
   glsl: /* glsl */ `
-uniform float mediaLight;             // 빛: 0 a soft light, 1 simulation/3's (the room, sharp), 2 a mirror whose room is the picture, 3 soft-touch (form by shading)
+uniform float mediaLight;             // 빛: 0 a soft light, 1 simulation/3's (the room, sharp), 3 soft-touch (form by shading)
 uniform float mediaSpan;              // 놓는 방식: 0 a picture a bubble, 1 one over a group of near bubbles of a trend, 2 one over the raft
 uniform float mediaScale;             // a picture's size over what it is fitted to
 uniform float mediaLens;              // how far the surface's slope bends where the picture is read, over a radius
@@ -189,12 +181,11 @@ vec3 mediaOf(Surface s) {
     m.n = s.turn * toWorld(m.nS);
     m.facing = clamp(m.nS.z, 0.0, 1.0);
   }
-  // 빛: how much gloss and shading, how far out of focus the room is in the gloss, and under 개선 the room turned
+  // 빛: how much gloss and shading, how far out of focus the room is in the gloss, and under 입체 the room turned
   // for this body, any way round the line of sight and tipped, by its seed.
   float gloss = mediaGloss;
   float shade = mediaShade;
   float rough = 0.06;
-  bool mirror = mediaLight > 1.5 && mediaLight < 2.5;
   if (mediaLight < 0.5) { gloss *= 0.43; shade = min(1.0, shade * 1.33); rough = 0.7; }
   else if (mediaLight > 2.5) {
     rough = 0.72;
@@ -207,11 +198,7 @@ vec3 mediaOf(Surface s) {
   }
   // 렌즈: where the picture is read, bent by the slope.
   vec2 at = screenAt(s).xy + m.nS.xy * mediaLens * s.radius;
-  // 거울: the picture is the room all round; a point shows what its slope turns it to, the more gathered the
-  // steeper. sky: how far the surface faces the eye (0 at the rim, which turns away into the dark and its neighbours).
   vec3 mirrored = normalize(2.0 * m.nS.z * m.nS - vec3(0.0, 0.0, 1.0));
-  float sky = smoothstep(0.0, 0.7, m.facing);
-  if (mirror) at = screenAt(s).xy + m.nS.xy * mediaLens * 2.4 * s.radius;
   vec3 seen;
   if (mediaSpan > 1.5) {
     // 전체에 한 장: one picture over the field, as large as its shorter side.
@@ -235,8 +222,6 @@ vec3 mediaOf(Surface s) {
     if (w2 <= 0.03) w2 = 0.0;
     // Out of focus where the point is shared, the more evenly the more.
     float blur = smoothstep(0.0, 0.5, 1.0 - max(w0, max(w1, w2)) / (w0 + w1 + w2));
-    // 거울: what is mirrored from far out, near the rim, is out of focus.
-    if (mirror) blur = max(blur, 0.6 * (1.0 - sky));
     seen = mediaIn(s.disc, s.seed, key, mediaState(key), at, blur) * w0;
     if (w1 > 0.0) { ivec2 k1 = mediaKey(s.beside.w); seen += mediaIn(s.beside.xyz, s.beside.w, k1, mediaState(k1), at, blur) * w1; }
     if (w2 > 0.0) { ivec2 k2 = mediaKey(s.beside2.w); seen += mediaIn(s.beside2.xyz, s.beside2.w, k2, mediaState(k2), at, blur) * w2; }
@@ -244,14 +229,6 @@ vec3 mediaOf(Surface s) {
   }
   // The pictures are display-encoded; the room's light is linear.
   vec3 picture = mediaGrade(seen);
-  if (mirror) {
-    // One light: the picture. Towards the rim it falls dark, and shows the body beside this one, out of focus.
-    float open = max(mix(1.0, s.occlusion, 0.85), 0.15);
-    vec3 shown = picture * mix(0.28, 1.0, sky);
-    vec3 hit = neighbourAlong(m);
-    if (hit.z > 0.0) shown = mix(shown, radianceOf(textureLod(lastScene, hit.xy, 4.2).rgb), hit.z * (1.0 - 0.5 * sky));
-    return filmic(shown * mix(0.6, 1.0, open) * exposure * 1.05);
-  }
   float fresnel = pow(1.0 - m.facing, 5.0);
   float open = max(mix(1.0, s.occlusion, 0.85), 0.15);
   vec3 body = shade > 0.0 ? picture * mix(vec3(1.0), irradiance(m.o, m.n) * open, shade) : picture;
@@ -263,8 +240,8 @@ vec3 mediaOf(Surface s) {
     vec3 deep = picture * picture / max(max(picture.r, max(picture.g, picture.b)), 0.05);
     body = mix(picture, picture * lit * open + deep * keyStrength * 0.22 * wrap * open, min(1.0, shade * 1.67));
   }
-  // The gloss: the room alone (simulation/3: surface.ts mirrorOf marches the last frame for the neighbouring bodies,
-  // twelve fetches a pixel, measured 2026-12-04), or under 개선 the room and the neighbours, as 맥시멀 믹스 has it.
+  // The gloss: the room alone, not the neighbouring bodies (surface.ts mirrorOf marches the last frame for them,
+  // twelve fetches a pixel).
   vec3 sheen = vec3(0.0);
   if (gloss > 0.0) {
     vec3 room = envAt(m.o, m.turn * toWorld(mirrored), rough);
@@ -301,5 +278,6 @@ vec3 mediaOf(Surface s) {
     { key: "mediaSpan", label: "놓는 방식", options: MEDIA_SPANS },
     { key: "mediaSet", label: "그림", options: MEDIA_SETS },
   ],
-looks: [{ id: "media", label: "2D 이미지", look: {} }],
+  // On black, as the route opens: coming to it from another 재질 lands on the same ground.
+  looks: [{ id: "media", label: "2D 이미지", look: { background: [0, 0, 0] } }],
 };

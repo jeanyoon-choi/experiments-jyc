@@ -4,7 +4,7 @@ import { FISH_DEFAULTS, GoldfishSchool, MAX_FISH, type LifeContext } from "./gol
 import { LIFE_DEFAULTS, type Rgb } from "./lifecycle.ts";
 import { FISH_STRIDE, packFish, unpackFish } from "./school-core.ts";
 import { SchoolThread } from "./school-thread.ts";
-import { HEIGHT, raft, WIDTH } from "./test-raft.ts";
+import { dispositionsOf, HEIGHT, raft, WIDTH } from "./test-raft.ts";
 import { createRankedWeb } from "../web/model.ts";
 
 test("packed fish read back exactly", () => {
@@ -44,6 +44,7 @@ test("the school stepped through frames is the school stepped directly", () => {
   const bubbles = new Float32Array((pages + portions) * 4);
   const contactDirect = new Float64Array(pages);
   const contactThread = new Float64Array(pages);
+  const dispositions = dispositionsOf(pages);
   let touches = 0;
   for (let frame = 0; frame < 60 * 20; frame += 1) {
     const count = raft(pages, frame / 60, bubbles, portions);
@@ -52,7 +53,7 @@ test("the school stepped through frames is the school stepped directly", () => {
       if (frame === 400) school.notePages(100, 120);
       school.setLife(life.parameters);
       school.setCount(fishCount);
-      school.step(1 / 60, web, shown, bubbles, count, portions, pages, parameters, life);
+      school.step(1 / 60, web, shown, bubbles, count, portions, pages, parameters, dispositions, life);
     }
     direct.drainContact(pages, contactDirect);
     thread.drainContact(pages, contactThread);

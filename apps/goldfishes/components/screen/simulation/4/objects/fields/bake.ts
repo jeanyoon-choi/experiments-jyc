@@ -1,11 +1,10 @@
 // One kind's bake, whatever makes it: the first kinds as fields.ts makes them, a face from its decoded portrait
-// (faces.ts), and the catalogue's kinds (catalogue/relief.ts, catalogue/model.ts). Kept apart from fields.ts so the
+// (faces.ts), and the catalogue's kinds (catalogue/relief.ts). Kept apart from fields.ts so the
 // catalogue's modules, which build on fields.ts, never import it back. The workers (field-worker.ts) and the tests
 // bake through here.
 
-import { fieldOfModel } from "../catalogue/model.ts";
 import { fieldOfRelief } from "../catalogue/relief.ts";
-import type { ModelMake, ReliefMake } from "../catalogue/types.ts";
+import type { ReliefMake } from "../catalogue/types.ts";
 import { FACES, loadPortrait, type Portrait } from "../shapes/faces.ts";
 import { fieldOf, fieldOfHead, type Field, type FieldKind } from "./fields.ts";
 import { KIND, type FaceKind } from "../kinds/groups.ts";
@@ -23,8 +22,8 @@ export type Baked = {
 const BLANK: Portrait = { width: 2, height: 2, luminance: new Float32Array(4).fill(0.5) };
 
 /** A catalogue kind's making baked. */
-export function bakeMake(make: ReliefMake | ModelMake): Baked {
-  return { field: make.source === "model" ? fieldOfModel(make) : fieldOfRelief(make).field };
+export function bakeMake(make: ReliefMake): Baked {
+  return { field: fieldOfRelief(make) };
 }
 
 /** Any kind (a face fetches its portrait first; if that fails, a head without a likeness, so nothing waits for ever). */

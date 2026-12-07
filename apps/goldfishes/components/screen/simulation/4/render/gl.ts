@@ -1,4 +1,4 @@
-// WebGL2 plumbing shared by the raft's renderer (foam.ts), its stills (assets.ts) and 인쇄물's sheets: compiling,
+// WebGL2 plumbing shared by the raft's renderer (foam.ts), its stills (textures/) and 인쇄물's sheets: compiling,
 // uniform locations looked up once, sampler units set once, a texture's sampling state.
 
 export function compile(gl: WebGL2RenderingContext, vertex: string, fragment: string) {

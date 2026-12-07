@@ -1,10 +1,9 @@
-// 오브제 그룹 (user, 2026-11-03): what a page can be shown as comes in groups,
+// 오브제 그룹: what a page can be shown as comes in groups,
 // each a vocabulary of kinds that are still, ontologically, bubbles. 테크 하이프
-// and SNS are the groups the first trials produced (bubble/5–7); they are test
+// and SNS are test
 // vocabularies, not the work's settled one, so groups are expected to come and
 // go. 테크 로고 is the third: the industry's symbol marks (Claude's starburst,
-// OpenAI's knot, Apple, NVIDIA's eye …), the marks SCC bubble/3's 기술 surface
-// put on balls, here blown up into 3D objects themselves. Wordmarks are left out:
+// OpenAI's knot, Apple, NVIDIA's eye …) blown up into 3D objects themselves. Wordmarks are left out:
 // a mark must read as a shape.
 //
 // This file is the single registry. Each kind names how its field is made
@@ -14,20 +13,20 @@
 //   mark     — an SVG mark filled and blown up as one membrane (marks.ts),
 //   face     — a person's head (두상) as a 3D scan: their silhouette and volume (faces.ts),
 //   glyph    — a type glyph's outline, made bold and blown up as a mark is (currency.ts).
-// 유명인 얼굴 (user, 2026-11-03) is the fourth group: sixteen faces of the tech
-// industry as sculpted heads roaming the raft. 통화 기호 (user, 2026-11-03) is the
+// 유명인 얼굴 is the fourth group: sixteen faces of the tech
+// industry as sculpted heads roaming the raft. 통화 기호 is the
 // fifth: eight currency signs ($ € £ ¥ ₩ ₿ ₹ ₽), each a chunky balloon of its glyph.
 // Adding a group is one entry here (and, for marks, their paths in marks.ts):
 // the panels, the pages' and portions' choices, the 랩, 전파 and the feed's
 // vocabulary all read it.
 //
-// 기호의 파티 (bubble/9, 2026-11-05): the catalogue's groups (catalogue/index.ts, one module each) come after these
+// 기호의 파티: the catalogue's groups (catalogue/index.ts, one module each) come after these
 // five, kind for kind as theirs, each kind carrying how it is made (`make`: a relief or a model) and its subgroup
-// (`sub`, the panels' folds). They start off in the pages' mask, so the opening is bubble/8's. Their kinds' ids are
+// (`sub`, the panels' folds). They start off in the pages' mask. Their kinds' ids are
 // plain strings: ObjectKind keeps the five groups' literal ids and admits any other.
 
 import { CATALOGUE } from "../catalogue/index.ts";
-import type { CatalogueGroup, ModelMake, ReliefMake } from "../catalogue/types.ts";
+import type { CatalogueGroup, ReliefMake } from "../catalogue/types.ts";
 import { SNS_MAKES } from "../shapes/sns.ts";
 
 export type KindSource = "inflated" | "model" | "mark" | "face" | "glyph" | "relief";
@@ -38,8 +37,8 @@ export type KindEntry = {
   readonly feed: string;
   readonly source: KindSource;
   readonly off?: true;
-  /** A catalogue kind's making (catalogue/types.ts); bubble/5–8's kinds are made by `source` alone. */
-  readonly make?: ReliefMake | ModelMake;
+  /** A catalogue kind's making (catalogue/types.ts); the built-in kinds are made by `source` alone. */
+  readonly make?: ReliefMake;
   /** A catalogue kind's subgroup in the panels. */
   readonly sub?: string;
 };
@@ -51,7 +50,7 @@ export const OBJECT_GROUPS = {
       sparkle: { label: "AI 반짝이", feed: "AI", source: "inflated" },
       cloud: { label: "클라우드", feed: "Cloud", source: "inflated" },
       gpu: { label: "GPU", feed: "GPU", source: "model" },
-      // 로봇 (머리), 테슬라 로드스터, 챗봇 말풍선 off by default (user, 2026-10-26); 원숭이 JPEG too (2026-10-25).
+      // 로봇 (머리), 테슬라 로드스터, 챗봇 말풍선 and 원숭이 JPEG are off by default.
       robot: { label: "로봇 (머리)", feed: "Robots", source: "inflated", off: true },
       humanoid: { label: "휴머노이드 로봇", feed: "Humanoid", source: "model" },
       robotDog: { label: "로봇개", feed: "Robot dog", source: "model" },
@@ -66,7 +65,7 @@ export const OBJECT_GROUPS = {
   sns: {
     label: "SNS",
     kinds: {
-      // simulation/4: each from the artwork a platform ships (shapes/sns.ts); 댓글 on and 공유 added.
+      // Each from the artwork a platform ships (shapes/sns.ts).
       heart: { label: "하트", feed: "Love", source: "relief", make: SNS_MAKES.heart },
       like: { label: "좋아요", feed: "Likes", source: "relief", make: SNS_MAKES.like },
       comment: { label: "댓글", feed: "Comments", source: "relief", make: SNS_MAKES.comment },
@@ -128,18 +127,18 @@ export const OBJECT_GROUPS = {
   },
 } as const satisfies Record<string, { label: string; kinds: Record<string, KindEntry> }>;
 
-/** bubble/5–8's groups and kinds, by their literal ids. */
-export type BaseGroup = keyof typeof OBJECT_GROUPS;
-export type BaseKind = { [G in BaseGroup]: keyof (typeof OBJECT_GROUPS)[G]["kinds"] }[BaseGroup];
+/** The groups and kinds written out above (the built-in ones), by their literal ids. */
+export type BuiltInGroup = keyof typeof OBJECT_GROUPS;
+export type BuiltInKind = { [G in BuiltInGroup]: keyof (typeof OBJECT_GROUPS)[G]["kinds"] }[BuiltInGroup];
 /** Any group or kind: the five groups' literal ids, or a catalogue's. */
-export type ObjectGroup = BaseGroup | (string & {});
-export type ObjectKind = BaseKind | (string & {});
+export type ObjectGroup = BuiltInGroup | (string & {});
+export type ObjectKind = BuiltInKind | (string & {});
 export type LogoKind = keyof (typeof OBJECT_GROUPS)["logo"]["kinds"];
 export type FaceKind = keyof (typeof OBJECT_GROUPS)["face"]["kinds"];
 export type CurrencyKind = keyof (typeof OBJECT_GROUPS)["currency"]["kinds"];
 export type SnsKind = keyof (typeof OBJECT_GROUPS)["sns"]["kinds"];
 
-export const BASE_GROUPS = Object.keys(OBJECT_GROUPS) as BaseGroup[];
+export const BUILT_IN_GROUPS = Object.keys(OBJECT_GROUPS) as BuiltInGroup[];
 
 /** Ids a catalogue kind may not take: the bubble's, and the objects' own settings (parameters.ts) and their `On` keys. */
 const RESERVED = new Set(["bubble", "page", "pages", "portions", "size", "puff", "facing", "portionMorph", "duration", "melt", "soften", "wobble", "ripple", "overshoot", "swell", "mercury"]);
@@ -148,8 +147,8 @@ export type MergedGroup = { id: string; label: string; kinds: { id: string; entr
 
 /** Catalogue groups as entries; a group or kind whose id is taken already is left out (and said so), never breaking the page. */
 export function mergedCatalogue(catalogue: readonly CatalogueGroup[]): MergedGroup[] {
-  const taken = new Set<string>([...RESERVED, ...BASE_GROUPS.flatMap((group) => Object.keys(OBJECT_GROUPS[group].kinds))]);
-  const groups = new Set<string>(BASE_GROUPS);
+  const taken = new Set<string>([...RESERVED, ...BUILT_IN_GROUPS.flatMap((group) => Object.keys(OBJECT_GROUPS[group].kinds))]);
+  const groups = new Set<string>(BUILT_IN_GROUPS);
   const merged: MergedGroup[] = [];
   for (const group of catalogue) {
     if (groups.has(group.id) || group.kinds.length === 0) {
@@ -173,34 +172,34 @@ export function mergedCatalogue(catalogue: readonly CatalogueGroup[]): MergedGro
 
 const CATALOGUE_GROUPS = mergedCatalogue(CATALOGUE);
 
-/** Every group, bubble/5–8's first, then the catalogue's in its order. */
-export const GROUPS: readonly ObjectGroup[] = [...BASE_GROUPS, ...CATALOGUE_GROUPS.map((group) => group.id)];
+/** Every group, the built-in first, then the catalogue's in its order. */
+export const GROUPS: readonly ObjectGroup[] = [...BUILT_IN_GROUPS, ...CATALOGUE_GROUPS.map((group) => group.id)];
 
 /** Whether a group is one of the catalogue's (off at the start, its kinds in subgroups). */
 export const CATALOGUE_GROUP_IDS: ReadonlySet<string> = new Set(CATALOGUE_GROUPS.map((group) => group.id));
 
 /** Each group's label. */
 export const GROUP_LABEL: Readonly<Record<ObjectGroup, string>> = Object.fromEntries([
-  ...BASE_GROUPS.map((group) => [group, OBJECT_GROUPS[group].label]),
+  ...BUILT_IN_GROUPS.map((group) => [group, OBJECT_GROUPS[group].label]),
   ...CATALOGUE_GROUPS.map((group) => [group.id, group.label]),
 ]);
 
 /** Each group's kinds, in order. */
 export const KINDS_OF = Object.fromEntries([
-  ...BASE_GROUPS.map((group) => [group, Object.keys(OBJECT_GROUPS[group].kinds)]),
+  ...BUILT_IN_GROUPS.map((group) => [group, Object.keys(OBJECT_GROUPS[group].kinds)]),
   ...CATALOGUE_GROUPS.map((group) => [group.id, group.kinds.map((kind) => kind.id)]),
-]) as unknown as { readonly [G in BaseGroup]: readonly (keyof (typeof OBJECT_GROUPS)[G]["kinds"])[] } & Readonly<Record<ObjectGroup, readonly ObjectKind[]>>;
+]) as unknown as { readonly [G in BuiltInGroup]: readonly (keyof (typeof OBJECT_GROUPS)[G]["kinds"])[] } & Readonly<Record<ObjectGroup, readonly ObjectKind[]>>;
 
 /** Every kind, group by group. */
 export const OBJECT_KINDS: readonly ObjectKind[] = GROUPS.flatMap((group): readonly ObjectKind[] => KINDS_OF[group]);
 
 /** A kind's entry. */
 export const KIND: Readonly<Record<ObjectKind, KindEntry & { group: ObjectGroup }>> = Object.fromEntries([
-  ...BASE_GROUPS.flatMap((group) => Object.entries(OBJECT_GROUPS[group].kinds).map(([kind, entry]) => [kind, { ...entry, group }])),
+  ...BUILT_IN_GROUPS.flatMap((group) => Object.entries(OBJECT_GROUPS[group].kinds).map(([kind, entry]) => [kind, { ...entry, group }])),
   ...CATALOGUE_GROUPS.flatMap((group) => group.kinds.map((kind) => [kind.id, { ...kind.entry, group: group.id }])),
 ]);
 
-/** A group's subgroups, in order of first appearance (bubble/5–8's groups: one, unnamed). */
+/** A group's subgroups, in order of first appearance (the built-in groups: one, unnamed). */
 export const SUBGROUPS_OF: Readonly<Record<ObjectGroup, readonly { readonly label: string; readonly kinds: readonly ObjectKind[] }[]>> = Object.fromEntries(
   GROUPS.map((group) => {
     const subs = new Map<string, ObjectKind[]>();

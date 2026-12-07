@@ -20,7 +20,7 @@ export const FISH_PALETTES: Readonly<Record<FishPaletteId, { label: string; body
   mono: { label: "모노크롬", body: "#8a8a8a", fin: "#c4c4c4" },
 };
 
-/** The palettes 섞음 deals out, one per fish; 모노크롬 is left out (user, 2026-10-11). */
+/** The palettes 섞음 deals out, one per fish; 모노크롬 is left out. */
 export const MIX_PALETTES: readonly FishPaletteId[] = ["classic", "instagram", "rose", "sunset", "poppy", "pink"];
 
 /** The palette a fish wears under `palette`: that one, or under 섞음 the one its id (the whole of its seed) is dealt. */

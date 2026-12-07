@@ -22,7 +22,7 @@ const MIN_PORTION_RADIUS = 1.5;
 export type Flows = Pick<World<never>, "state" | "shown" | "carried" | "flow">;
 
 /** Where the pages are drawn and which links show (raft/raft.ts), as the emitter reads it. */
-export type Layout = { readonly points: Float64Array; readonly size: Frame; readonly focus: number | null; readonly linkVisibility: number };
+export type Layout = { readonly points: Float64Array; readonly size: Frame; readonly linkVisibility: number };
 
 /** The visual panel's share: the raft's scale, how small a flow is still drawn, and 흐름 버블 (0: none at all). */
 export type Emission = { readonly area: number; readonly portions: number; readonly flow: number };
@@ -37,7 +37,7 @@ export class Emitter {
   readonly pageOf = new Int32Array(MAX_BUBBLES);
   /** 오브제 (각도 · 움직이는 방향): each bubble's heading, the angle that turns an object's top towards where it is going. */
   readonly headingOf = new Float32Array(MAX_BUBBLES);
-  /** 오브제 (bubble/7): each portion's target page and share of its way, for its morph. */
+  /** 오브제: each portion's target page and share of its way, for its morph. */
   readonly targetOf = new Int32Array(MAX_BUBBLES);
   readonly travelOf = new Float32Array(MAX_BUBBLES);
   /** How many bubbles the last `emit` wrote, and where its pages start (the portions come before them). */
@@ -94,7 +94,6 @@ export class Emitter {
     const points = raft.points;
     const shown = world.shown;
     const pools = this.pools;
-    const focus = raft.focus;
     const pageCount = Math.min(state.size, MAX_ENTITIES);
     const flowing = raft.linkVisibility >= 0.5;
     for (let page = 0; page < pageCount; page += 1) pools[page] = shown[page]!;
@@ -121,8 +120,7 @@ export class Emitter {
           const takeIn = smooth(TAKEN_IN, 1, cycle);
           pools[from] = pools[from]! - flow * (detach - cycle);
           pools[to] = pools[to]! + flow * (takeIn - cycle);
-          const involved = focus !== null && (from === focus || to === focus);
-          if (flow < leastFlow && !involved) continue;
+          if (flow < leastFlow) continue;
           const portion = flow * (detach - takeIn);
           const radius = Math.sqrt((Math.max(portion, 0) * area * field.width * field.height) / Math.PI);
           if (radius < MIN_PORTION_RADIUS) continue;

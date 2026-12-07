@@ -1,4 +1,4 @@
-// Goldfish around the raft (added 2026-10-09). An adaptive school taken from
+// Goldfish around the raft. An adaptive school taken from
 // Goldfishes' attention school (screen/tech-eyes/1: novelty, habituation,
 // crowding, schooling, a hard no-overlap rule against the bubbles) and turned
 // toward this route's network: a fish is a surfer of the web it swims around.
@@ -25,9 +25,10 @@
 
 import { Attention, type AttentionInput } from "./attention.ts";
 import { fallVelocity, kill, createLife, LIFE_OFF, stepLife, vigour, type LifeParameters, type Rgb } from "./lifecycle.ts";
-import { angleDifference, closestBetween, RandomStream, unit } from "./math.ts";
+import { angleDifference, RandomStream, unit } from "./math.ts";
 import { clampCount, EDGE_GAP, FISH_DEFAULTS, MAX_FISH, MOUTH, SIDE, TAIL, type Fish, type FishParameters, type FlatLinks, type LifeContext, type SchoolWeb } from "./model.ts";
 import { Obstacles } from "./obstacles.ts";
+import { createBodies, FISH_BUCKET, separate } from "./separation.ts";
 
 const CRUISE = 24;
 const MAX_SPEED = 64;
@@ -37,18 +38,8 @@ const PATROL = 16;
 const CONTACT_BAND = 14;
 /** Hold distance from the edge, beyond the mouth, px. */
 const HOLD = 3;
-const FISH_BUCKET = 64;
 /** A fish found shut in a cavity this many checks running swims in again from the edge. */
 const TRAPPED_CHECKS = 2;
-
-// A fish's body seen from above, for keeping fish apart (glyph units, × scale
-// for px; see goldfish-scene.ts): a capsule round the segment from BODY_FRONT
-// ahead of its centre to BODY_BACK behind it, BODY_RADIUS wide — the body is
-// 5.65 long each way and 2.72 wide, its side fins reach about 4.6 out, its
-// tail fan 11.9 back.
-const BODY_RADIUS = 3.6;
-const BODY_FRONT = 2.4;
-const BODY_BACK = 7.6;
 
 export class GoldfishSchool {
   readonly fish: Fish[] = [];
@@ -69,24 +60,19 @@ export class GoldfishSchool {
     hold: 0,
     clearance: 0,
     random: this.random,
-    dispositions: null,
+    dispositions: new Float32Array(0),
   };
   // Fish neighbour buckets.
   private bucketColumns = 1;
   private heads = new Int32Array(1);
   private next = new Int32Array(MAX_FISH);
   private readonly nextVelocity = new Float64Array(MAX_FISH * 2);
-  /** Scratch for separate(): each fish's body segment (x1 y1 x2 y2), and a pair's closest points. */
-  private readonly segments = new Float64Array(MAX_FISH * 4);
-  private readonly closest = new Float64Array(4);
-  /** Scratch for separate(): each fish's centre (x y), kept equal to fish.x and fish.y as it moves them. */
-  private readonly centres = new Float64Array(MAX_FISH * 2);
-  /** Which fish separate() moved. */
-  private readonly moved = new Uint8Array(MAX_FISH);
+  /** Scratch for separate() (separation.ts). */
+  private readonly bodies = createBodies(MAX_FISH);
   private time = 0;
   // Lifecycle: the school's size to keep, the settings, fish gone since the last wave, and the wave's clock.
   private target = 0;
-  /** Off (bubble/3) until the scene says otherwise. */
+  /** Off until the scene says otherwise. */
   private lifeParameters: LifeParameters = LIFE_OFF;
   private filled = false;
   private sinceWave = 0;
@@ -204,7 +190,8 @@ export class GoldfishSchool {
 
   /**
    * One step. `bubbles` holds this frame's drawn discs (x y radius seed);
-   * pages occupy [pageStart, pageStart + pageCount). `shown` is the displayed rank.
+   * pages occupy [pageStart, pageStart + pageCount). `shown` is the displayed rank,
+   * `dispositions` each page's disposition (rules/disposition.ts).
    */
   step(
     seconds: number,
@@ -215,8 +202,8 @@ export class GoldfishSchool {
     pageStart: number,
     pageCount: number,
     parameters: FishParameters,
+    dispositions: Float32Array,
     life?: LifeContext,
-    dispositions: Float32Array | null = null,
   ) {
     const dt = Math.min(1 / 24, Math.max(0, seconds));
     this.time += dt;
@@ -438,7 +425,7 @@ export class GoldfishSchool {
       fish.y += fish.vy * dt;
     }
     // No two fish overlap, the living or the dead; the bubbles, resolved after, still win.
-    this.separate(scale);
+    separate(this.fish, scale, this.heads, this.next, this.bucketColumns, this.bodies);
     for (let i = 0; i < this.fish.length; i += 1) {
       const fish = this.fish[i]!;
       const wasDying = fish.life.dying;
@@ -457,10 +444,10 @@ export class GoldfishSchool {
       }
     }
     // Once more, now that the bubbles have pushed some fish together, and the bubbles again for those it moved.
-    if (this.separate(scale, 1)) {
+    if (separate(this.fish, scale, this.heads, this.next, this.bucketColumns, this.bodies, 1)) {
       for (let i = 0; i < this.fish.length; i += 1) {
         const fish = this.fish[i]!;
-        if (this.moved[i]) obstacles.resolve(fish, scale, !fish.life.dying);
+        if (this.bodies.moved[i]) obstacles.resolve(fish, scale, !fish.life.dying);
       }
     }
     // The sunk leave the school once wholly off the bottom of the screen.
@@ -477,110 +464,6 @@ export class GoldfishSchool {
     this.fish.length = kept;
   }
 
-  /**
-   * Pushes apart fish whose bodies overlap. Each body is a capsule matching
-   * the drawn fish seen from above — a segment along its heading from just
-   * behind the mouth to the base of the tail, as wide as the body with its
-   * side fins — so fish touch only where they are drawn touching (a circle
-   * round each would hold them apart at the sides and let them overlap nose to
-   * tail). Overlaps are shared equally, and the part of their velocities that
-   * closes them stops; two sweeps over the 64 px buckets (step()'s own, rebuilt here).
-   */
-  private separate(scale: number, sweeps = 2) {
-    const count = this.fish.length;
-    this.moved.fill(0, 0, count);
-    if (count < 2) return false;
-    let any = false;
-    const radius = BODY_RADIUS * scale;
-    const front = BODY_FRONT * scale;
-    const back = BODY_BACK * scale;
-    const reach = 2 * (Math.max(front, back) + radius);
-    const reach2 = reach * reach;
-    const centres = this.centres;
-    const columns = this.bucketColumns;
-    const rows = this.heads.length / columns;
-    for (let sweep = 0; sweep < sweeps; sweep += 1) {
-      // Bodies: each fish's segment ends, and its bucket.
-      this.heads.fill(-1);
-      for (let i = 0; i < count; i += 1) {
-        const fish = this.fish[i]!;
-        const cos = Math.cos(fish.facing);
-        const sin = Math.sin(fish.facing);
-        const at = i * 4;
-        this.segments[at] = fish.x + cos * front;
-        this.segments[at + 1] = fish.y + sin * front;
-        this.segments[at + 2] = fish.x - cos * back;
-        this.segments[at + 3] = fish.y - sin * back;
-        centres[i * 2] = fish.x;
-        centres[i * 2 + 1] = fish.y;
-        const bucket = this.bucketOf(fish.x, fish.y, columns, rows);
-        this.next[i] = this.heads[bucket]!;
-        this.heads[bucket] = i;
-      }
-      let moved = false;
-      for (let i = 0; i < count; i += 1) {
-        const fish = this.fish[i]!;
-        const bx = Math.min(columns - 1, Math.max(0, Math.floor(fish.x / FISH_BUCKET)));
-        const by = Math.min(rows - 1, Math.max(0, Math.floor(fish.y / FISH_BUCKET)));
-        for (let y = Math.max(0, by - 1); y <= Math.min(rows - 1, by + 1); y += 1) {
-          for (let x = Math.max(0, bx - 1); x <= Math.min(columns - 1, bx + 1); x += 1) {
-            for (let j = this.heads[y * columns + x]!; j !== -1; j = this.next[j]!) {
-              // Each pair once. A bucket's chain runs from its highest index down (fish are pushed in index
-              // order), so after the first j ≤ i none is left above i.
-              if (j <= i) break;
-              const cx = centres[j * 2]! - centres[i * 2]!;
-              const cy = centres[j * 2 + 1]! - centres[i * 2 + 1]!;
-              if (cx * cx + cy * cy > reach2) continue;
-              if (!closestBetween(this.segments, i * 4, j * 4, this.closest)) continue;
-              const dx = this.closest[2]! - this.closest[0]!;
-              const dy = this.closest[3]! - this.closest[1]!;
-              const distance = Math.hypot(dx, dy);
-              const overlap = 2 * radius - distance;
-              if (overlap <= 0) continue;
-              // Coincident: part along the line between the centres, or a direction of their own.
-              const other = this.fish[j]!;
-              let nx = dx / distance;
-              let ny = dy / distance;
-              if (!(distance > 1e-4)) {
-                const centre = Math.hypot(cx, cy);
-                const angle = unit(fish.seed, other.seed) * Math.PI * 2;
-                nx = centre > 1e-4 ? cx / centre : Math.cos(angle);
-                ny = centre > 1e-4 ? cy / centre : Math.sin(angle);
-              }
-              const half = overlap / 2;
-              fish.x -= nx * half;
-              fish.y -= ny * half;
-              other.x += nx * half;
-              other.y += ny * half;
-              centres[i * 2] = fish.x;
-              centres[i * 2 + 1] = fish.y;
-              centres[j * 2] = other.x;
-              centres[j * 2 + 1] = other.y;
-              const closing = (other.vx - fish.vx) * nx + (other.vy - fish.vy) * ny;
-              if (closing < 0) {
-                fish.vx += 0.5 * closing * nx;
-                fish.vy += 0.5 * closing * ny;
-                other.vx -= 0.5 * closing * nx;
-                other.vy -= 0.5 * closing * ny;
-              }
-              moved = true;
-              this.moved[i] = 1;
-              this.moved[j] = 1;
-            }
-          }
-        }
-      }
-      if (!moved) break;
-      any = true;
-    }
-    return any;
-  }
-
-  private bucketOf(x: number, y: number, columns: number, rows: number) {
-    const column = Math.min(columns - 1, Math.max(0, Math.floor(x / FISH_BUCKET)));
-    const row = Math.min(rows - 1, Math.max(0, Math.floor(y / FISH_BUCKET)));
-    return row * columns + column;
-  }
 
   /** Every `waveEvery` seconds, as many fish as have gone swim in from the edges. */
   private wave(seconds: number, parameters: LifeParameters) {

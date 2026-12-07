@@ -13,8 +13,8 @@ import { OPENING } from "./opening";
 import { SYSTEM_OPENING } from "../rules/versions";
 import { FEEDBACK_DEFAULTS, type Settings } from "./schema";
 
-// 기본값 2 (user, 2026-10-11): the defaults (fish included) on a mid grey (#5e5e5e) instead of black; a button in the goldfish panel, not the default.
-/** 기본값 (the goldfish panel's): bubble/1's black. */
+// 기본값 2: the defaults (fish included) on a mid grey (#5e5e5e) instead of black; a button in the goldfish panel, not the default.
+/** 기본값 (the goldfish panel's): black. */
 export const FIRST_BACKGROUND: Colour = [0, 0, 0];
 export const SECOND_BACKGROUND: Colour = [94 / 255, 94 / 255, 94 / 255];
 export const DEFAULT_FISH_PALETTE: FishPaletteId = "instagram";

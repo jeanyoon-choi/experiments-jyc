@@ -18,8 +18,7 @@ test("one step conserves a unit of mass, dangling pages included", () => {
 
 test("repeated steps from uniform converge to the model's PageRank", () => {
   const web = createRankedWeb(100);
-  const pending = { value: 0 };
-  for (let step = 0; step < 300; step += 1) stepRankedWeb(web, 1 / 60, DEFAULT_PARAMETERS, pending);
+  for (let step = 0; step < 300; step += 1) stepRankedWeb(web, 1 / 60, DEFAULT_PARAMETERS);
   computeRank(web);
   let x = new Float64Array(web.size).fill(1 / web.size);
   let next = new Float64Array(web.size);

@@ -7,7 +7,7 @@ import test from "node:test";
 import { FISH_DEFAULTS, GoldfishSchool, type LifeContext } from "./goldfish.ts";
 import { LIFE_DEFAULTS, type Rgb } from "./lifecycle.ts";
 import { FISH_STRIDE, packFish } from "./school-core.ts";
-import { HEIGHT, raft, WIDTH } from "./test-raft.ts";
+import { dispositionsOf, HEIGHT, raft, WIDTH } from "./test-raft.ts";
 import { createRankedWeb, DEFAULT_PARAMETERS, stepRankedWeb } from "../web/model.ts";
 
 /** FNV-1a over the bytes of `values`, folded into `hash`. */
@@ -34,6 +34,7 @@ function schoolDigest(lifeOn: boolean) {
   const school = new GoldfishSchool(WIDTH, HEIGHT);
   const bubbles = new Float32Array((pages + portions) * 4);
   const contact = new Float64Array(pages);
+  const dispositions = dispositionsOf(pages);
   const state = new Float64Array(1_000 * FISH_STRIDE);
   let hash = 2_166_136_261;
   for (let frame = 0; frame < 60 * 8; frame += 1) {
@@ -42,7 +43,7 @@ function schoolDigest(lifeOn: boolean) {
     if (frame === 330) school.resize(WIDTH * 0.9, HEIGHT);
     school.setLife(life.parameters);
     school.setCount(frame < 240 ? 250 : 500);
-    school.step(1 / 60, web, shown, bubbles, count, portions, pages, parameters, life);
+    school.step(1 / 60, web, shown, bubbles, count, portions, pages, parameters, dispositions, life);
     school.drainContact(pages, contact);
     hash = fold(hash, contact);
     hash = fold(hash, school.touches.subarray(0, school.touchCount * 3));
@@ -57,10 +58,9 @@ function schoolDigest(lifeOn: boolean) {
 
 function webDigest() {
   const web = createRankedWeb();
-  const pending = { value: 0 };
   let hash = 2_166_136_261;
   for (let step = 0; step < 60 * 20; step += 1) {
-    stepRankedWeb(web, 1 / 60, { ...DEFAULT_PARAMETERS, growth: 12 }, pending);
+    stepRankedWeb(web, 1 / 60, DEFAULT_PARAMETERS);
     if (step % 60 === 59) {
       hash = fold(hash, web.rank.subarray(0, web.size));
       hash = fold(hash, web.quality.subarray(0, web.size));
@@ -72,13 +72,13 @@ function webDigest() {
 }
 
 test("the school's state, step by step, is pinned (lifecycle off)", () => {
-  assert.equal(schoolDigest(false), "689abf41");
+  assert.equal(schoolDigest(false), "acc380d9");
 });
 
 test("the school's state, step by step, is pinned (lifecycle on: deaths, crushes, waves)", () => {
-  assert.equal(schoolDigest(true), "851b51c2");
+  assert.equal(schoolDigest(true), "8e6ca79a");
 });
 
 test("the web's rank, quality and links, step by step, are pinned", () => {
-  assert.equal(webDigest(), "adb1ecd7");
+  assert.equal(webDigest(), "ff8f9b1f");
 });

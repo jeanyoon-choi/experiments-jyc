@@ -46,10 +46,9 @@ export const MEDIA_SPANS = [
 ] as const;
 export const DATA_SIDE = 256;
 
-/** 빛 (simulation/4, user 2026-12-05): the light on the pictures, the ways to go between (media.ts has each). */
+/** 빛: the light on the pictures, the ways to go between (media.ts has each). */
 export const MEDIA_LIGHTS = [
   { value: 0, label: "현재 · 은은한 빛" },
   { value: 1, label: "이전 · simulation/3" },
-  { value: 2, label: "개선 · 그림이 곧 빛 (거울)" },
   { value: 3, label: "입체 · 소프트터치 (bubble/9식)" },
 ] as const;

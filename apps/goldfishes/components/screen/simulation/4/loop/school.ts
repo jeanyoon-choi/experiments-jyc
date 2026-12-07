@@ -82,20 +82,21 @@ export class LoopSchool {
     return school;
   }
 
-  /** Goldfish swim around exactly this frame's discs (`pageExtent`: how far each page's object reaches past its own). */
+  /** Goldfish swim around exactly this frame's discs (`pageExtent`: how far each page's object reaches past its own; `dispositions`: each page's). */
   step(
     school: SchoolThread,
     seconds: number,
     world: Pick<World<never>, "state" | "shown">,
     bubbleCount: number,
     pageStart: number,
-    settings: { fish: FishParameters; life: LifeParameters },
+    fish: FishParameters,
+    life: LifeParameters,
     pageExtent: Float32Array | null,
-    dispositions: Float32Array | null = null,
+    dispositions: Float32Array,
   ) {
-    this.lifeContext.parameters = settings.life;
+    this.lifeContext.parameters = life;
     const schoolStart = MEASURE ? performance.now() : 0;
-    school.step(seconds, world.state, world.shown, this.bubbles, bubbleCount, pageStart, bubbleCount - pageStart, settings.fish, this.lifeContext, pageExtent, dispositions);
+    school.step(seconds, world.state, world.shown, this.bubbles, bubbleCount, pageStart, bubbleCount - pageStart, fish, dispositions, this.lifeContext, pageExtent);
     if (MEASURE) this.schoolCost = this.schoolCost * 0.95 + (performance.now() - schoolStart) * 0.05;
   }
 

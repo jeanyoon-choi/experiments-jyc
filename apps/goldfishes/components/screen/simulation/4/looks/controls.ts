@@ -51,7 +51,7 @@ const BASE_SLIDER_GROUPS: readonly SliderGroup[] = [
     controls: [
       { key: "neighbourReflection", label: "이웃 반사", min: 0, max: 1, step: 0.01 },
       { key: "crease", label: "맞닿은 틈", min: 0, max: 1, step: 0.01 },
-      { key: "area", label: "버블 면적", min: 0.1, max: 1.2, step: 0.01 }, // max 1.2 (user, 2026-11-07; was 0.6)
+      { key: "area", label: "버블 면적", min: 0.1, max: 1.2, step: 0.01 },
       { key: "exposure", label: "노출", min: 0.3, max: 2.5, step: 0.01 },
     ],
   },
@@ -68,7 +68,7 @@ export const SLIDER_GROUPS: readonly SliderGroup[] = [
   ...BASE_SLIDER_GROUPS.slice(1),
 ];
 
-/** 환경: a photographed room's light (foam.ts LIGHT_FILES), or a portrait hung on the camera's side (FACE_ENVIRONMENT). */
+/** 환경: a photographed room's light (render/textures/room.ts LIGHT_FILES), or a portrait hung on the camera's side (FACE_ENVIRONMENT). */
 export const PHOTO_ROOMS = [
   { mode: 0, label: "로프트" },
   { mode: 1, label: "흐린 하늘" },

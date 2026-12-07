@@ -52,7 +52,7 @@ export class Drawing {
       const frame = this.objectFrame;
       frame.time = time;
       frame.tints = strains ? strains.tints : null;
-      // simulation/2: every bubble is shown as its face (rules/bubbles.ts), read as 전파's kinds are.
+      // Every bubble is shown as its face (rules/bubbles.ts), read as 전파's kinds are.
       frame.caught = strains ? strains.caught : kinds;
       objectPass.draw(pageStart, emitted.count, emitted.pageOf, emitted.headingOf, objects, frame);
     }

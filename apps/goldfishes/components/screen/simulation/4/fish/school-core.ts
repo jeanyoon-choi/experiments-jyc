@@ -1,10 +1,10 @@
 // The goldfish school's step, its frame and its packing, apart from SchoolThread (school-thread.ts), so the worker
 // (school-worker.ts) imports this file and not the one that starts it: a worker importing its own parent locked
-// Turbopack's production build (bubble/8, 2026-11-05: `next build` hung at "Creating an optimized production build").
+// Turbopack's production build (`next build` hung at "Creating an optimized production build").
 //
 // So nothing here, or reached from here, may import school-thread.ts, three, react or anything outside fish/ (types of
 // web/ apart): model.ts and school.ts are imported directly, not through goldfish.ts, which also carries the palettes.
-// (simulation/2: attention.ts also reads rules/disposition.ts, which imports nothing.)
+// (attention.ts also reads rules/disposition.ts, which imports nothing.)
 
 import { LIFE_OFF, type LifeParameters, type Rgb } from "./lifecycle.ts";
 import { MAX_FISH, MAX_PAGES, type Fish, type FishParameters, type LifeContext } from "./model.ts";
@@ -41,9 +41,8 @@ export type SchoolFrame = {
   linkStart: Int32Array;
   linkTarget: Int32Array;
   linkWeight: Float64Array;
-  /** simulation/2: each page's disposition (rules/disposition.ts), while `disposed`. */
+  /** Each page's disposition (rules/disposition.ts). */
   dispositions: Float32Array;
-  disposed: boolean;
   /** Out: the fish (FISH_STRIDE floats each), this step's touches (x y seed), the contact drained per page. */
   state: Float64Array;
   touches: Float64Array;
@@ -101,7 +100,7 @@ export class SchoolCore {
     this.coats = frame.coats;
     this.pageStart = frame.pageStart;
     this.context.parameters = frame.life;
-    school.step(frame.seconds, frame, frame.shown, frame.bubbles, frame.bubbleCount, frame.pageStart, frame.pageCount, frame.parameters, this.context, frame.disposed ? frame.dispositions : null);
+    school.step(frame.seconds, frame, frame.shown, frame.bubbles, frame.bubbleCount, frame.pageStart, frame.pageCount, frame.parameters, frame.dispositions, this.context);
     if (frame.contact.length < frame.pageCount) frame.contact = new Float64Array(Math.max(frame.pageCount, MAX_PAGES));
     school.drainContact(frame.pageCount, frame.contact);
     if (frame.state.length < school.fish.length * FISH_STRIDE) frame.state = new Float64Array(MAX_FISH * FISH_STRIDE);
@@ -227,7 +226,6 @@ export function emptyFrame(width: number, height: number): SchoolFrame {
     linkTarget: new Int32Array(4_096),
     linkWeight: new Float64Array(4_096),
     dispositions: new Float32Array(MAX_PAGES * DISPOSITION_SIZE),
-    disposed: false,
     state: new Float64Array(MAX_FISH * FISH_STRIDE),
     touches: new Float64Array(MAX_FISH * 3),
     contact: new Float64Array(MAX_PAGES),

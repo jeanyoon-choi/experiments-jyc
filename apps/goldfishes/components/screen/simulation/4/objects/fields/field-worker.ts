@@ -1,13 +1,13 @@
 // Bakes objects' fields (bake.ts) off the main thread: each takes 70–330 ms,
-// and baked in the frame loop they stalled the first two seconds (measured
-// 2026-10-27: fifteen frames of 100–167 ms). Asked for a kind and the tiers
+// and baked in the frame loop they stall the first two seconds (measured:
+// fifteen frames of 100–167 ms). Asked for a kind and the tiers
 // it should fill (tiers.ts), it bakes the full field once and answers with
 // each tier's slice of its mip chains, as half floats — the buffers handed over rather than copied. A face
 // (faces.ts) first fetches and decodes its portrait; if that fails it is baked
 // from a blank one, a head without a likeness, so the layer never waits for ever.
 //
 // A kind is asked for again and again: first for tier 0, then for the tier its page grew into, and once more
-// whenever it wins back a pool slot it had lost (measured 2026-11-24 on the opening: seven bakes a second without
+// whenever it wins back a pool slot it had lost (measured on the opening: seven bakes a second without
 // end, three in four of a kind baked in the two minutes before, the three workers never idle). So the worker keeps
 // the chains of the kinds it baked last (KEPT_BAKES) and cuts the tiers asked for from those: the same bytes as a
 // bake over again, in a few milliseconds. bake-queue.ts sends a kind to the worker that holds it when that one is free.

@@ -5,16 +5,9 @@
 // (model/world.ts). The order is a contract: it decides every number. Settings are read from `settings.current`
 // each frame; nothing here is React.
 
-import type { FishPaletteId, FishParameters } from "../fish/goldfish";
-import { layerOf } from "../objects/kinds/layers";
-import { pageKind } from "../objects/kinds/parameters";
+import type { FishParameters } from "../fish/goldfish";
 import { Bubbles } from "../rules/bubbles";
-import type { System } from "../rules/versions";
-import type { LifeParameters } from "../fish/lifecycle";
-import type { BubbleFeed } from "../link/feed"; // 연결
 import type { ModelParameters, World } from "../model";
-import type { ObjectParameters } from "../objects/kinds/parameters"; // 오브제
-import type { LabSettings } from "../objects/morph/lab"; // 랩
 import { createObjectPass, type ObjectPass } from "../objects/object-pass"; // 오브제
 import type { Raft } from "../raft/raft";
 import { createFoamRenderer, MAX_BUBBLES, type FoamRenderer } from "../render/foam";
@@ -22,9 +15,7 @@ import type { Look } from "../render/shading";
 import { Watching } from "../simulation/attention";
 import { stepDisplay } from "../simulation/display";
 import { Emitter } from "../simulation/emitter";
-import type { TouchSound } from "../sound/sound";
-import type { SpreadParameters } from "../spread/contagion"; // 전파
-import { lookOf, type Feedback, type Mode, type Visual } from "../state/schema";
+import { lookOf, type Visual } from "../state/schema";
 import { Drawing } from "./draw";
 import { Lab } from "./lab";
 import { Measure, MEASURE } from "./measure";
@@ -33,70 +24,14 @@ import { LoopSchool } from "./school";
 import { Spread } from "./spread";
 import { Summary } from "./summary";
 import { MediaFlow } from "./media";
+import { FRAME_INTERVAL, Pacing } from "./pacing";
+import { Strokes } from "./strokes";
 import { Track } from "./track";
+import { Turns } from "./turns";
+import type { FrameLoop, LoopHooks, LoopSettings } from "./types";
 import { MEDIA_MATERIAL } from "../render/materials/media";
 
-/** Frames are paced to at most 60 Hz on whole vsyncs, so 120 Hz screens draw every other one. */
-const FRAME_INTERVAL = 1_000 / 60 - 3;
-/** Device pixels a CSS px at most: 1.5 unless the address asks (`?ratio=2` is simulation/3's canvas, `?ratio=1` coarser). */
-const ASKED_RATIO = typeof window === "undefined" ? NaN : Number(new URLSearchParams(window.location.search).get("ratio") ?? NaN);
-const MAX_PIXEL_RATIO = ASKED_RATIO > 0 ? Math.min(2, ASKED_RATIO) : 1.5;
-/** The canvas is never coarser than this many device pixels a CSS px (or the display's own, if that is less). */
-const MIN_PIXEL_RATIO = 0.6;
-/** A frame slower than this (ms, smoothed) for this long (s) is a machine that cannot keep up. */
-const SLOW_FRAME = 28;
-const SLOW_SECONDS = 4;
-/** Nothing is judged for this long (ms) after the page opens, or after a step down: the objects are being baked then, and that is slow on any machine. */
-const PACE_OPENING = 30_000;
-const PACE_AFTER_STEP = 12_000;
-
-/** What the panels set, as the loop reads it. */
-export type LoopSettings = {
-  parameters: ModelParameters;
-  /** simulation/2's answers (rules/versions.ts; the 시스템 panel). */
-  system: System;
-  visual: Visual;
-  /** The goldfish's lifecycle (생애주기 panel). */
-  life: LifeParameters;
-  fishCount: number;
-  fish: FishParameters;
-  fishPalette: FishPaletteId;
-  /** How the school's watching feeds back into page quality. */
-  feedback: Feedback;
-  /** 오브제: pages shown as 3D objects in the bubbles' material. */
-  objects: ObjectParameters;
-  /** bubble/7: the raft (군집), the raft with 전파, or the 랩's one object. */
-  mode: Mode;
-  lab: LabSettings;
-  spread: SpreadParameters;
-};
-
-export type LoopHooks = {
-  /** The sound engine while 소리 is on, else null. */
-  sound(): TouchSound | null;
-  /** A sentence for screen readers, every two seconds. */
-  summary(text: string): void;
-  /** Median / 95th-percentile frame cost in ms (?measure only). */
-  frameCost(text: string): void;
-  /** 랩: the morph under way, from one kind to another (field kinds). */
-  labMorph?(from: string, to: string): void;
-  /** 연결: the feed/1 sender (link/feed.ts), null under `?feed=0`. */
-  feed?(): BubbleFeed | null;
-};
-
-export type FrameLoop = {
-  dispose(): void;
-  /**
-   * 전파: a new page at (x, y) (CSS px) carrying the chosen colour and object, linked from `from` (the stroke's
-   * last newcomer) or the page under it. At the page cap the page under it takes them on instead. Its page, or null.
-   */
-  arrive(x: number, y: number, from?: number | null): number | null;
-  /**
-   * simulation/2: a stroke's bubble at (x, y) (CSS px). `stroke` null begins a stroke (one new disposition and object
-   * for all it lays); its number, to go on with.
-   */
-  stroke(x: number, y: number, stroke: number | null): number;
-};
+export type { FrameLoop, LoopHooks, LoopSettings } from "./types";
 
 /** Starts drawing the raft on `canvas` (and the fish on `fishCanvas`); null without WebGL2 float targets. */
 export function startFrameLoop(
@@ -130,26 +65,22 @@ class RaftLoop implements FrameLoop {
   private readonly lab = new Lab();
   private readonly measure = new Measure();
   private readonly summary = new Summary();
-  /** simulation/2: each bubble's disposition and face (rules/bubbles.ts); the last bubble each stroke laid. */
+  /** Each bubble's disposition and face (rules/bubbles.ts). */
   private readonly bubbles = new Bubbles();
-  private readonly strokeLast: (number | null)[] = [];
-  /** Each bubble's turns as last seen: a turn is the moment it changes. */
-  private readonly turnsSeen = new Uint32Array(4096);
-  /** The fish's settings with the system's two (taste, what it tires of), made again only when either changes. */
-  private disposedFish: FishParameters | null = null;
-  private disposedFrom: FishParameters | null = null;
-  private readonly schooling = { fish: null as unknown as FishParameters, life: null as unknown as LifeParameters };
+  /** The pointer's strokes (loop/strokes.ts). */
+  private readonly strokes: Strokes;
+  /** Which bubbles have just turned (loop/turns.ts). */
+  private readonly turns = new Turns();
+  /** The panel's fish settings with the system's taste, copied again only when the panel's change. */
+  private tastingFish: FishParameters | null = null;
+  private tastingFrom: FishParameters | null = null;
   private readonly track = new Track();
-  /** simulation/3: which picture each bubble holds (2D 이미지). */
+  /** Which picture each bubble holds (2D 이미지). */
   private readonly mediaFlow = new MediaFlow();
   private readonly faceOfPage = (page: number) => this.bubbles.faceOf(page);
   private readonly senderOfPage = (page: number) => this.raft.sender(page);
-  private readonly feedback: Feedback = { influence: 0, ceiling: 0, perFish: 0 };
-  /** The canvas's share of the display's pixel ratio, and what `pace` keeps to decide it. */
-  private sharpness = 1;
-  private frameTime = 1_000 / 60;
-  private slowFor = 0;
-  private paceWait = PACE_OPENING;
+  /** The canvas's pixel ratio, stepped down on a machine that cannot keep up (loop/pacing.ts). */
+  private readonly pacing = new Pacing();
   private readonly school: LoopSchool;
   /** 오브제: drawn on the raft's canvas after the raft. */
   private readonly objectPass: ObjectPass;
@@ -170,6 +101,7 @@ class RaftLoop implements FrameLoop {
     this.objectPass = createObjectPass(renderer, MAX_BUBBLES); // 오브제
     this.drawing = new Drawing(renderer, this.objectPass, this.emitter, this.watching.turns);
     this.school = new LoopSchool(fishCanvas, settings, renderer.bubbles, raft);
+    this.strokes = new Strokes(raft, this.bubbles, this.spread, this.objectPass, this.watching);
     this.sizeCanvas();
     this.observer = new ResizeObserver(() => this.sizeCanvas());
     this.observer.observe(canvas);
@@ -194,73 +126,23 @@ class RaftLoop implements FrameLoop {
   }
 
   stroke(x: number, y: number, stroke: number | null) {
-    const { raft, bubbles } = this;
-    const settings = this.settings.current;
-    bubbles.keep(raft.world.state, raft.world.state.size, this.watching.turns, settings.system.trends);
-    let number = stroke;
-    if (number === null) {
-      const objects = this.spread.objectsFor(settings);
-      bubbles.resolve(objects);
-      number = bubbles.begin(objects);
-      this.strokeLast[number] = null;
-    }
-    const sizeBefore = raft.world.state.size;
-    const page = raft.lay(x, y, this.strokeLast[number] ?? null, settings.system.strokeSize, settings.system.strokeQuality);
-    if (page !== null) {
-      // At the cap the bubble took a let-go bubble's place (raft.ts takeOver). It is the stroke's object at once, as
-      // a new bubble is: left tracked, it flowed out of whatever stood there, so a stroke read as many objects
-      // (artist, 2026-11-26).
-      if (page < sizeBefore) {
-        this.objectPass.forget(page);
-        this.watching.renew(page);
-      }
-      bubbles.lay(page, number);
-      this.strokeLast[number] = page;
-    }
-    return number;
+    return this.strokes.lay(this.settings.current, x, y, stroke);
   }
 
-  /** The layer a stroke's face is shown as under `objects`, kept while both are the same. */
-  private strokeKindFace = -1;
-  private strokeKindObjects: unknown = null;
-  private strokeKindLayer = -3;
-  private strokeKind(face: number, objects: Parameters<typeof pageKind>[1]) {
-    if (face !== this.strokeKindFace || objects !== this.strokeKindObjects) {
-      this.strokeKindFace = face;
-      this.strokeKindObjects = objects;
-      const layer = layerOf(pageKind(face, objects));
-      this.strokeKindLayer = layer > 0 ? layer : -1;
+  /** `fish` with `taste` as its taste: the system's, over whatever the panel's settings hold. */
+  private fishWith(fish: FishParameters, taste: number) {
+    if (this.tastingFrom !== fish || !this.tastingFish) {
+      this.tastingFrom = fish;
+      this.tastingFish = { ...fish };
     }
-    return this.strokeKindLayer;
-  }
-
-  /**
-   * A machine that cannot keep up draws fewer pixels (simulation/docs/1.md, Performance): the frame's cost is the
-   * renderer's, by the pixel. Frames slower than SLOW_FRAME for SLOW_SECONDS take the canvas down a step, never
-   * below MIN_PIXEL_RATIO device pixels a CSS px; it does not come back up until the page is opened again.
-   */
-  private pace(interval: number) {
-    // A hidden tab, a hitch, the opening (the bake workers) and the seconds after a change say nothing.
-    if (MEASURE || REPLAY || interval > 250 || document.hidden) return;
-    this.paceWait -= interval;
-    if (this.paceWait > 0) return;
-    // Nor does a frame drawn while objects are being baked: the bake workers take the frame's cores (measured: its
-    // own work 1.6–2.4 times as long), and a step down then bakes them all again, which is slow again.
-    if (!this.objectPass.idle()) return;
-    this.frameTime += (interval - this.frameTime) * 0.05;
-    this.slowFor = this.frameTime > SLOW_FRAME ? this.slowFor + interval : 0;
-    if (this.slowFor < SLOW_SECONDS * 1_000 || this.sharpness <= 0.3) return;
-    this.sharpness *= 0.7;
-    this.slowFor = 0;
-    this.frameTime = 1_000 / 60;
-    this.paceWait = PACE_AFTER_STEP;
-    this.sizeCanvas();
+    this.tastingFish.taste = taste;
+    return this.tastingFish;
   }
 
   private sizeCanvas() {
     const bounds = this.canvas.getBoundingClientRect();
     const next = { width: bounds.width, height: bounds.height };
-    const ratio = Math.max(Math.min(MIN_PIXEL_RATIO, window.devicePixelRatio || 1), Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO) * this.sharpness);
+    const ratio = this.pacing.pixelRatio();
     (window as unknown as { goldfishRenderRatio?: number }).goldfishRenderRatio = ratio;
     this.renderer.resize(next.width, next.height, ratio);
     this.school.resize(next.width, next.height);
@@ -279,7 +161,7 @@ class RaftLoop implements FrameLoop {
   private readonly tick = (now: number) => {
     if (!REPLAY) this.animationFrame = requestAnimationFrame(this.tick);
     if (now - this.previous < FRAME_INTERVAL) return;
-    this.pace(now - this.previous);
+    if (this.pacing.pace(now - this.previous, this.objectPass)) this.sizeCanvas();
     const delta = Math.min((now - this.previous) / 1_000, 1 / 15);
     this.previous = now;
     const { raft, renderer, emitter, watching, spread, school, measure, bubbles } = this;
@@ -294,11 +176,6 @@ class RaftLoop implements FrameLoop {
     const still = this.reduceMotion.matches;
     if (!still) this.motionTime += delta;
     const system = settings.system;
-    // What of bubble/9's web is nobody's act is left out (rules/versions.ts).
-    raft.own.drift = system.drift < 0.5;
-    raft.own.arrivals = system.arrivals < 0.5;
-    raft.own.burstAt = system.burstAt;
-    raft.own.recovery = system.recovery;
     if (raft.repopulate !== null) {
       // A new page count starts the web, and the display, over from uniform.
       raft.rebuild(raft.repopulate);
@@ -311,9 +188,8 @@ class RaftLoop implements FrameLoop {
 
     const mark = measure.mark;
     mark(-1);
-    // The model's step; a new page appears beside the first page it links to.
-    raft.step(step, settings.parameters);
-    bubbles.keep(world.state, world.state.size, watching.turns, system.trends);
+    world.step(step, settings.parameters);
+    bubbles.keep(world.state, world.state.size, system.trends);
     mark(0);
     stepDisplay(world, step);
     mark(1);
@@ -331,34 +207,12 @@ class RaftLoop implements FrameLoop {
     // Goldfish swim around exactly this frame's discs, and their watching feeds back into quality.
     const fish = school.ready(world.state, settings);
     if (fish) {
-      // The goldfish's own dispositions count only while the system says so.
-      const disposed = system.taste > 0 || system.tire >= 0.5;
-      let schooling: { fish: FishParameters; life: LifeParameters } = settings;
-      if (disposed) {
-        if (this.disposedFrom !== settings.fish || !this.disposedFish) {
-          this.disposedFrom = settings.fish;
-          this.disposedFish = { ...settings.fish };
-        }
-        this.disposedFish.taste = system.taste;
-        this.disposedFish.tireByDisposition = system.tire >= 0.5 ? 1 : 0;
-        this.schooling.fish = this.disposedFish;
-        this.schooling.life = settings.life;
-        schooling = this.schooling;
-      }
       // The objects' reach is last frame's (the pass has not drawn this one yet).
-      school.step(fish, step, world, emitter.count, pageStart, schooling, REPLAY ? null : this.drawing.pageExtent, disposed ? bubbles.dispositions : null);
+      school.step(fish, step, world, emitter.count, pageStart, this.fishWith(settings.fish, system.taste), settings.life, REPLAY ? null : this.drawing.pageExtent, bubbles.dispositions);
       watching.drain(fish, pageCount);
       watching.turn(pageCount, raft.time, settings.objects, this.objectPass);
-      // A bubble that has just turned changes: to its own next object (bubble/9), or to the disposition and object
-      // of the bubble that sends it the most.
-      const turns = watching.turns;
-      const seen = this.turnsSeen;
-      for (let page = 0; page < pageCount; page += 1) {
-        if (turns[page] === seen[page]) continue;
-        seen[page] = turns[page]!;
-        if (system.adopt >= 0.5) bubbles.adopt(page, raft.sender(page));
-        else bubbles.moveOn(page, turns[page]!);
-      }
+      // A bubble that has just turned takes the disposition and object of the bubble that sends it the most.
+      this.turns.adopt(pageCount, watching.turns, bubbles, raft);
       // 연결: what each fish has just reached, for pc/mobiles (link/feed.ts).
       const feed = this.hooks.feed?.();
       if (feed) {
@@ -372,15 +226,7 @@ class RaftLoop implements FrameLoop {
       }
       // 소리: a page a fish has just begun to touch.
       watching.touches(pageCount, world.shown, raft.points, raft.size, this.hooks.sound());
-      // Without the dice each goldfish's watching counts as the system says (rules/versions.ts `perFish`).
-      let feedback = settings.feedback;
-      if (system.drift >= 0.5) {
-        feedback = this.feedback;
-        feedback.influence = settings.feedback.influence;
-        feedback.ceiling = settings.feedback.ceiling;
-        feedback.perFish = system.perFish;
-      }
-      watching.feedBack(pageCount, world, feedback, fish.fish.length);
+      watching.feedBack(pageCount, world, settings.feedback, system.perFish, fish.fish.length);
       school.draw(fish, this.motionTime, step, settings);
     }
     if (MEASURE) {
@@ -390,7 +236,7 @@ class RaftLoop implements FrameLoop {
       measure.lap(7);
     }
 
-    // simulation/3: each bubble's picture is its face's, so it moves as the faces do (loop/media.ts).
+    // Each bubble's picture is its face's, so it moves as the faces do (loop/media.ts).
     if (Math.round(settings.visual.material) === MEDIA_MATERIAL.id) {
       // Where the pictures lie is sent only under the 놓는 방식 that reads it (a third of the bytes otherwise).
       renderer.mediaData(this.mediaFlow.step(raft.time, world.state, emitter, renderer.bubbles, this.faceOfPage, this.senderOfPage, settings.visual), Math.round(settings.visual.mediaSpan ?? 0) !== 1 ? 1 : (settings.visual.mediaSeep ?? 0) > 0 ? 5 : 3);
@@ -411,7 +257,7 @@ class RaftLoop implements FrameLoop {
     }
     // The last stroke's object, by the layer it is shown as (−3: no stroke yet).
     const strokes = bubbles.strokeCount;
-    const strokeKind = strokes > 0 ? this.strokeKind(bubbles.strokeFace(strokes - 1), objects) : -3;
+    const strokeKind = strokes > 0 ? this.strokes.kind(bubbles.strokeFace(strokes - 1), objects) : -3;
     this.track.step(delta, raft.time, raft, world, kinds, pageStart, alive, held, fish ? fish.deaths : null, strokeKind);
   };
 }

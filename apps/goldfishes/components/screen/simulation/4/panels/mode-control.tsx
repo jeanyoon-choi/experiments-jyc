@@ -1,8 +1,6 @@
-// bubble/7's modes, at the bottom left (user, 2026-10-27): 군집 (the raft, as
-// bubble/6), 전파 (the raft, strains of colour and object spreading through it)
-// and 랩 (one object at a time, to tune the liquid morph and the material).
-// Each mode's own settings fold out above the switch (mode-panels.tsx), the less used folded again (2026-11-05);
-// between them and the switch, the presets (preset-switch.tsx).
+// The modes, at the bottom left: 군집 (the raft), 전파 (the raft, strains of colour and object spreading through
+// it) and 랩 (one object at a time, to tune the liquid morph and the material). Each mode's own settings fold out
+// above the switch (lab-panel.tsx, spread-panel.tsx); between them and the switch, the presets (preset-switch.tsx).
 
 import { memo, useState, type Dispatch, type SetStateAction } from "react";
 import type { LabSettings } from "../objects/morph/lab";
@@ -11,8 +9,10 @@ import { PRESET_FAMILIES, type Preset } from "../presets";
 import type { SpreadParameters } from "../spread/contagion";
 import type { Mode } from "../state/schema";
 import styles from "./mode-control.module.css";
-import { LabPanel, SpreadPanel } from "./mode-panels";
+import { LabPanel } from "./lab-panel";
+import { MODE_SETTINGS_ID } from "./mode-settings-id";
 import { PresetSwitch } from "./preset-switch";
+import { SpreadPanel } from "./spread-panel";
 
 const MODES: readonly { id: Mode; label: string }[] = [
   { id: "raft", label: "군집" },
@@ -51,7 +51,7 @@ export const ModeControl = memo(function ModeControl({ mode, onMode, objects, se
           </button>
         ))}
         {hasPanel && (
-          <button type="button" className={styles.fold} aria-expanded={open} aria-controls="bubble-seven-mode" aria-label={open ? "설정 접기" : "설정 펼치기"} onClick={() => setOpen((current) => !current)}>
+          <button type="button" className={styles.fold} aria-expanded={open} aria-controls={MODE_SETTINGS_ID} aria-label={open ? "설정 접기" : "설정 펼치기"} onClick={() => setOpen((current) => !current)}>
             {open ? "−" : "+"}
           </button>
         )}

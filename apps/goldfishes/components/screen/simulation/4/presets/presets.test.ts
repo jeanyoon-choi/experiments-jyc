@@ -1,6 +1,5 @@
-// The presets' behaviour, pinned. The digests and the base below were recorded from the implementation before the
-// presets became one model (2026-11-18: settings.ts SETUPS · TRIALS, index.tsx chooseSetup · chooseTrial): a refactor
-// must leave them as they are; a deliberate change of a preset's values updates its digest (printed on failure).
+// The presets' behaviour, pinned: a refactor must leave the digests as they are; a deliberate change of a preset's
+// values updates its digest (printed on failure).
 // The base is the opening's values as plain data (state/opening.ts needs the renderer, which node does not load).
 
 import assert from "node:assert/strict";
@@ -11,12 +10,12 @@ import { OPENING_PRESET, presetFamilies } from "./families.ts";
 import { applyPreset, matchPreset, type Preset, type PresetSlices, type PresetState } from "./model.ts";
 
 const BASE = {
-  rates: { growth: 0.85, volatility: 1.5, floor: 16.709682421671808, dynamics: 1, burstAt: 80, recovery: 10 },
+  rates: { floor: 16.709682421671808 },
   fish: { scale: 0.65, speed: 3, follow: 0.6, novelty: 1, habituation: 1.75, span: 0.5, schooling: 2, patrol: 1 },
-  feedback: { influence: 20, ceiling: 9.1, perFish: 0 },
+  feedback: { influence: 20, ceiling: 9.1 },
   objects: OBJECT_DEFAULTS,
   // prettier-ignore
-  visual: {"lightColour":[1,1,1],"background":[1,1,1],"coating":[0.78,0.77,0.75],"coatingMix":1,"mixHue":0,"mixDepth":1,"mixSaturation":1,"mixLightness":0.5,"exposure":0.9,"metalness":1,"roughness":0.02,"clearcoat":0.2,"variety":0.15,"viewTilt":0.4,"lightTurn":0.1,"photo":2,"photoStrength":1.2,"keyStrength":1.2,"keySize":0.3,"shadowLift":0.05,"groundLight":0.8,"edgeShadow":0.3,"colourBleed":0,"neighbourReflection":0.85,"crease":0.5,"material":7,"filmThickness":900,"filmColour":0.2,"filmSwirl":1,"filmFlow":1,"filmBody":0.15,"filmLens":1,"filmDye":0.7,"filmSheen":0.03,"filmEdge":0.9,"filmDome":0.45,"filmRipple":0.9,"filmRound":0.85,"plasterSheen":0.03,"plasterTranslucency":0.1,"plasterOcclusion":0.85,"plasterGrain":0.5,"stoneMarble":0,"stoneWarmth":0.25,"stoneScatter":0.5,"stoneOcclusion":0.85,"stoneDust":0.3,"stoneAge":0.4,"stoneSeam":0.2,"stoneUnfinished":0.55,"stoneChisel":0.7,"stonePolish":0.6,"stoneVein":0.2,"glassIor":1.5,"glassDispersion":0.25,"glassAbsorb":0.35,"glassColour":1,"glassFrost":0,"glassFlags":0.85,"glassBase":0.15,"serumHue":0.63,"serumChroma":0.85,"serumDensity":2.2,"serumMurk":0.18,"serumCoat":0,"serumIor":1.38,"serumBase":0.8,"serumFlags":0.3,"serumCaustic":0.9,"serumSwirl":0.5,"serumHaze":0.05,"serumBubbles":0.6,"serumBubbleSize":1,"serumGloss":1,"serumBox":0.7,"serumMeniscus":0.6,"serumWobble":0.5,"serumFlow":1,"mixMetal":0.38,"mixMatte":0.42,"mixPalette":2,"mixSpread":0.4,"mixParts":0,"mixGrain":0.6,"mixCrackle":0.5,"mixSeed":0,"hmrStyle":0,"hmrPalette":1,"hmrRough":0.5,"hmrSpread":0,"hmrAmbient":0.3,"hmrLight":3,"hmrKey":0,"hmrSeams":0.45,"printRegion":0,"printKind":0,"printScale":0.7,"printScraps":3,"printWrap":1,"printGloss":0.7,"printAge":0.5,"printCrumple":0.4,"printTint":0,"printSeed":0,"lsdBreath":0.6,"lsdTrail":0.35,"lsdSplit":0.6,"lsdDrift":1,"lsdPearl":0.5,"lsdSaturation":1.35,"lsdMirror":0.8,"lsdSpeed":1,"lsdCoat":0,"lsdMelt":0,"lsdEcho":0,"lsdSolar":0,"lsdCycle":0,"area":0.8,"portions":1.95,"flow":1},
+  visual: {"lightColour":[1,1,1],"background":[1,1,1],"coating":[0.78,0.77,0.75],"coatingMix":1,"mixHue":0,"mixDepth":1,"mixSaturation":1,"mixLightness":0.5,"exposure":0.9,"metalness":1,"roughness":0.02,"clearcoat":0.2,"variety":0.15,"viewTilt":0.4,"lightTurn":0.1,"photo":2,"photoStrength":1.2,"keyStrength":1.2,"keySize":0.3,"shadowLift":0.05,"groundLight":0.8,"edgeShadow":0.3,"colourBleed":0,"neighbourReflection":0.85,"crease":0.5,"material":7,"plasterSheen":0.03,"plasterTranslucency":0.1,"plasterOcclusion":0.85,"plasterGrain":0.5,"stoneMarble":0,"stoneWarmth":0.25,"stoneScatter":0.5,"stoneOcclusion":0.85,"stoneDust":0.3,"stoneAge":0.4,"stoneSeam":0.2,"stoneUnfinished":0.55,"stoneChisel":0.7,"stonePolish":0.6,"stoneVein":0.2,"glassIor":1.5,"glassDispersion":0.25,"glassAbsorb":0.35,"glassColour":1,"glassFrost":0,"glassFlags":0.85,"glassBase":0.15,"serumHue":0.63,"serumChroma":0.85,"serumDensity":2.2,"serumMurk":0.18,"serumCoat":0,"serumIor":1.38,"serumBase":0.8,"serumFlags":0.3,"serumCaustic":0.9,"serumSwirl":0.5,"serumHaze":0.05,"serumBubbles":0.6,"serumBubbleSize":1,"serumGloss":1,"serumBox":0.7,"serumMeniscus":0.6,"serumWobble":0.5,"serumFlow":1,"mixMetal":0.38,"mixMatte":0.42,"mixPalette":2,"mixSpread":0.4,"mixParts":0,"mixGrain":0.6,"mixCrackle":0.5,"mixSeed":0,"hmrStyle":0,"hmrPalette":1,"hmrRough":0.5,"hmrSpread":0,"hmrAmbient":0.3,"hmrLight":3,"hmrKey":0,"hmrSeams":0.45,"printRegion":0,"printKind":0,"printScale":0.7,"printScraps":3,"printWrap":1,"printGloss":0.7,"printAge":0.5,"printCrumple":0.4,"printTint":0,"printSeed":0,"lsdBreath":0.6,"lsdTrail":0.35,"lsdSplit":0.6,"lsdDrift":1,"lsdPearl":0.5,"lsdSaturation":1.35,"lsdMirror":0.8,"lsdSpeed":1,"lsdCoat":0,"lsdMelt":0,"lsdEcho":0,"lsdSolar":0,"lsdCycle":0,"area":0.8,"portions":1.95,"flow":1},
 } as unknown as PresetSlices;
 
 const FAMILIES = presetFamilies(BASE);
@@ -29,7 +28,7 @@ const [GOLDFISH, CLOCK, NIGHT, LARGE, PASTEL] = MOVEMENT as [Preset, Preset, Pre
 
 const apply = (state: PresetState, preset: Preset) => applyPreset(state, preset, BASE);
 const match = (state: PresetState) => matchPreset(state, FAMILIES, BASE);
-/** bubble/9 as it opens: A1 over the base. */
+/** The route as it opens: A1 over the base. */
 const opening = () => apply({ ...BASE, owing: null }, MOVEMENT[OPENING_PRESET]!);
 const slices = ({ rates, fish, feedback, objects, visual }: PresetSlices) => ({ rates, fish, feedback, objects, visual });
 
@@ -42,18 +41,16 @@ function digest(state: PresetSlices) {
   return createHash("sha256").update(JSON.stringify(sorted({ ...slices(state), objects }))).digest("hex").slice(0, 16);
 }
 
-// A1–A5 were a2, a3, c2, a4, c1 until 2026-11-24 (renamed). Recorded again for simulation/4, whose 2D 이미지 opens on
-// other values (render/materials/media.ts).
 const RECORDED: Record<string, string> = {
-  a1: "f761e72aacd21f43",
-  a2: "86b8efc6cc50c5f8",
-  a3: "a65cbf29930fcbfa",
-  a4: "0cefd254c49165be",
-  a5: "abe71accc63739de",
-  b1: "7b4429a458cf8ad4",
-  b2: "e4a53694cfdfdf6f",
-  b3: "dc0f3f156270bc88",
-  b4: "bd904274ff2982e1",
+  a1: "ed695797ef7b99e0",
+  a2: "d5010359fe309681",
+  a3: "382390fe8f7a5e98",
+  a4: "fdadfdc6647337e7",
+  a5: "8aea71ef3e38bc74",
+  b1: "2f2b052d05a95964",
+  b2: "c48248c15f227067",
+  b3: "593c9d67a06b43df",
+  b4: "aa108f99e497e9fd",
 };
 
 test("the list is A1 … A5, B1 … B4, opening on A1", () => {
@@ -133,7 +130,7 @@ test("B is told first: B1 holds A4's rates and objects too", () => {
 test("a value moved is no preset; a slice not written is the same object", () => {
   const state = opening();
   assert.equal(match({ ...state, fish: { ...state.fish, speed: 1 } }), null);
-  assert.equal(match({ ...state, rates: { ...state.rates, volatility: 0.5 } }), GOLDFISH);
+  assert.equal(match({ ...state, fish: { ...state.fish, scale: 1 } }), GOLDFISH);
   const lsd = apply(state, LSD[2]!);
   assert.equal(lsd.fish, state.fish);
   assert.equal(lsd.feedback, state.feedback);

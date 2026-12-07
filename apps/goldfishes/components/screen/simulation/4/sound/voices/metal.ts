@@ -16,7 +16,7 @@
 //   - a spring's chirp: the "dwang" of a spring reverb, a sweep falling through the
 //     coil again and again.
 // Gestures (scapes.ts): leaders a steel beam with a spring's chirp, the middle a pipe,
-// the small an aluminium clang or tink; 부서짐 is a chain's rattle, off the beat.
+// the small a steel clang; 부서짐 is a chain's rattle, off the beat.
 
 import { addClick, bandpass, fadeOut, midiToHz, normalise, peakOf, random, SYNTH_RATE } from "../synth.ts";
 
@@ -61,15 +61,14 @@ type Clang = {
   click: readonly [frequency: number, q: number, level: number];
 };
 
-const ALUMINIUM: Clang = { ratio: Math.SQRT2, strike: 3.2, hold: 1.5, ring: 4.23, ringLevel: 0.3, cluster: [540, 7200, 0.16, 0.45], click: [8000, 1.1, 0.8] };
 const STEEL: Clang = { ratio: Math.sqrt(3), strike: 4.5, hold: 2.3, ring: 2.89, ringLevel: 0.35, cluster: [330, 3600, 0.32, 0.35], click: [3600, 1.4, 0.7] };
 
 /**
  * A struck clang on `note`, `seconds` long: FM whose index holds, a beating twin, a ring
- * modulator and the 808's metal. `light` is aluminium (bright, quick), otherwise steel.
+ * modulator and the 808's metal, in steel.
  */
-export function clang(note: number, light: boolean, seconds: number) {
-  const metal = light ? ALUMINIUM : STEEL;
+export function clang(note: number, seconds: number) {
+  const metal = STEEL;
   const out = new Float32Array(Math.floor(SYNTH_RATE * seconds));
   const frequency = midiToHz(note);
   const decay = seconds / 5;
@@ -92,7 +91,7 @@ export function clang(note: number, light: boolean, seconds: number) {
   const [base, centre, clusterDecay, clusterLevel] = metal.cluster;
   addCluster(out, base, centre, clusterDecay, clusterLevel);
   const [click, q, level] = metal.click;
-  addClick(out, note * 97 + (light ? 1 : 2), click, q, level, 0.0015);
+  addClick(out, note * 97 + 2, click, q, level, 0.0015);
   fadeOut(out, 0.03);
   return normalise(out);
 }
@@ -159,15 +158,10 @@ function addSpring(out: Float32Array, level: number, start = 0) {
 
 /** A steel beam on `note`: the steel clang, a spring's chirp, and a tube's flutter (a 17 ms comb). */
 export function beam(note: number, seconds: number) {
-  const out = clang(note, false, seconds);
+  const out = clang(note, seconds);
   addSpring(out, 0.35, 0.004);
   const delay = Math.floor(0.017 * SYNTH_RATE);
   for (let index = out.length - 1; index >= delay; index -= 1) out[index]! += 0.45 * out[index - delay]!;
   fadeOut(out, 0.05);
   return normalise(out);
-}
-
-/** An aluminium tink: a third of a second of clang, mostly strike and 808 metal. */
-export function tink(note: number) {
-  return clang(note, true, 0.3);
 }

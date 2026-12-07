@@ -5,7 +5,7 @@
 //   node components/screen/simulation/4/study/kinds.ts <out folder> [group …]     from apps/goldfishes
 //
 // Writes kinds.tsv (one row a kind) and a contact sheet a group (<group>.png, eight a row, in the row order of the
-// tsv), each kind lit from the upper left on white as catalogue/preview.ts draws them.
+// tsv), each kind lit from the upper left on white.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";

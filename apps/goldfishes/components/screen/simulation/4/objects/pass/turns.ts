@@ -7,7 +7,7 @@ import { FIELD_KINDS } from "../kinds/layers.ts";
 /**
  * A page's turn springs towards where it should face: it gathers speed (never starting at full speed) and settles
  * with a slight give. Per second, and its damping ratio; a half turn peaks near 23 rad/s (22° a frame at 60 fps), is
- * done in 0.3 s and overshoots by about 1° (user, 2026-11-04: 조금 더 찰지게, then faster still while it never jumps).
+ * done in 0.3 s and overshoots by about 1°: springy (찰지게) and quick, yet it never jumps.
  */
 const TURN_SPRING = 16;
 const TURN_DAMPING = 0.75;

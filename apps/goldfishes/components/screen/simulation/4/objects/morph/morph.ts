@@ -1,6 +1,5 @@
-// 액체 모핑 (user, 2026-10-27; NOTES 1020: "사물은 한 사물에서 다른 사물로
-// 터미네이터마냥, 파프리카마냥 액체상태에서 물화되며 morphing 되었다가 다시 언제
-// 그랬냐는듯이 자연스럽게 상업적이고 완벽한 3d 오브제로"). The lineage is the
+// 액체 모핑: an object melts, flows into another and sets again as a perfect
+// commercial 3D object. The lineage is the
 // T-1000 (Terminator 2, 1991) and Paprika's parade: a solid object melts into
 // liquid metal, the liquid flows into the next shape, and it sets again as a
 // perfect commercial object — not two solids cross-faded.
@@ -95,9 +94,9 @@ function riseTo(melt: number, liquid: Liquid) {
   return 0.2 * (0.5 - Math.sin(Math.asin(1 - 2 * s) / 3));
 }
 
-/** A portion's way along its link (user, 2026-10-27): necking off its source page as that page's shape, it flows into
+/** A portion's way along its link: necking off its source page as that page's shape, it flows into
  * its own (a bubble, a heart, a like, whatever it carries) and on into the shape of the page it reaches: A → it → B.
- * Liquid the whole way (bubble/9, user 2026-11-06: it used to set for 0.1–0.2 s mid-way between two quick morphs);
+ * Liquid the whole way (one passage, not two quick morphs with a moment set solid between them);
  * it sets only as it leaves and arrives. `u`: its share of the way. */
 export function passage(u: number, source: number, own: number, target: number, liquid: Liquid) {
   return passageInto({ from: 0, to: 0, shape: 0, melt: 0 }, u, source, own, target, liquid);
@@ -136,14 +135,14 @@ function dominant(morph: Morph, time: number, liquid: Liquid) {
 export function retarget(morph: Morph, to: number, time: number, liquid: Liquid) {
   if (morph.to === to) return;
   // The new morph starts as melted as the old one is now (on its rising flank), so a page retargeted before it has
-  // set does not drop to solid for a frame and melt again (bubble/9, 2026-11-06).
+  // set does not drop to solid for a frame and melt again.
   const melted = envelope((time - morph.start) / liquid.duration, liquid).melt;
   morph.from = dominant(morph, time, liquid);
   morph.to = to;
   morph.start = time - riseTo(melted, liquid) * liquid.duration;
 }
 
-/** What the lab steps through: from the heart into each object and back (user: 하트에서 각 오브제로), in turn, or from the bubble. */
+/** What the lab steps through: from the heart into each object and back (하트에서 각 오브제로), in turn, or from the bubble. */
 export const LAB_SEQUENCES = ["heart", "chain", "bubble"] as const;
 export const LAB_SEQUENCE_LABELS: Record<(typeof LAB_SEQUENCES)[number], string> = {
   heart: "하트 ↔ 각 오브제",

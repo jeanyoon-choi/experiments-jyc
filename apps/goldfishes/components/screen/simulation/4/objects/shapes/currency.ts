@@ -1,10 +1,10 @@
-// 통화 기호 (user, 2026-11-03): eight currency signs as objects, each a glyph's
+// 통화 기호: eight currency signs as objects, each a glyph's
 // outline filled with the non-zero rule, grown by GLYPH_BOLD all round and blown
 // up as one balloon (fields.ts fieldOfGlyph), as the logos' marks are.
 //
 // Outlines from Geist Regular (Vercel, SIL Open Font License 1.1; the copy that
 // ships with Next.js, next/dist/compiled/@vercel/og/Geist-Regular.ttf), read from
-// its glyf table on 2026-11-03 by a throwaway reader: quadratic contours, y
+// its glyf table by a throwaway reader: quadratic contours, y
 // flipped, 1000 units per em scaled to 0.024 (a 24 box, as marks.ts), baseline at
 // y 20.4. Geist has no ₩ or ₿; they are constructed from its W and B as noted.
 // Regular is thin; the weight comes from GLYPH_BOLD, not from a bolder font.

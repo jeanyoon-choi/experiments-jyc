@@ -1,6 +1,8 @@
 // The deterministic raft the school's digests (school-hash.test.ts) and its
 // thread test (school-thread.test.ts) step fish around. Not a test itself.
 
+import { drawn, SIZE } from "../rules/disposition.ts";
+
 export const WIDTH = 1200;
 export const HEIGHT = 700;
 
@@ -22,4 +24,11 @@ export function raft(count: number, time: number, bubbles: Float32Array, portion
     bubbles[at++] = (page * 0.137) % 1;
   }
   return at / 4;
+}
+
+/** A disposition for each of `count` pages, by its number (as rules/bubbles.ts gives a bubble its own). */
+export function dispositionsOf(count: number) {
+  const dispositions = new Float32Array(count * SIZE);
+  for (let page = 0; page < count; page += 1) drawn(page, dispositions, page * SIZE);
+  return dispositions;
 }

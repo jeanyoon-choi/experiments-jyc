@@ -1,9 +1,8 @@
-// 연결 (user, 2026-10-27): bubble/7 as the main screen of socket feed/1. Each
+// 연결: this route as the main screen of socket feed/1. Each
 // goldfish that has just reached a bubble is
 // sent to the relay with the bubble's page and keyword — what the page is
 // shown as (its object kind, its 전파 strain's under 전파, or "bubble") — so
-// pc/2d-mobiles/N can show what that goldfish now sees. On by default (first
-// opt-in behind `?feed`, which left the phones empty: user, 2026-10-27);
+// pc/2d-mobiles/N can show what that goldfish now sees. On by default;
 // `?feed=0` turns it off. Nothing on screen changes either way. The relay never slows the raft: sending is batched and
 // dropped while offline (socket/experiments/feed/1/client/screen-link.ts). The
 // phone slots themselves — and every timing — live beside the fish, in the
@@ -64,7 +63,7 @@ export class BubbleFeed {
   /**
    * After the school's step: new contacts, and fish gone since the last frame.
    * A fish that reaches another bubble is a new contact even with the same
-   * keyword, and even when it never let go in between (user, 2026-10-27).
+   * keyword, and even when it never let go in between.
    */
   observe(fish: readonly Fish[], frame: FeedFrame) {
     let largest = 0;

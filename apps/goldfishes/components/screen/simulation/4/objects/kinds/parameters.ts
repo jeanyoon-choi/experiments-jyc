@@ -1,4 +1,4 @@
-// 오브제 (user, 2026-10-25, a first trial): every page is still a bubble —
+// 오브제: every page is still a bubble —
 // its rank's area, its place in the raft, the disc the goldfish reach and
 // watch — but it is shown as one 3D object in the bubbles' own material
 // (NOTES 1020: "It's still ontologically all bubbles, but shaped as 3d
@@ -9,26 +9,26 @@
 // links take their source page's object, a group of their own, or stay
 // bubbles — SNS can be the portions' alone.
 //
-// bubble/7 (user, 2026-10-27): every object a field that can flow into any
+// Every object is a field that can flow into any
 // other (fields.ts, morph.ts): pages melt from one object into another now and
 // then (변신), portions under way morph from their source page into what they carry and on into the page they reach
 // (모핑), and the 랩 shows one object at a time to tune the liquid on.
 //
 // The whole feature is objects/: kinds/ (this file, the registry, groups.ts, and
-// the layers, layers.ts), catalogue/ (bubble/9's groups), shapes/ (how each source
+// the layers, layers.ts), catalogue/ (the catalogue's groups), shapes/ (how each source
 // makes its volume), fields/ (the bakes, their tiers, the workers and their queue,
-// the textures), morph/ (the liquid and the 랩), panel/ (오브제's controls), pass/
+// the textures), morph/ (the liquid and the 랩), pass/
 // (the object pass's parts); object-pass.ts draws the objects on the raft's canvas
 // with the raft's own shading (render/shading.ts), so every look and material
 // carries over unchanged.
 
-import { CATALOGUE_GROUP_IDS, type BaseKind, GROUP_LABEL, GROUPS, KIND, KINDS_OF, OBJECT_GROUPS, OBJECT_KINDS, SUBGROUPS_OF, type ObjectGroup, type ObjectKind } from "./groups.ts";
+import { CATALOGUE_GROUP_IDS, type BuiltInKind, GROUP_LABEL, GROUPS, KIND, KINDS_OF, OBJECT_GROUPS, OBJECT_KINDS, SUBGROUPS_OF, type ObjectGroup, type ObjectKind } from "./groups.ts";
 import { LIQUID_DEFAULTS, type Liquid } from "../morph/liquid.ts";
 import { SELECTED_KINDS } from "./selection.ts";
 
 export { CATALOGUE_GROUP_IDS, GROUP_LABEL, GROUPS, KINDS_OF, OBJECT_GROUPS, OBJECT_KINDS, SUBGROUPS_OF, type ObjectGroup, type ObjectKind };
 
-// 페이지, AND not OR (user, 2026-11-03): the pages take any combination of the
+// 페이지, AND not OR: the pages take any combination of the
 // groups at once, mixed. `pages` (and 전파's unit) is a mask over GROUPS: bit i
 // is GROUPS[i]; 0 is bubbles.
 
@@ -47,9 +47,14 @@ export function hasGroup(mask: number, group: ObjectGroup) {
   return (Math.round(mask) & groupBit(group)) !== 0;
 }
 
+/** Every group at once in a pages mask (모두 선택; 버블 is no group). */
+export const ALL_PAGES = GROUPS.reduce((mask, group) => mask | groupBit(group), 0);
+/** 3종: the three groups the pages open on. */
+export const CURATED_PAGES = groupBit("logo") | groupBit("currency") | groupBit("apps");
+
 /**
  * What the portions under way can be shown as (`portions` is its index): "page" is their source page's object, a group
- * any of its kinds that are on, and "dollar" and "heart" the $ or the heart alone whatever is on (user, 2026-11-13; last,
+ * any of its kinds that are on, and "dollar" and "heart" the $ or the heart alone whatever is on (last,
  * so the others' indices stay).
  */
 export const PORTION_SHOWS = ["bubble", "page", ...GROUPS, "dollar", "heart"] as const;
@@ -75,23 +80,21 @@ export type ObjectParameters = {
   portionMorph: number;
 } & Liquid &
   /** Per kind: on (≥ 0.5) or off (`${kind}On`), and how often it comes, relative to the others in its group (`${kind}`). */
-  Record<`${BaseKind}On` | BaseKind, number> & { [kindOrOn: string]: number };
+  Record<`${BuiltInKind}On` | BuiltInKind, number> & { [kindOrOn: string]: number };
 
 export const OBJECT_DEFAULTS: ObjectParameters = {
-  // bubble/8 opens with every group on, mixed (user, 2026-11-03); bubble/7 opened on 테크 하이프. bubble/9 opened on
-  // bubble/8's groups only, then on 모두 선택 (user, 2026-11-07): the catalogue's groups too.
-  pages: GROUPS.reduce((mask, group) => mask | groupBit(group), 0),
-  // 왔다갔다 하는 것: 하트만 (user, 2026-11-14; $ 만 on 2026-11-13; SNS — hearts and likes — from 2026-10-25).
+  // 3종: 테크 로고, 통화 기호 and 앱 아이콘, mixed.
+  pages: CURATED_PAGES,
+  // 왔다갔다 하는 것: 하트만.
   portions: PORTION_SHOWS.indexOf("heart"),
-  // 1.05 (user, 2026-11-13; 1.21 from the user's bubble/8 tuning, 1.2 on 2026-11-04): the goldfish keep out of the
-  // drawn outline, not the bubble's disc (ObjectPass.pageExtent). The same under every setup (presets/families.ts).
-  // simulation/3: 1.3 (user, 2026-12-04); simulation/2 keeps 1.05.
+  // The goldfish keep out of the drawn outline, not the bubble's disc (ObjectPass.pageExtent). The same under every
+  // setup (presets/families.ts).
   size: 1.3,
-  // 부풂 1.62 (user's bubble/8 tuning, 2026-11-06; 1.5 user, 2026-10-25; bubble/5 opens at 0.2).
+  // 부풂.
   puff: 1.62,
-  // 각도: 똑바로 (user, 2026-11-13; 움직이는 방향 from 2026-10-25, 똑바로 tried and put back on 2026-11-12).
+  // 각도: 똑바로.
   facing: 0,
-  // Portions morph at both ends of their way (user, 2026-10-27).
+  // Portions morph at both ends of their way.
   portionMorph: 1,
   ...LIQUID_DEFAULTS,
   ...(Object.fromEntries(
@@ -99,12 +102,12 @@ export const OBJECT_DEFAULTS: ObjectParameters = {
       [`${kind}On`, KIND[kind].off ? 0 : 1],
       [kind, 1],
     ]),
-  ) as Record<`${BaseKind}On` | BaseKind, number>),
+  ) as Record<`${BuiltInKind}On` | BuiltInKind, number>),
 };
 
 export const OBJECT_LABELS = Object.fromEntries(OBJECT_KINDS.map((kind) => [kind, KIND[kind].label])) as Record<ObjectKind, string>;
 
-/** 각도 (user, 2026-10-25): all upright (as before), each its own fixed angle, or turned the way it moves. */
+/** 각도: all upright, each its own fixed angle, or turned the way it moves. */
 export const FACINGS = ["upright", "random", "moving"] as const;
 export const FACING_LABELS: Record<(typeof FACINGS)[number], string> = { upright: "똑바로", random: "랜덤", moving: "움직이는 방향" };
 
@@ -132,7 +135,7 @@ export function hashOf(value: number) {
 /**
  * Per parameters (an object never changed once made: the panels make a new one for every change), each group's kinds
  * that are on with their cumulative shares, and the pages' groups that have any: built once, so a page's kind is a
- * binary search, whatever the groups' size (bubble/9's catalogue has hundreds of kinds; this runs per page per frame).
+ * binary search, whatever the groups' size (the catalogue has hundreds of kinds; this runs per page per frame).
  */
 type Shares = { kinds: ObjectKind[]; cumulative: Float64Array };
 type Tables = { shares: Map<ObjectGroup, Shares>; pageGroups: ObjectGroup[]; eligible: ObjectGroup[] };
@@ -219,7 +222,7 @@ export function onCount(parameters: ObjectParameters, kinds: readonly ObjectKind
 
 /**
  * What a page is shown as: a kind in one of the pages' groups, or null for a bubble. `turn` is how many times it has
- * moved on (bubble/9, user 2026-11-06: by the goldfish's attention, not a clock; simulation/attention.ts turns).
+ * moved on (by the goldfish's attention, not a clock).
  */
 export function pageKind(page: number, parameters: ObjectParameters, turn = 0): ObjectKind | null {
   return pageKindAt(turn === 0 ? page : page + turn * 1.618, parameters);
@@ -227,7 +230,7 @@ export function pageKind(page: number, parameters: ObjectParameters, turn = 0): 
 
 /**
  * 세트: which of the kinds are on.
- *   원    — simulation/3's, every kind that opens on;
+ *   원    — every kind that opens on;
  *   선별  — about half of them: the ones that are one plump body (selection.ts).
  * Choosing one writes each kind's on or off and nothing else; the groups (페이지) and every other value stay.
  */

@@ -1,4 +1,4 @@
-// 랩 (user, 2026-10-27): instead of the raft's thousand bubbles, one object at a
+// 랩: instead of the raft's thousand bubbles, one object at a
 // time, large, in the same material and on the same liquid (parameters.ts's
 // parameters, which the raft reads too): a place to fine-tune shapes and the
 // morph between them, and to try materials, whose every change the raft (군집)
@@ -26,5 +26,5 @@ export type LabSettings = {
   all: number;
 };
 
-// 머무는 시간 0 (user, 2026-11-06, 2-A; bubble/7–8: 1.2 s): on to the next as one sets.
+// 머무는 시간 0: on to the next as one sets.
 export const LAB_DEFAULTS: LabSettings = { target: "", pick: 0, step: 0, sequence: "heart", auto: 1, hold: 0, scrub: -1, turn: 0, scale: 1, all: 1 };

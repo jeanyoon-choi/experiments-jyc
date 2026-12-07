@@ -1,9 +1,9 @@
-// A relief (types.ts ReliefMake) baked into a field as bubble/5–8 make every object: a volume the material covers
-// whole (bubble/9, user 2026-11-05: the first relief — flat slabs, engraved lines, each layer's own paint — let the
-// kinds' own colours and lines show through the material and had no volume; components/screen/bubble/docs/9.md). Each layer
+// A relief (types.ts ReliefMake) baked into a field as every object is: a volume the material covers whole (flat
+// slabs, engraved lines or each layer's own paint would let the kinds' own colours and lines show through the
+// material, with no volume). Each layer
 // with a height is blown up as its own balloon (∇²u = −1 over its outline, height 2√u, as fields.ts's marks; strokes
 // a little bolder first); the first is the body, later ones swell on it (0.5) or
-// press into it (negative heights, 0.3). Paint-only layers (height 0) and `paint` make no volume and are ignored:
+// press into it (negative heights, 0.3). A layer of height 0 makes no volume and is ignored:
 // the object is one material.
 import { distanceTo, FIELD_EXTENT, FIELD_SIZE, fieldOfSurface, MARK_HEIGHT, MARK_MEMBRANE, solveMembrane, SUPERSAMPLE, type Field } from "../fields/fields.ts";
 import { MARK_FILL, subpathsOf } from "../shapes/marks.ts";
@@ -93,7 +93,7 @@ function strokeCoverage(d: string, width: number, toGrid: (x: number, y: number)
 }
 
 /** A stroked layer grows this much all round (object units) before it is blown up, so it reads as a plump tube. Fills are not
- * grown: lettering stays the letters' own shapes, readable (user, 2026-11-05). */
+ * grown: lettering stays the letters' own shapes, readable. */
 const BOLD = 0.035;
 /** A later layer's balloon over the body's, by sign. */
 const SWELL = 0.5;
@@ -125,8 +125,8 @@ function balloonOf(coverage: Uint8Array) {
   return out;
 }
 
-/** A relief's field (no paint: the material covers it whole). */
-export function fieldOfRelief(make: ReliefMake): { field: Field; albedo: null } {
+/** A relief's field. */
+export function fieldOfRelief(make: ReliefMake): Field {
   const { scale, toGrid } = frameOf(make);
   const size = MARK_MEMBRANE;
   const ratio = FINE / size;
@@ -175,5 +175,5 @@ export function fieldOfRelief(make: ReliefMake): { field: Field; albedo: null } 
       normal[at * 2 + 1] = -hy / length;
     }
   }
-  return { field: fieldOfSurface(height, normal), albedo: null };
+  return fieldOfSurface(height, normal);
 }

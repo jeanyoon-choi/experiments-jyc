@@ -4,7 +4,7 @@ import { BoxGeometry, CylinderGeometry } from "three";
 import { bakeMake, tiersOf } from "../fields/bake.ts";
 import type { CatalogueGroup } from "./types.ts";
 import { FIELD_SIZE } from "../fields/fields.ts";
-import { BASE_GROUPS, GROUPS, KIND, KINDS_OF, mergedCatalogue, OBJECT_KINDS, SUBGROUPS_OF } from "../kinds/groups.ts";
+import { BUILT_IN_GROUPS, GROUPS, KIND, KINDS_OF, mergedCatalogue, OBJECT_KINDS, SUBGROUPS_OF } from "../kinds/groups.ts";
 import { groupBit, hashOf, kindIn, kindsInUse, OBJECT_DEFAULTS, onCount, pageKind, type ObjectParameters, withKinds } from "../kinds/parameters.ts";
 import { TIER_FIELD, TIER_MEMBRANE, TIERS } from "../fields/tiers.ts";
 
@@ -13,9 +13,9 @@ const SAMPLE: CatalogueGroup = {
   id: "sample",
   label: "샘플",
   kinds: [
-    { id: "sampleTile", label: "타일", feed: "Tile", sub: "가", make: { source: "relief", viewBox: [0, 0, 24, 24], layers: [{ d: TILE, height: 0.2, bevel: 0.05, paint: "#ff3b30" }, { d: "M8 8H16V16H8Z", height: 0.06, paint: "#ffffff" }] } },
+    { id: "sampleTile", label: "타일", feed: "Tile", sub: "가", make: { source: "relief", viewBox: [0, 0, 24, 24], layers: [{ d: TILE, height: 0.2 }, { d: "M8 8H16V16H8Z", height: 0.06 }] } },
     { id: "sampleRing", label: "링", feed: "Ring", sub: "가", make: { source: "relief", viewBox: [0, 0, 24, 24], layers: [{ d: "M4 12A8 8 0 1 0 20 12A8 8 0 1 0 4 12", stroke: 2, height: 0.12 }] } },
-    { id: "sampleBox", label: "상자", feed: "Box", sub: "나", off: true, make: { source: "model", fill: 1.2, parts: () => [new BoxGeometry(2, 1, 0.3), new CylinderGeometry(0.3, 0.3, 0.2, 24).rotateX(Math.PI / 2).translate(0.5, 0, 0.2)] } },
+    { id: "sampleBox", label: "상자", feed: "Box", sub: "나", off: true, make: { source: "relief", viewBox: [0, 0, 24, 24], layers: [{ d: "M4 8H20V16H4Z", height: 0.2 }] } },
     // Taken ids are left out, never breaking the registry.
     { id: "heart", label: "dup", feed: "x", sub: "나", make: { source: "relief", viewBox: [0, 0, 24, 24], layers: [{ d: TILE, height: 0.2 }] } },
     { id: "size", label: "reserved", feed: "x", sub: "나", make: { source: "relief", viewBox: [0, 0, 24, 24], layers: [{ d: TILE, height: 0.2 }] } },
@@ -30,13 +30,12 @@ test("catalogue groups register after bubble/5–8's: kinds with their making an
   assert.equal(rest.length, 0, "a group id already taken is left out");
   assert.deepEqual(group!.kinds.map((kind) => kind.id), ["sampleTile", "sampleRing", "sampleBox"]);
   assert.equal(group!.kinds[0]!.entry.source, "relief");
-  assert.equal(group!.kinds[2]!.entry.source, "model");
   assert.equal(group!.kinds[2]!.entry.off, true);
   assert.equal(group!.kinds[0]!.entry.sub, "가");
-  // The registry as the app has it: the five groups first, every kind once, every group on in the opening's pages (모두 선택, 2026-11-07).
-  assert.deepEqual(GROUPS.slice(0, 5), BASE_GROUPS);
+  // The registry as the app has it: the five groups first, every kind once; the opening's pages are 3종 (테크 로고, 통화 기호, 앱 아이콘).
+  assert.deepEqual(GROUPS.slice(0, 5), BUILT_IN_GROUPS);
   assert.equal(new Set(OBJECT_KINDS).size, OBJECT_KINDS.length);
-  for (const g of GROUPS) assert.ok((OBJECT_DEFAULTS.pages & groupBit(g)) !== 0, `${g} off at the start`);
+  assert.deepEqual(GROUPS.filter((g) => (OBJECT_DEFAULTS.pages & groupBit(g)) !== 0), ["logo", "currency", "apps"]);
   for (const kind of OBJECT_KINDS) assert.ok(KIND[kind] && KINDS_OF[KIND[kind].group].includes(kind), kind);
 });
 
@@ -95,7 +94,7 @@ test("a page's kind from cached share tables is the one the per-kind walk gives"
     return last;
   };
   const shares: ObjectParameters = { ...OBJECT_DEFAULTS, gpu: 3, cloud: 0, rocket: 0.5, heartOn: 0, claude: 2 };
-  for (const group of BASE_GROUPS) {
+  for (const group of BUILT_IN_GROUPS) {
     for (let index = 0; index < 500; index += 1) {
       const roll = hashOf(index * 7.31);
       assert.equal(kindIn(group, roll, shares), walk(group, roll, shares), `${group} at ${roll}`);

@@ -14,7 +14,7 @@ export type Chains = { field: Uint16Array; membrane: Uint16Array };
  * bake-queue.ts counts the same way to know which worker holds which (this constant is the same in the page and in
  * its workers: both read the same navigator.deviceMemory).
  *
- * simulation/2 (2026-11-25): its bubbles swell and burst every half minute and take on each other's objects, so some
+ * The bubbles swell and burst every half minute and take on each other's objects, so some
  * 70 kinds trade the finer pools' slots every 30 s. With 24 kept a worker, one request in three was a kind no longer
  * kept and was baked over again (0.5 s each in the browser: 0.6–1.1 cores for good, measured). Where the machine has
  * the memory (8 GB or more, as Chrome reports it; unknown elsewhere) each worker keeps 40: 116 MB a worker at most.

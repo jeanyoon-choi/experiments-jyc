@@ -6,8 +6,7 @@ import { viewTargets } from "./views.ts";
 
 test("ranking view orders pages by rank, left to right then row by row", () => {
   const web = createRankedWeb();
-  const pending = { value: 0 };
-  for (let step = 0; step < 600; step += 1) stepRankedWeb(web, 1 / 60, DEFAULT_PARAMETERS, pending);
+  for (let step = 0; step < 600; step += 1) stepRankedWeb(web, 1 / 60, DEFAULT_PARAMETERS);
   for (const frame of [{ width: 1440, height: 760 }, { width: 390, height: 700 }]) {
     let seed = 7;
     const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);

@@ -16,7 +16,7 @@ export function radiusFor(rank: number, field: Frame, area = AREA_BUDGET) {
 }
 
 /**
- * Radii follow the displayed rank `shown` over `delta` seconds; small pages may cluster (as in 7-glsl-3): a page's
+ * Radii follow the displayed rank `shown` over `delta` seconds; small pages may cluster: a page's
  * presence (see layout.ts) grows with its settled rank against its fair share. Bubbles rest at their contact
  * distance, so the radii are the layout's contact radii as they are.
  */

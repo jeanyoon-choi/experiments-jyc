@@ -1,4 +1,4 @@
-// Browser-side geometry for a raft of soap bubbles (from 7-glsl-3's copy).
+// Browser-side geometry for a raft of soap bubbles.
 // Springs along links (direction ignored), a short-range repulsion, a pull
 // toward the centre, and bubble contact (see below). Neighbours are found by
 // sweep and prune along x (bubbles of very different sizes mix freely), so a
@@ -8,10 +8,15 @@
 // A step works on flat arrays (positions, velocities, forces) read from the
 // bodies at its start and written back at its end; the arithmetic and the
 // order pairs are visited in are exactly those of the per-object version.
+//
+// The bodies themselves (their shape, where they start, the groups' places) are bodies.ts; the sweep's order is
+// sweep.ts.
 
-export type Body = { x: number; y: number; vx: number; vy: number };
-export type Frame = { width: number; height: number };
-export type Pair = { readonly from: number; readonly to: number };
+import { idealLength, type Body, type Frame, type Pair } from "./bodies.ts";
+import { sortByLeft } from "./sweep.ts";
+
+export { bodyAt, groupAnchors, idealLength, rescaleBodies } from "./bodies.ts";
+export type { Body, Frame, Pair } from "./bodies.ts";
 
 /** Strong enough that the bubbles gather into one raft and press together. */
 const GRAVITY = 0.6;
@@ -22,20 +27,6 @@ const CAPILLARY_REACH = 10;
 const CAPILLARY = 2;
 const CONTACT_PASSES = 6;
 
-/** Where each group's raft gathers, as shares of the field, by group count. */
-const GROUP_LAYOUTS: readonly (readonly (readonly [number, number])[])[] = [
-  [[0.5, 0.5]],
-  [[0.28, 0.5], [0.72, 0.5]],
-  [[0.25, 0.34], [0.75, 0.34], [0.5, 0.72]],
-  [[0.27, 0.3], [0.73, 0.3], [0.27, 0.72], [0.73, 0.72]],
-];
-
-/**
- * Bodies kept sorted along x between steps (nearly sorted, so an insertion sort is cheap). Module state, shared by
- * every raft: it starts over only when the body count changes, so a raft rebuilt at the same count begins from the
- * last one's order (the sort is stable: ties keep it). Not re-entrant, like the scratch below.
- */
-let order: Int32Array = new Int32Array(0);
 // Scratch, grown as needed and reused between steps (relaxBodies takes its arrays as locals after reserve).
 let capacity = 0;
 const scratch = {
@@ -60,60 +51,6 @@ function reserve(count: number) {
   scratch.forceY = new Float64Array(capacity);
   scratch.reaches = new Float64Array(capacity);
   scratch.lefts = new Float64Array(capacity);
-}
-
-export function idealLength(frame: Frame, count: number) {
-  // 7-glsl: .42 of the area; far less here, so repulsion is short-ranged and
-  // the bubbles pack into foam instead of spreading apart.
-  return Math.sqrt((frame.width * frame.height * 0.12) / Math.max(1, count));
-}
-
-export function bodyAt(frame: Frame, random: () => number): Body {
-  const angle = random() * Math.PI * 2;
-  const distance = Math.sqrt(random()) * Math.min(frame.width, frame.height) * 0.3;
-  return { x: frame.width / 2 + Math.cos(angle) * distance, y: frame.height / 2 + Math.sin(angle) * distance, vx: 0, vy: 0 };
-}
-
-/**
- * Where each group's raft gathers, as shares of the field: one centre, two
- * side by side, three in a triangle, four in a square (transposed on a
- * portrait field). Writes x, y pairs into `out`.
- */
-export function groupAnchors(groups: number, frame: Frame, out: Float64Array) {
-  const points = GROUP_LAYOUTS[Math.max(1, Math.min(GROUP_LAYOUTS.length, groups)) - 1]!;
-  const portrait = frame.height > frame.width;
-  for (let group = 0; group < points.length; group += 1) {
-    const [a, b] = points[group]!;
-    out[group * 2] = (portrait ? b : a) * frame.width;
-    out[group * 2 + 1] = (portrait ? a : b) * frame.height;
-  }
-}
-
-export function rescaleBodies(bodies: Body[], previous: Frame, next: Frame) {
-  if (previous.width <= 0 || previous.height <= 0) return;
-  const scale = Math.min(next.width / previous.width, next.height / previous.height);
-  for (const body of bodies) {
-    body.x = next.width / 2 + (body.x - previous.width / 2) * scale;
-    body.y = next.height / 2 + (body.y - previous.height / 2) * scale;
-  }
-}
-
-/** Sorts `order` by each disc's left edge (insertion sort: the order barely changes between calls) and returns it. */
-function sortByLeft(count: number, radii: ArrayLike<number>, xs: Float64Array, lefts: Float64Array) {
-  if (order.length !== count) order = Int32Array.from({ length: count }, (_, index) => index);
-  const sorted = order;
-  for (let index = 0; index < count; index += 1) lefts[index] = xs[index]! - radii[index]!;
-  for (let at = 1; at < count; at += 1) {
-    const index = sorted[at]!;
-    const key = lefts[index]!;
-    let to = at - 1;
-    while (to >= 0 && lefts[sorted[to]!]! > key) {
-      sorted[to + 1] = sorted[to]!;
-      to -= 1;
-    }
-    sorted[to + 1] = index;
-  }
-  return sorted;
 }
 
 /** The rest distance of two touching bubbles (see the contact passes below). */

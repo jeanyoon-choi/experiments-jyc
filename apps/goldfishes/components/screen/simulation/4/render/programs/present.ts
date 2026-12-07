@@ -1,6 +1,6 @@
 import { float, HEIGHT_SPAN } from "../units";
 
-// The frame, onto the canvas. 맞닿은 틈, between bodies (user, 2026-11-17): where an object meets another body at
+// The frame, onto the canvas. 맞닿은 틈, between bodies: where an object meets another body at
 // one height (they stand in one another; not one in front of the other), their colours run into each other over
 // `reach` device px, as a rounded join does, instead of ending on a cut line. Only across the join: a body's own
 // texture is never blurred, nor its outline on the ground, nor the seams between the raft's spheres.

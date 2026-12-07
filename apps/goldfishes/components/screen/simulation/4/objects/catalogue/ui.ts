@@ -1,30 +1,26 @@
-// 정보의 포장 (UI) (bubble/9 기호의 파티, user 2026-11-05): the UI icons today's phones and web apps ship — the packaging
+// 정보의 포장 (UI) (기호의 파티): the UI icons today's phones and web apps ship — the packaging
 // of information — each the shipped artwork, manufactured. A filled glyph (Google's Material Symbols, the filled
-// weight-400 set Android ships) is a raised enamel/acrylic piece: flat top, a small rounded edge, no tile — the glyph
+// weight-400 set Android ships) is a raised enamel/acrylic piece, no tile — the glyph
 // is the object. A stroke icon (Lucide, stroke 2 with round caps, the outline look Instagram/X-style feeds ship) is a
-// bent rod of round section: its height half the stroke's width and its bevel that height. Paint only where an icon
-// has a canonical colour (iOS notification red, heart red, verified blue, iOS switch green, Material error red).
+// bent rod of round section: its height half the stroke's width. No colour is kept: one material covers every kind.
 // Nothing is thickened or merged beyond the shipped drawing.
 //
 // Sources: Material Symbols via @iconify-json/material-symbols (Apache-2.0; https://fonts.google.com/icons), Lucide
 // via @iconify-json/lucide (ISC; https://lucide.dev/icons/). Built from the shipped specs: the iOS switch
 // (51×31 pt, https://developer.apple.com/design/human-interface-guidelines/toggles), the Material 3 slider
 // (https://m3.material.io/components/sliders/specs), the iOS activity indicator
-// (https://developer.apple.com/design/human-interface-guidelines/progress-indicators); colours from
-// https://developer.apple.com/design/human-interface-guidelines/color (systemRed #FF3B30, systemGreen #34C759) and
-// https://m3.material.io/styles/color/roles (error #B3261E, primary #6750A4).
+// (https://developer.apple.com/design/human-interface-guidelines/progress-indicators).
 
 import { MARK_FILL, subpathsOf } from "../shapes/marks.ts";
-import type { CatalogueGroup, CatalogueKind, Paint, ReliefMake } from "./types.ts";
+import type { CatalogueGroup, CatalogueKind, ReliefMake } from "./types.ts";
 
 const BOX = [0, 0, 24, 24] as const;
-/** An enamel glyph's height and edge, in object units. */
+/** An enamel glyph's height, in object units. */
 const ENAMEL = 0.22;
-const ENAMEL_BEVEL = 0.045;
 
-/** A filled Material glyph as a raised enamel piece, flat on top. */
-function enamel(d: string, paint?: Paint): ReliefMake {
-  return { source: "relief", viewBox: BOX, layers: [{ d, height: ENAMEL, bevel: ENAMEL_BEVEL, ...(paint ? { paint } : {}) }] };
+/** A filled Material glyph as a raised enamel piece. */
+function enamel(d: string): ReliefMake {
+  return { source: "relief", viewBox: BOX, layers: [{ d, height: ENAMEL }] };
 }
 
 /** How many object units one viewBox unit is, as relief.ts frames the layers (centred, the furthest point at `fill`). */
@@ -105,17 +101,17 @@ const SPOKES = Array.from({ length: 8 }, (_, k) => {
 const SPOKE_HALF = (SPOKE_WIDTH * unitOf([{ d: SPOKES, pad: SPOKE_WIDTH / 2 }], [12, 12])) / 2;
 
 const CUSTOM = {
-  /** iOS UISwitch, on: a 51×31 pt green track, the 27 pt white knob standing proud of it at the right. */
+  /** iOS UISwitch, on: a 51×31 pt track, the 27 pt knob standing proud of it at the right. */
   switch: {
     source: "relief",
     viewBox: [0, 0, 51, 31],
     layers: [
-      { d: roundRect(0, 0, 51, 31, 15.5), height: 0.14, bevel: 0.05, paint: "#34C759" },
-      { d: circle(35.5, 15.5, 13.5), height: 0.12, bevel: 0.1, paint: "#FFFFFF" },
+      { d: roundRect(0, 0, 51, 31, 15.5), height: 0.14 },
+      { d: circle(35.5, 15.5, 13.5), height: 0.12 },
     ],
   },
   /** iOS activity indicator: eight rods. */
-  spinner: { source: "relief", viewBox: BOX, layers: [{ d: SPOKES, stroke: SPOKE_WIDTH, height: SPOKE_HALF, bevel: SPOKE_HALF }] },
+  spinner: { source: "relief", viewBox: BOX, layers: [{ d: SPOKES, stroke: SPOKE_WIDTH, height: SPOKE_HALF }] },
 } satisfies Record<string, ReliefMake>;
 
 const group: CatalogueGroup = {
@@ -123,12 +119,12 @@ const group: CatalogueGroup = {
   label: "정보의 포장 (UI)",
   kinds: [
   { id: "uiBell", label: "알림 종", feed: "Notifications", sub: "알림·소셜", make: enamel(M_NOTIFICATIONS), source: "@iconify-json/material-symbols notifications (Material Symbols, filled 400, Apache-2.0)" },
-  { id: "uiHeart", label: "좋아요", feed: "Like", sub: "알림·소셜", make: enamel(M_FAVORITE, "#FF3040"), source: "@iconify-json/material-symbols favorite (Material Symbols, filled 400, Apache-2.0)" },
+  { id: "uiHeart", label: "좋아요", feed: "Like", sub: "알림·소셜", make: enamel(M_FAVORITE), source: "@iconify-json/material-symbols favorite (Material Symbols, filled 400, Apache-2.0)" },
   { id: "uiThumbUp", label: "추천", feed: "Like", sub: "알림·소셜", make: enamel(M_THUMB_UP), source: "@iconify-json/material-symbols thumb-up (Material Symbols, filled 400, Apache-2.0)" },
   { id: "uiThumbDown", label: "비추천", feed: "Dislike", sub: "알림·소셜", make: enamel(M_THUMB_DOWN), source: "@iconify-json/material-symbols thumb-down (Material Symbols, filled 400, Apache-2.0)" },
   { id: "uiChatBubble", label: "채팅", feed: "Chat", sub: "알림·소셜", make: enamel(M_CHAT_BUBBLE), source: "@iconify-json/material-symbols chat-bubble (Material Symbols, filled 400, Apache-2.0)" },
   { id: "uiBookmark", label: "저장", feed: "Bookmark", sub: "알림·소셜", make: enamel(M_BOOKMARK), source: "@iconify-json/material-symbols bookmark (Material Symbols, filled 400, Apache-2.0)" },
-  { id: "uiVerified", label: "인증 배지", feed: "Verified", sub: "알림·소셜", make: enamel(M_VERIFIED, "#1D9BF0"), source: "@iconify-json/material-symbols verified (Material Symbols, filled 400, Apache-2.0)" },
+  { id: "uiVerified", label: "인증 배지", feed: "Verified", sub: "알림·소셜", make: enamel(M_VERIFIED), source: "@iconify-json/material-symbols verified (Material Symbols, filled 400, Apache-2.0)" },
   { id: "uiAt", label: "멘션 @", feed: "Mention", sub: "알림·소셜", make: enamel(M_ALTERNATE_EMAIL), source: "@iconify-json/material-symbols alternate-email (Material Symbols, filled 400, Apache-2.0)" },
   { id: "uiHashtag", label: "해시태그 #", feed: "Hashtag", sub: "알림·소셜", make: enamel(M_TAG), source: "@iconify-json/material-symbols tag (Material Symbols, filled 400, Apache-2.0)" },
   { id: "uiPlay", label: "재생", feed: "Play", sub: "미디어", make: enamel(M_PLAY_ARROW), source: "@iconify-json/material-symbols play-arrow (Material Symbols, filled 400, Apache-2.0)" },
@@ -140,12 +136,12 @@ const group: CatalogueGroup = {
   { id: "uiWifi", label: "와이파이", feed: "Wi-Fi", sub: "시스템", make: enamel(M_WIFI), source: "@iconify-json/material-symbols wifi (Material Symbols, filled 400, Apache-2.0)" },
   { id: "uiSignal", label: "신호", feed: "Signal", sub: "시스템", make: enamel(M_SIGNAL_CELLULAR_ALT), source: "@iconify-json/material-symbols signal-cellular-alt (Material Symbols, filled 400, Apache-2.0)" },
   { id: "uiBatteryFull", label: "배터리", feed: "Battery", sub: "시스템", make: enamel(M_BATTERY_FULL), source: "@iconify-json/material-symbols battery-full (Material Symbols, filled 400, Apache-2.0)" },
-  { id: "uiBatteryCharging", label: "충전 중", feed: "Charging", sub: "시스템", make: enamel(M_BATTERY_CHARGING_FULL, "#34C759"), source: "@iconify-json/material-symbols battery-charging-full (Material Symbols, filled 400, Apache-2.0)" },
+  { id: "uiBatteryCharging", label: "충전 중", feed: "Charging", sub: "시스템", make: enamel(M_BATTERY_CHARGING_FULL), source: "@iconify-json/material-symbols battery-charging-full (Material Symbols, filled 400, Apache-2.0)" },
   { id: "uiLock", label: "잠금", feed: "Lock", sub: "시스템", make: enamel(M_LOCK), source: "@iconify-json/material-symbols lock (Material Symbols, filled 400, Apache-2.0)" },
   { id: "uiPower", label: "전원", feed: "Power", sub: "시스템", make: enamel(M_POWER_SETTINGS_NEW), source: "@iconify-json/material-symbols power-settings-new (Material Symbols, filled 400, Apache-2.0)" },
   { id: "uiSettings", label: "설정", feed: "Settings", sub: "시스템", make: enamel(M_SETTINGS), source: "@iconify-json/material-symbols settings (Material Symbols, filled 400, Apache-2.0)" },
   { id: "uiAirplane", label: "비행기 모드", feed: "Airplane mode", sub: "시스템", make: enamel(M_FLIGHT), source: "@iconify-json/material-symbols flight (Material Symbols, filled 400, Apache-2.0)" },
-  { id: "uiLocation", label: "위치", feed: "Location", sub: "시스템", make: enamel(M_LOCATION_ON, "#EA4335"), source: "@iconify-json/material-symbols location-on (Material Symbols, filled 400, Apache-2.0)" },
+  { id: "uiLocation", label: "위치", feed: "Location", sub: "시스템", make: enamel(M_LOCATION_ON), source: "@iconify-json/material-symbols location-on (Material Symbols, filled 400, Apache-2.0)" },
   { id: "uiHome", label: "홈", feed: "Home", sub: "탐색·입력", make: enamel(M_HOME), source: "@iconify-json/material-symbols home (Material Symbols, filled 400, Apache-2.0)" },
   { id: "uiSearch", label: "검색", feed: "Search", sub: "탐색·입력", make: enamel(M_SEARCH), source: "@iconify-json/material-symbols search (Material Symbols, filled 400, Apache-2.0)" },
   { id: "uiClose", label: "닫기", feed: "Close", sub: "탐색·입력", make: enamel(M_CLOSE), source: "@iconify-json/material-symbols close (Material Symbols, filled 400, Apache-2.0)" },

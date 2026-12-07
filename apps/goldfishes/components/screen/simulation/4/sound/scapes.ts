@@ -57,15 +57,28 @@ export const hash = (value: number) => {
   return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
 };
 
+/** 부서짐: whether this touch breaks; a page's answer holds for a quarter of a second. */
+const breaks = (rig: Rig, page: number, now: number) => hash(page * 13 + Math.floor(now * 4)) < rig.parameters.grain;
+
+/** The sub under a leader, on the root (an octave up under a low one), in the middle bus. */
+const subUnder = (rig: Rig, root: number, now: number, level: number) => rig.play(rig.sub, midiToHz(root < 40 ? root + 12 : root) / 55, now, level, 0.7, rig.buses[2]!);
+
+/** The chord's tones above its bass, from the page's own one: `step` tones up, an octave higher each time round. */
+function degreeOf(notes: readonly number[], page: number) {
+  const scale = notes.slice(1).sort((a, b) => a - b);
+  const index = Math.floor(hash(page * 31 + 7) * scale.length);
+  return (step: number) => scale[(index + step) % scale.length]! + 12 * Math.floor((index + step) / scale.length);
+}
+
 /**
  * v2: one platform's notification, as it is. Under 섞임 a page keeps its platform; rank sets
  * how loud and how many arrive in a row (leaders three, the small one); 부서짐 piles up six.
  */
 export function raw(rig: Rig, { page, rank }: Touch, now: number, bus: AudioNode) {
-  const { raw, grain } = rig.parameters;
+  const { raw } = rig.parameters;
   const kind = raw === "mixed" ? RAW_KINDS[Math.floor(hash(page * 17 + 3) * RAW_KINDS.length)]! : raw;
   const brutal = rig.brutal;
-  const burst = hash(page * 13 + Math.floor(now * 4)) < grain;
+  const burst = breaks(rig, page, now);
   const count = burst ? (brutal ? 12 : 6) : rank > 0.7 ? 3 : rank > 0.3 ? 2 : 1;
   const voice = voiceFor(`r${brutal ? "b" : ""}${kind}x${count}`, () => rawVoice(kind, count, brutal));
   if (!voice) return 0;
@@ -79,13 +92,13 @@ export function raw(rig: Rig, { page, rank }: Touch, now: number, bus: AudioNode
  * the same notification arrive several times running (70 ms apart under 브루털).
  */
 export function real(rig: Rig, { page }: Touch, now: number) {
-  const { real, grain } = rig.parameters;
+  const { real } = rig.parameters;
   const platform = real === "mixed" ? REAL_PLATFORMS[Math.floor(hash(page * 17 + 3) * REAL_PLATFORMS.length)]! : real;
   const names = REAL_FILES[platform];
   const file = fileFor(rig.context, realUrl(platform, names[Math.floor(hash(page * 31 + 7) * names.length)]!));
   if (!file) return 0;
   const brutal = rig.brutal;
-  const count = hash(page * 13 + Math.floor(now * 4)) < grain ? (brutal ? 8 : 3) : 1;
+  const count = breaks(rig, page, now) ? (brutal ? 8 : 3) : 1;
   for (let index = 0; index < count; index += 1) {
     const source = rig.context.createBufferSource();
     source.buffer = file;
@@ -104,14 +117,13 @@ export function glass(rig: Rig, { page, rank, y }: Touch, degreeNote: number, ro
   if (!tone) return 0;
   const length = Math.min(tone.duration, 0.35 + 2.8 * rank ** 0.6);
   rig.play(tone, 1, now, 0.16 + 0.12 * rank, length, bus);
-  if (rank > 0.85) rig.play(rig.sub, midiToHz(root < 40 ? root + 12 : root) / 55, now, 0.3, 0.7, rig.buses[2]!);
-  if (hash(page * 13 + Math.floor(now * 4)) < rig.parameters.grain) stutter(rig, midiToHz(note + 12), now, rank, bus);
+  if (rank > 0.85) subUnder(rig, root, now, 0.3);
+  if (breaks(rig, page, now)) stutter(rig, midiToHz(note + 12), now, rank, bus);
   return length;
 }
 
 /**
- * 금속, on 군중's grammar rather than 유리's (user: "훨씬 낮게 … 군중과 같이 더 깊게 묵직하고
- * 낮게 깔려야"): the chord's root and fifth only, in 군중's registers. Leaders: a steel beam
+ * 금속, on 군중's grammar rather than 유리's, low and heavy: the chord's root and fifth only, in 군중's registers. Leaders: a steel beam
  * on the root an octave up, with its fifth, and the sub; the middle a struck pipe two octaves
  * up (root or fifth); small pages a steel clang a little higher, cut short. Breaking (부서짐):
  * a chain's rattle on root and fifth, off the beat.
@@ -119,12 +131,12 @@ export function glass(rig: Rig, { page, rank, y }: Touch, degreeNote: number, ro
 export function metal(rig: Rig, { page, rank }: Touch, notes: readonly number[], now: number, bus: AudioNode) {
   const root = notes[0]!;
   const fifth = hash(page * 31 + 7) < 0.5;
-  if (hash(page * 13 + Math.floor(now * 4)) < rig.parameters.grain) {
+  if (breaks(rig, page, now)) {
     const count = 4 + Math.floor(Math.random() * 4);
     let at = now;
     for (let index = 0; index < count; index += 1) {
       const note = root + 24 + (Math.random() < 0.5 ? 7 : 0);
-      const voice = voiceFor(`m${note}`, () => clang(note, false, 1.2));
+      const voice = voiceFor(`m${note}`, () => clang(note, 1.2));
       if (voice) rig.play(voice, 1, at, 0.2 * 0.85 ** index, 0.3, bus);
       at += 0.03 + Math.random() * 0.08;
     }
@@ -138,7 +150,7 @@ export function metal(rig: Rig, { page, rank }: Touch, notes: readonly number[],
     const length = Math.min(low.duration, 1.6 + 2 * rank);
     rig.play(low, 1, now, 0.34, length, rig.buses[2]!);
     if (upper) rig.play(upper, 1, now + 0.025, 0.24, length, bus);
-    if (rank > 0.85) rig.play(rig.sub, midiToHz(root < 40 ? root + 12 : root) / 55, now, 0.34, 0.7, rig.buses[2]!);
+    if (rank > 0.85) subUnder(rig, root, now, 0.34);
     return length;
   }
   if (rank > 0.3) {
@@ -150,7 +162,7 @@ export function metal(rig: Rig, { page, rank }: Touch, notes: readonly number[],
     return length;
   }
   const note = root + 31 + (fifth ? 5 : 0);
-  const voice = voiceFor(`m${note}`, () => clang(note, false, 1.2));
+  const voice = voiceFor(`m${note}`, () => clang(note, 1.2));
   if (!voice) return 0;
   rig.play(voice, 1, now, 0.24, 0.35, bus);
   return 0.35;
@@ -164,12 +176,10 @@ export function metal(rig: Rig, { page, rank }: Touch, notes: readonly number[],
  * chord in sixteenths over two octaves, the last one sung.
  */
 export function hymn(rig: Rig, { page, rank }: Touch, notes: readonly number[], now: number, bus: AudioNode) {
-  const scale = notes.slice(1).sort((a, b) => a - b);
-  const index = Math.floor(hash(page * 31 + 7) * scale.length);
-  const degree = (step: number) => scale[(index + step) % scale.length]! + 12 * Math.floor((index + step) / scale.length);
+  const degree = degreeOf(notes, page);
   const root = notes[0]!;
   const sung = (note: number) => voiceFor(`h${note}`, () => choir(note));
-  if (hash(page * 13 + Math.floor(now * 4)) < rig.parameters.grain) {
+  if (breaks(rig, page, now)) {
     const count = 4 + Math.floor(Math.random() * 3);
     const step = BEAT / 4;
     for (let index = 0; index < count; index += 1) {
@@ -186,7 +196,7 @@ export function hymn(rig: Rig, { page, rank }: Touch, notes: readonly number[], 
     if (!stab || choir.some((voice) => !voice)) return 0;
     const length = 2 + 2 * rank;
     rig.play(stab, 1, now, 0.26, Math.min(stab.duration, length), bus);
-    rig.play(rig.sub, midiToHz(root < 40 ? root + 12 : root) / 55, now, 0.32, 0.7, rig.buses[2]!);
+    subUnder(rig, root, now, 0.32);
     choir.forEach((voice, step) => rig.play(voice!, 1, now + step * 0.07, 0.15, length, step < 2 ? rig.buses[2]! : bus));
     return length;
   }
@@ -214,24 +224,10 @@ export function hymn(rig: Rig, { page, rank }: Touch, notes: readonly number[], 
  * low chime-yell with its fifth over it, the middle a like's pop-yell, small pages a tap's
  * short bark; breaking (부서짐), one onset retriggered in sixteenths.
  */
-export function notice(rig: Rig, { page, rank }: Touch, notes: readonly number[], now: number, bus: AudioNode) {
-  const root = notes[0]!;
-  const fifth = hash(page * 31 + 7) < 0.5;
-  const note = root + (rank > 0.7 ? 12 : rank > 0.3 ? 24 : 31) + (fifth && rank <= 0.7 ? 7 : 0);
-  const kind = rank > 0.7 ? "chime" : rank > 0.3 ? "pop" : "tap";
+export function notice(rig: Rig, touch: Touch, notes: readonly number[], now: number, bus: AudioNode) {
+  const kind = touch.rank > 0.7 ? "chime" : touch.rank > 0.3 ? "pop" : "tap";
   const seconds = (at: number) => (at < 52 ? 1.4 : at < 60 ? 1.1 : 0.8);
-  const yell = voiceFor(`y${kind}${note}`, () => droop(kind, note, seconds(note)));
-  if (!yell) return 0;
-  if (hash(page * 13 + Math.floor(now * 4)) < rig.parameters.grain) return retrigger(rig, yell, now, bus);
-  if (rank > 0.7) {
-    rig.play(yell, 1, now, 0.34, yell.duration, bus);
-    const upper = voiceFor(`ychime${note + 7}`, () => droop("chime", note + 7, seconds(note + 7)));
-    if (upper) rig.play(upper, 1, now + 0.025, 0.26, upper.duration, bus);
-    return yell.duration;
-  }
-  const length = rank > 0.3 ? yell.duration : 0.35;
-  rig.play(yell, 1, now, 0.3, length, bus);
-  return length;
+  return chant(rig, touch, notes, now, bus, (note) => voiceFor(`y${kind}${note}`, () => droop(kind, note, seconds(note))));
 }
 
 /**
@@ -243,12 +239,10 @@ export function notice(rig: Rig, { page, rank }: Touch, notes: readonly number[]
  * thirty-seconds.
  */
 export function notify(rig: Rig, { page, rank }: Touch, notes: readonly number[], now: number, bus: AudioNode) {
-  const scale = notes.slice(1).sort((a, b) => a - b);
-  const index = Math.floor(hash(page * 31 + 7) * scale.length);
-  const degree = (step: number) => scale[(index + step) % scale.length]! + 12 * Math.floor((index + step) / scale.length);
+  const degree = degreeOf(notes, page);
   const root = notes[0]!;
   const chimeAt = (note: number) => voiceFor(`c${note}`, () => chime(note));
-  if (hash(page * 13 + Math.floor(now * 4)) < rig.parameters.grain) {
+  if (breaks(rig, page, now)) {
     const count = 3 + Math.floor(Math.random() * 3);
     const small = rank <= 0.3;
     const step = small ? BEAT / 8 : BEAT / 4;
@@ -292,16 +286,21 @@ export function notify(rig: Rig, { page, rank }: Touch, notes: readonly number[]
  * melody. Leaders yell low as a root-and-fifth pair; the middle a single yell; small pages a
  * short bark; sometimes, instead, one yell retriggered in sixteenths (rhythm, not tune).
  */
-export function crowd(rig: Rig, { page, rank }: Touch, notes: readonly number[], now: number, bus: AudioNode) {
+export function crowd(rig: Rig, touch: Touch, notes: readonly number[], now: number, bus: AudioNode) {
+  return chant(rig, touch, notes, now, bus, cryFor);
+}
+
+/** 군중's gesture with any yell (`yellAt` gives a note's, nothing while it renders): the registers, the pair, the bark, the retrigger. */
+function chant(rig: Rig, { page, rank }: Touch, notes: readonly number[], now: number, bus: AudioNode, yellAt: (note: number) => AudioBuffer | null | undefined) {
   const root = notes[0]!;
   const fifth = hash(page * 31 + 7) < 0.5;
   const note = root + (rank > 0.7 ? 12 : rank > 0.3 ? 24 : 31) + (fifth && rank <= 0.7 ? 7 : 0);
-  const yell = cryFor(note);
+  const yell = yellAt(note);
   if (!yell) return 0;
-  if (hash(page * 13 + Math.floor(now * 4)) < rig.parameters.grain) return retrigger(rig, yell, now, bus);
+  if (breaks(rig, page, now)) return retrigger(rig, yell, now, bus);
   if (rank > 0.7) {
     rig.play(yell, 1, now, 0.34, yell.duration, bus);
-    const upper = cryFor(note + 7);
+    const upper = yellAt(note + 7);
     if (upper) rig.play(upper, 1, now + 0.025, 0.26, upper.duration, bus);
     return yell.duration;
   }

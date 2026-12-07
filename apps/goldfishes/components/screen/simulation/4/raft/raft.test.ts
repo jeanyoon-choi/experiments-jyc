@@ -1,6 +1,6 @@
-// Pinned digests of the raft driven as the frame loop drives it (Raft.step: the model's step and new pages placed;
-// the displayed rank's step through the model's contract; arrange, a view change and back, pages and links made by hand): a refactor of raft/ must leave every
-// bit of the bodies, the drawn centres and the radii as it was. A deliberate change of behaviour updates the digests
+// Pinned digests of the raft driven as the frame loop drives it (the model's step and the displayed rank's through
+// the model's contract; arrange, a view change and back, a page added by hand, a stroke's bubbles): a refactor of
+// raft/ must leave every bit of the bodies, the drawn centres and the radii as it was. A deliberate change of behaviour updates the digests
 // (printed on failure). The layout keeps its sort order between calls (layout.ts `order`), so the runs below are in
 // one fixed sequence.
 
@@ -24,19 +24,16 @@ function digest(pages: number, groups: number, steps: number) {
   raft.resize(FRAME);
   const world = raft.world;
   const shown = world.shown;
-  const parameters = { ...DEFAULT_PARAMETERS, growth: 1.5 };
   const delta = 1 / 60;
   let hash = 2_166_136_261;
   for (let step = 0; step < steps; step += 1) {
     raft.time += delta;
-    // As loop/frame-loop.ts: the model's step (the digests are those of stepRankedWeb, placePage and iterate called
-    // here directly, before the raft held its model: 2026-11-18), then the display's.
-    raft.step(delta, parameters);
+    // As loop/frame-loop.ts: the model's step, then the display's.
+    world.step(delta, DEFAULT_PARAMETERS);
     world.show(0.1);
     if (step === 90) raft.changeView("ranking");
     if (step === 120) raft.createPage(300, 200, null);
-    if (step === 130) raft.createPageFromLeader();
-    if (step === 140) raft.toggleLink(3, 11);
+    if (step === 130) raft.lay(420, 260, raft.lay(400, 240, null, 1, 2), 1, 2);
     if (step === 150) raft.resize({ width: 1000, height: 720 });
     if (step === 200) raft.changeView("network");
     raft.arrange(shown, delta, step % 7 === 0 ? delta * 0.2 : delta, step > 250, AREA_BUDGET);
@@ -49,8 +46,7 @@ function digest(pages: number, groups: number, steps: number) {
       hash = fold(hash, raft.points.subarray(0, size * 2));
       hash = fold(hash, raft.radii.subarray(0, size));
       const at = raft.pageAt(raft.points[10]!, raft.points[11]!);
-      const link = raft.linkAt(FRAME.width / 2, FRAME.height / 2);
-      hash = fold(hash, [size, raft.linkVisibility, at ?? -1, link?.from ?? -1, link?.to ?? -1]);
+      hash = fold(hash, [size, raft.linkVisibility, at ?? -1]);
     }
   }
   return hash.toString(16).padStart(8, "0");
@@ -61,4 +57,4 @@ test("the raft, arranged step by step, is pinned", () => {
   assert.deepEqual(found, PINNED, `raft digests: ${JSON.stringify(found)}`);
 });
 
-const PINNED = ["136239b9", "7ed535be", "3f4ae366"];
+const PINNED = ["2b13525f", "36ccdbd5", "b81db30c"];

@@ -1,4 +1,4 @@
-/* The panels' folders (user, 2026-11-05), drawn as 오브제's 세부: a rule, a bold summary, the browser's arrow. */
+/* The panels' folds: a rule, a bold summary, the browser's arrow. */
 div.panel {
   max-height: calc(100dvh - 96px - env(safe-area-inset-bottom));
   overscroll-behavior: contain;

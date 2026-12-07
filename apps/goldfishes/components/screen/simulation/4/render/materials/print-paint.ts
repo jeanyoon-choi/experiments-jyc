@@ -2,14 +2,13 @@
 // press (print-press.ts). Runs in the painter's thread. Every name, masthead, price, number and line of copy is
 // invented for this work; no real publication, brand or person is drawn, and photographs of people are not used.
 //
-// Second pass (user, 2026-11-12, on the first: "전혀 hyperreal 하지 않은 ai 가 대충 만든 텍스쳐"): the first sheets were
-// 512 px drawings — blobs for photographs, cartoon bursts, a few lines of type. What changed: real photographs,
-// screened as a press screens them; type at a page's real density and hierarchy, squeezed and justified as set
-// type is; the page's own furniture (folios, rules, datelines, bar codes, fine print, tear-off tabs); and each
-// kind on its own stock through its own press. A sheet is a crop of a page, not a whole page shrunk.
+// What makes a sheet read as print: real photographs, screened as a press screens them; type at a page's real
+// density and hierarchy, squeezed and justified as set type is; the page's own furniture (folios, rules,
+// datelines, bar codes, fine print, tear-off tabs); and each kind on its own stock through its own press. A sheet
+// is a crop of a page, not a whole page shrunk.
 //
-// To dig further (user, 2026-11-11: a more hyper-real 싼마이 print later): add a painter to a kind's list in
-// SHEETS, or draw a scan there with `photograph`; nothing else changes.
+// To add to them: add a painter to a kind's list in SHEETS, or draw a scan there with `photograph`; nothing else
+// changes.
 
 import { SHEET_COUNT, SHEET_SIZE } from "./print-layout.ts";
 import { barcode, box, css, matrixCode, photograph, pick, press, rule, setKorean, setLatin, type, type Job, type Press } from "./print-press.ts";

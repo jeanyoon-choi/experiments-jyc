@@ -3,92 +3,22 @@
 // parts under a top-locked orthographic camera, on a transparent canvas laid
 // over the raft. Field coordinates are CSS px. Created only once fish are asked for.
 //
-// For a thousand fish (2026-11-03) the drawing is the same, done more cheaply:
+// For a thousand fish the drawing is done cheaply:
 // each part's matrix is written straight into its instance buffer, only the
 // fish there are uploaded, the body and fin colours are uploaded once for all
 // their parts, and the parts' geometry is as fine as the fish's size on
 // screen can show (LEVELS: below LIGHT_SCALE the outline differs from the full
 // geometry's by under 0.15 px), its vertices shared. Each fish's colour is
-// worked out again only when what it comes from changes (Look, 2026-11-18).
+// worked out again only when what it comes from changes (goldfish-look.ts).
 
 import * as THREE from "three";
-import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import { greyness, LIFE_OFF, lifeColour, sinkRoll, type LifeParameters, type Rgb } from "./lifecycle.ts";
+import { LEVELS, LIGHT_SCALE, partsOf } from "./goldfish-geometry.ts";
+import { LookColours, newLook, type Look } from "./goldfish-look.ts";
+import { LIFE_OFF, sinkRoll, type LifeParameters } from "./lifecycle.ts";
 import { MAX_FISH, type Fish } from "./model.ts";
-import { FISH_PALETTES, paletteOf, rgbOf, SPENT_BODY, SPENT_FIN, type FishPaletteId } from "./palettes.ts";
+import { FISH_PALETTES, type FishPaletteId } from "./palettes.ts";
 import { localMatrix, place } from "./part-matrix.ts";
 
-/** How finely each part is built: curve segments for the fins, segments for the spheres and the peduncle. */
-type Level = { tail: [number, number]; fin: [number, number]; body: [number, number]; peduncle: number; eye: [number, number] };
-
-/** The full geometry (as before), and a lighter one. */
-const LEVELS: Readonly<Record<"full" | "light", Level>> = {
-  full: { tail: [7, 2], fin: [6, 1], body: [22, 15], peduncle: 12, eye: [12, 8] },
-  light: { tail: [3, 1], fin: [3, 1], body: [12, 8], peduncle: 8, eye: [6, 4] },
-};
-
-/**
- * The light level's outline lies within 0.193 glyph units of the full one's
- * (its body sphere along its length, the largest error; fins, tail, peduncle
- * and eyes within 0.123); drawn at pixel ratio 1, that stays under 0.15 px up
- * to this body scale (0.78; the opening fish are 0.65, 0.13 px at most).
- */
-const LIGHT_SCALE = 0.15 / 0.193;
-
-function tailGeometry(curveSegments: number, bevelSegments: number) {
-  const shape = new THREE.Shape();
-  shape.moveTo(0.45, 1.12);
-  shape.bezierCurveTo(-1.25, 1.82, -3.62, 3.92, -5.8, 4.12);
-  shape.bezierCurveTo(-5.28, 2.1, -3.72, 0.64, -2.02, 0);
-  shape.bezierCurveTo(-3.72, -0.64, -5.28, -2.1, -5.8, -4.12);
-  shape.bezierCurveTo(-3.62, -3.92, -1.25, -1.82, 0.45, -1.12);
-  shape.closePath();
-  const geometry = new THREE.ExtrudeGeometry(shape, { bevelEnabled: true, bevelSegments, bevelSize: 0.16, bevelThickness: 0.16, curveSegments, depth: 0.34, steps: 1 });
-  geometry.translate(0, 0, -0.17);
-  return geometry;
-}
-
-function finGeometry(curveSegments: number, bevelSegments: number) {
-  const shape = new THREE.Shape();
-  shape.moveTo(-2.1, 0);
-  shape.bezierCurveTo(-1.05, 1.4, 0.35, 2.9, 2.35, 2.7);
-  shape.bezierCurveTo(1.45, 1.2, 0.45, 0.24, -2.1, 0);
-  shape.closePath();
-  const geometry = new THREE.ExtrudeGeometry(shape, { bevelEnabled: true, bevelSegments, bevelSize: 0.08, bevelThickness: 0.07, curveSegments, depth: 0.15, steps: 1 });
-  geometry.translate(0, 0, -0.075);
-  return geometry;
-}
-
-/** One level's geometry per part (in the scene's part order); extrusions indexed, so shared vertices are shaded once. */
-function partsOf(level: Level): THREE.BufferGeometry[] {
-  const body = new THREE.SphereGeometry(1, level.body[0], level.body[1]);
-  const peduncle = new THREE.CylinderGeometry(0.68, 1.2, 2.5, level.peduncle, 1);
-  peduncle.rotateZ(Math.PI / 2);
-  const tail = mergeVertices(tailGeometry(...level.tail));
-  const fin = mergeVertices(finGeometry(...level.fin));
-  const eye = new THREE.SphereGeometry(0.43, level.eye[0], level.eye[1]);
-  return [body, peduncle, tail, fin, fin, fin, eye, eye];
-}
-
-/**
- * What the scene keeps of a fish between frames, by its id (the whole of its seed): its tail-beat phase and the frame
- * it was last drawn, and its colour — its own body and fin colours under the palette of `epoch`, and the colours last
- * drawn, linear, with the greyness they were worked out for (`grey`; -1: work them out again).
- */
-type Look = {
-  phase: number;
-  frame: number;
-  epoch: number;
-  body: Rgb;
-  fin: Rgb;
-  grey: number;
-  bodyR: number;
-  bodyG: number;
-  bodyB: number;
-  finR: number;
-  finG: number;
-  finB: number;
-};
 
 export class GoldfishScene {
   private readonly renderer: THREE.WebGLRenderer;
@@ -123,12 +53,9 @@ export class GoldfishScene {
   private frame = 0;
   /** Counts the palettes set: a Look of another epoch holds another palette's colours. */
   private epoch = 0;
-  /** Palette colours as sRGB triples, parsed once. */
-  private readonly parsed = new Map<string, Rgb>();
-  private readonly colour = new THREE.Color();
+  /** Each fish's colours, worked out when what they come from changes (goldfish-look.ts). */
+  private readonly colours = new LookColours();
   private palette: FishPaletteId | undefined;
-  private readonly body3: Rgb = [0, 0, 0];
-  private readonly fin3: Rgb = [0, 0, 0];
   private width = 1;
   private height = 1;
   private shownCount = -1;
@@ -218,7 +145,7 @@ export class GoldfishScene {
     for (const mesh of this.meshes) if (mesh.count !== count) mesh.count = count;
     const bodyColours = this.bodyColours.array as Float32Array;
     const finColours = this.finColours.array as Float32Array;
-    const { root, local, fixedParts, colour, epoch } = this;
+    const { root, local, fixedParts, epoch } = this;
     const tinting = life.tint >= 0.5;
     this.frame += 1;
     for (let index = 0; index < count; index += 1) {
@@ -228,7 +155,7 @@ export class GoldfishScene {
       const speed = Math.hypot(agent.vx, agent.vy);
       // A sinking fish's tail is still: its beat stops where it was and settles straight.
       let beat = this.looks.get(id);
-      if (!beat) this.looks.set(id, (beat = { phase: id * 1.719, frame: 0, epoch: -1, body: SPENT_BODY, fin: SPENT_FIN, grey: -1, bodyR: 0, bodyG: 0, bodyB: 0, finR: 0, finG: 0, finB: 0 }));
+      if (!beat) this.looks.set(id, (beat = newLook(id)));
       if (!sinking) beat.phase = THREE.MathUtils.euclideanModulo(beat.phase + deltaSeconds * (5.2 + speed * 0.018), Math.PI * 2);
       beat.frame = this.frame;
       const phase = beat.phase;
@@ -264,31 +191,7 @@ export class GoldfishScene {
       place(rightFin, at, root, localMatrix(local, 1.25, -0.1, -2.28, -0.8 - tailAngle * 0.18, 0.12, -0.3, 0.88, 0.68, 0.84));
       place(leftEye, at, root, fixedParts.leftEye);
       place(rightEye, at, root, fixedParts.rightEye);
-      // Its colour: its own (섞음 deals one per fish, by its seed), what it has watched, then grey.
-      if (beat.epoch !== epoch) {
-        const own = FISH_PALETTES[paletteOf(palette, id)];
-        beat.body = this.rgb(own.body);
-        beat.fin = this.rgb(own.fin);
-        beat.epoch = epoch;
-        beat.grey = -1;
-      }
-      // With nothing taken on from the bubbles (물듦 끔, or nothing watched yet) its colour comes from its own and its
-      // greyness alone, whatever its tint holds: the colours last worked out for that greyness are its colours still.
-      const plain = !tinting || agent.life.tintAmount === 0;
-      const grey = greyness(agent.life, life);
-      if (!plain || grey !== beat.grey) {
-        lifeColour(agent.life, life, beat.body, SPENT_BODY, this.body3);
-        lifeColour(agent.life, life, beat.fin, SPENT_FIN, this.fin3, 0.75);
-        colour.setRGB(this.body3[0], this.body3[1], this.body3[2], THREE.SRGBColorSpace);
-        beat.bodyR = colour.r;
-        beat.bodyG = colour.g;
-        beat.bodyB = colour.b;
-        colour.setRGB(this.fin3[0], this.fin3[1], this.fin3[2], THREE.SRGBColorSpace);
-        beat.finR = colour.r;
-        beat.finG = colour.g;
-        beat.finB = colour.b;
-        beat.grey = plain ? grey : -1;
-      }
+      this.colours.update(beat, id, agent.life, life, palette, epoch, tinting);
       // Written every frame all the same: a fish's slot shifts when others leave.
       const slot = index * 3;
       bodyColours[slot] = beat.bodyR;
@@ -334,11 +237,6 @@ export class GoldfishScene {
     this.renderer.dispose();
   }
 
-  private rgb(hex: string) {
-    let found = this.parsed.get(hex);
-    if (!found) this.parsed.set(hex, (found = rgbOf(hex)));
-    return found;
-  }
 
   /**
    * Colours travel per instance, set every frame from each fish's life (the

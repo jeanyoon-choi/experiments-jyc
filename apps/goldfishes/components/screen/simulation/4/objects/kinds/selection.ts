@@ -1,11 +1,11 @@
-// 선별 세트: about half of 기존 세트 (simulation/3's kinds), the ones that are one plump body. Left out, each looked
+// 선별 세트: about half of 기존 세트 (every kind that opens on), the ones that are one plump body. Left out, each looked
 // at on a contact sheet beside its measures (study/kinds.ts: pieces, holes, share of its convex hull filled):
 //   - in pieces: several separate parts (a spinner's strokes, bars, a wordmark's letters, a logo cut in segments);
 //   - a ring or a line: a hole through the middle, or strokes thinner than a body (@, #, +, a magnifier, outlined marks);
 //   - deeply hollowed: thin limbs or spikes reaching out of a small body (the humanoid, a starburst).
 // Kept though they are a little hollow: glyphs and letters drawn as one thick tube (통화 기호 whole), a head with eyes.
 // 유명인 얼굴 is kept whole (each is one head) and is not listed here. A kind that is off in 기존 세트 stays off.
-// The measures and the sheets of 2026-12-05: simulation/docs/4.md.
+// The measures and the sheets: simulation/docs/4.md.
 
 export const SELECTED_KINDS: ReadonlySet<string> = new Set([
   // 테크 하이프: 3 of 8.
@@ -32,7 +32,4 @@ export const SELECTED_KINDS: ReadonlySet<string> = new Set([
   "aiJina", "aiCursor", "aiLovable", "aiCline", "aiPika", "aiLuma", "aiRecraft", "aiSuno", "aiMonica", "aiKagi",
   "aiPi", "aiDeepL", "aiElevenX", "aiSiliconFlow", "aiHailuo", "aiKling", "aiPixVerse", "aiDoubao", "aiFirecrawl",
   "aiAssemblyAi", "aiDeepgram", "aiUnsloth", "aiMintlify",
-  // AI 슬롭: 9 of 20.
-  "slopHand", "slopHorse", "slopPufferPope", "slopTralalero", "slopLirili", "slopChimpanzini", "slopSpaghetti",
-  "slopBunnies", "slopTrough",
 ]);

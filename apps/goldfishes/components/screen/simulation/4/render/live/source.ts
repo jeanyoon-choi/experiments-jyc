@@ -1,6 +1,6 @@
 // A live picture for the screen hung in the room (shading.ts liveAt). Anything that yields a MediaStream is a source:
 // this computer's camera now (cameraSource), a mobile's camera over WebRTC later (streamSource on the peer's stream).
-// Nothing here touches WebGL: assets.ts takes the frames.
+// Nothing here touches WebGL: screen.ts takes the frames.
 
 export type LiveSource = {
   /** The picture when it holds a frame not yet taken; null otherwise (not started, refused, or no new frame). */

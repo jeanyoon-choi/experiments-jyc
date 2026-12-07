@@ -3,39 +3,42 @@
 // metal, clear coat, the photographed room, the key, the ground below the
 // horizon, each page's own turn and hue — with the object's own normal in
 // place of the sphere's. Each object mirrors its nearest neighbours as the
-// spheres do (raft 이웃 반사): without them it showed only the room, a lone
-// highlight on an empty coat, and read cheap (user: "너무 싼티남"). The
+// spheres do (raft 이웃 반사): without them it shows only the room, a lone
+// highlight on an empty coat, and reads cheap. The
 // neighbours are mirrored as the spheres they are (bubbles, ontologically),
 // up to four, found here on the CPU. Not carried over: the spheres' seams.
 //
-// bubble/7 (액체 모핑, user 2026-10-27): no meshes. Every object is a field
+// 액체 모핑: no meshes. Every object is a field
 // (fields.ts) in one texture array, the bubble its first layer, and every
 // object one square in one instanced draw. Per pixel the shader reads two
 // kinds' fields and blends them as liquid (morph.ts): the outline flows from
 // one to the other, the surface softens into a drop held by surface tension,
 // wobbles and ripples, and sets again into the next object's own surface. The
-// height it finds is written as depth, as the meshes' was.
+// height it finds is written as depth.
 //
-// 2026-11-17: drawn twice into the raft's frame (foam.ts targets): first its heights alone, then its material, only
-// where it is the nearest surface — large objects lie many deep, and every layer under the top one was shaded and
-// thrown away. 2026-11-18: the first pass also writes which object won each pixel, and the second reads that before
-// anything else, so a covered object's pixels cost one texel there (they read their fields a second time only to
-// find themselves covered: 8 ms of a 22 ms frame with large objects). In its material an object sees the bodies round it in the last frame (materials/surface.ts): it
+// Drawn twice into the raft's frame (foam.ts targets): first its heights alone, then its material, only where it is
+// the nearest surface — large objects lie many deep, and every layer under the top one would be shaded and thrown
+// away. The first pass also writes which object won each pixel, and the second reads that before anything else, so
+// a covered object's pixels cost one texel there (reading their fields a second time only to find themselves
+// covered cost 8 ms of a 22 ms frame with large objects). In its material an object sees the bodies round it in the last frame (materials/surface.ts): it
 // mirrors them (이웃 반사) and is joined to those it stands in (맞닿은 틈).
 //
 // Pages morph when what they are shown as changes (변신, the set's chips);
 // portions under way flow from their own object into the page they reach;
 // the 랩 draws one object, large, on its own morph.
 //
-// bubble/9 (기호의 파티, 2026-11-05): with the catalogue's hundreds of kinds the fields are kept in tiers (tiers.ts):
+// 기호의 파티: with the catalogue's hundreds of kinds the fields are kept in tiers (tiers.ts):
 // every kind at 64², and pools of 128², 256² and 512² slots for the kinds whose objects on screen are largest, so
 // GPU memory is fixed whatever the catalogue's size. An instance carries, for the two kinds it flows between, the
 // address of each one's finest tier (tier × 4096 + slot); the shader reads that tier at the mip it would have read
 // of the full field, so a kind looks the same from any tier fine enough for its size. Bakes run on demand in the
 // workers, the largest objects' kinds first.
 //
-// 2026-11-18: this file only composes the pass; each of its jobs is a module of its own —
+//
+// This file only composes the pass; each of its jobs is a module of its own —
 //   pass/shader.ts          the two shaders,
+//   pass/draws.ts           the GL draw calls and the uniforms,
+//   pass/flows.ts           which fields each instance flows between, and how far along,
 //   pass/instances.ts       what one object carries to them, the buffer and the square,
 //   pass/neighbours.ts      each bubble's nearest neighbours,
 //   pass/page-morphs.ts     each page's morph,
@@ -50,10 +53,12 @@ import { createBakeQueue } from "./fields/bake-queue";
 import { createFieldTextures } from "./fields/field-textures";
 import { FIELD_EXTENT } from "./fields/frame";
 import { poolsFor, Residency } from "./fields/tiers";
-import { FIELD_KINDS, layerOf } from "./kinds/layers";
-import { pageKind, pagesAreObjects, portionKind, type ObjectKind, type ObjectParameters } from "./kinds/parameters";
+import { FIELD_KINDS } from "./kinds/layers";
+import { pagesAreObjects, type ObjectParameters } from "./kinds/parameters";
 import { styleOf } from "./morph/liquid";
-import { envelopeInto, motionInto, passageInto, type Morph } from "./morph/morph";
+import type { Morph } from "./morph/morph";
+import { createDraws } from "./pass/draws";
+import { createFlows } from "./pass/flows";
 import { clearNeighbours, createInstances, INSTANCE_FLOATS, placeBubble, placeNeighbours, TINT, writeInstance } from "./pass/instances";
 import { BUBBLE_FLOATS, createNeighbours } from "./pass/neighbours";
 import { createPageMorphs, MAX_TRACKED } from "./pass/page-morphs";
@@ -61,8 +66,6 @@ import { FRAGMENT, VERTEX } from "./pass/shader";
 import { writeTint } from "./pass/tint";
 import { createTurns } from "./pass/turns";
 
-/** The texture unit the first pass's winners are read from while shading (8–19 the fields' and 인쇄물's, 20 the last frame). */
-const DEPTH_UNIT = 22;
 const LAYERS = FIELD_KINDS.length;
 
 /** Per page or portion, what the frame loop knows beyond its bubble (전파 and the portions' targets). */
@@ -102,8 +105,6 @@ export type ObjectPass = {
    * the last plan has been (a kind its pool has no room for waits for the next plan, and would never be "done").
    */
   idle(): boolean;
-  /** Whether a layer's field is ready. */
-  ready(layer: number): boolean;
   /**
    * Per page, last frame: how far its drawn object reaches, as a share of its
    * disc (size × its outline; 1 while it is the raft's sphere). The goldfish
@@ -118,26 +119,7 @@ export function createObjectPass(foam: FoamRenderer, maxBubbles: number): Object
   if (FOAM_BUBBLE_FLOATS !== BUBBLE_FLOATS) throw new Error("object pass: a bubble's floats are not the raft's");
   const gl = foam.gl;
   const program = foam.program(VERTEX, FRAGMENT);
-  const uniform = (name: string) => gl.getUniformLocation(program, name);
-  const at = {
-    size: uniform("size"),
-    puff: uniform("puff"),
-    time: uniform("time"),
-    cssPerPixel: uniform("cssPerPixel"),
-    soften: uniform("soften"),
-    wobble: uniform("wobble"),
-    ripple: uniform("ripple"),
-    swell: uniform("swell"),
-    mercury: uniform("mercury"),
-    residue: uniform("residue"),
-    shading: uniform("shading"),
-  };
-  // Stands in for the winners while they are being written (a texture may not be read where it is drawn to).
-  const noDepth = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, noDepth);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  const draws = createDraws(foam, program);
 
   // The tiers (tiers.ts): every kind's 64² layer, and the pools' slots, sized at the start from one budget.
   const residency = new Residency(LAYERS, poolsFor(LAYERS));
@@ -150,15 +132,9 @@ export function createObjectPass(foam: FoamRenderer, maxBubbles: number): Object
   const turns = createTurns(MAX_TRACKED);
   const pageExtent = new Float32Array(MAX_TRACKED).fill(1);
   let lastTime = 0;
-
-  // The samplers never change: named once here, not every frame (the program in use before is put back).
-  {
-    const inUse = gl.getParameter(gl.CURRENT_PROGRAM) as WebGLProgram | null;
-    gl.useProgram(program);
-    fields.link(program);
-    gl.uniform1i(uniform("sceneWinner"), DEPTH_UNIT);
-    gl.useProgram(inUse);
-  }
+  const flows = createFlows(morphs, fields.outline, pageExtent);
+  const flow = flows.flow;
+  draws.link(fields, instances);
 
   /** The room a set object needs for its style's floor sway (0 under 금붕어). */
   let floorSway = 0;
@@ -189,74 +165,15 @@ export function createObjectPass(foam: FoamRenderer, maxBubbles: number): Object
     const residue = styleOf(parameters).residue;
     floorSway = residue > 0 ? parameters.wobble * residue * 1.1 + 0.01 : 0;
   };
-  const begin = (parameters: ObjectParameters, time: number, size: { width: number; pixelWidth: number; pixelHeight: number }) => {
-    gl.viewport(0, 0, size.pixelWidth, size.pixelHeight);
-    gl.useProgram(program);
-    foam.shade(program);
-    gl.uniform1f(at.size, parameters.size);
-    gl.uniform1f(at.puff, parameters.puff);
-    gl.uniform1f(at.time, time);
-    gl.uniform1f(at.cssPerPixel, size.width / Math.max(1, size.pixelWidth));
-    gl.uniform1f(at.soften, parameters.soften);
-    gl.uniform1f(at.wobble, parameters.wobble);
-    gl.uniform1f(at.ripple, parameters.ripple);
-    gl.uniform1f(at.swell, parameters.swell);
-    gl.uniform1f(at.mercury, parameters.mercury);
-    gl.uniform1f(at.residue, styleOf(parameters).residue);
-    // Units 8–14 (WebGL2 has at least 32; the raft's own programs use 0–7).
-    fields.bind();
-  };
-  const finish = (count: number) => {
-    instances.bind(count);
-    const targets = foam.targets();
-    gl.activeTexture(gl.TEXTURE0 + DEPTH_UNIT);
-    // Heights first, in depth with the spheres just drawn (the portions under way): each passes behind the other
-    // where it is lower, and the one left on top of a pixel is written there as its winner.
-    gl.bindFramebuffer(gl.FRAMEBUFFER, targets.heights);
-    gl.bindTexture(gl.TEXTURE_2D, noDepth);
-    gl.uniform1f(at.shading, 0);
-    gl.enable(gl.DEPTH_TEST);
-    gl.depthFunc(gl.LESS);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
-    gl.disable(gl.DEPTH_TEST);
-    // Then the material, of the winner alone.
-    gl.bindFramebuffer(gl.FRAMEBUFFER, targets.colour);
-    gl.bindTexture(gl.TEXTURE_2D, targets.winners);
-    gl.uniform1f(at.shading, 1);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
-    gl.bindTexture(gl.TEXTURE_2D, null);
-    gl.bindVertexArray(null);
-  };
-
-  // What the frame being drawn reads its pages by, and what it answers into: kept here so that nothing (a closure,
-  // an answer) is made per frame or per object.
-  let drawing: ObjectParameters | null = null;
-  let caught: Int16Array | null = null;
-  let pageTurns: Uint32Array | null = null;
-  const flow = { from: 0, to: 0, shape: 0, melt: 0 };
-  const set = { shape: 0, melt: 0 };
-  const moved = { sway: 0, sheen: 0 };
-  /** The layer a page should be now: its 전파 kind, or its own (변신 included). */
-  const wantOf = (page: number) => {
-    const kind: ObjectKind | null = caught && caught[page]! >= 0 ? (FIELD_KINDS[caught[page]!] as ObjectKind) : pageKind(page, drawing!, pageTurns![page]);
-    return layerOf(kind);
-  };
-  /** The layer a page is shown as: where its morph is going, or what it should be if not tracked yet. */
-  const shownAs = (page: number) => {
-    const going = morphs.going(page);
-    return going >= 0 ? going : wantOf(page);
-  };
 
   const draw: ObjectPass["draw"] = (pageStartIndex, count, pageOf, headingOf, parameters, frame) => {
     const time = frame.time;
     open(parameters, time);
-    drawing = parameters;
-    caught = frame.caught;
-    pageTurns = frame.turns;
+    flows.open(parameters, frame);
     const facing = Math.round(parameters.facing);
     const bubbles = foam.bubbles;
-    const portionMorph = parameters.portionMorph >= 0.5;
     const pageObjects = pagesAreObjects(parameters);
+
     const dt = Math.min(0.1, Math.max(0, time - lastTime));
     lastTime = time;
     const total = Math.min(count, maxBubbles);
@@ -268,91 +185,46 @@ export function createObjectPass(foam: FoamRenderer, maxBubbles: number): Object
     for (let index = 0; index < total; index += 1) {
       const page = pageOf[index]!;
       const seed = bubbles[index * BUBBLE_FLOATS + 3]!;
-      let flowFrom: number;
-      let flowTo: number;
-      let shape: number;
-      let melt: number;
-      let sway: number;
-      let sheen: number;
-      if (index < pageStartIndex) {
-        const target = frame.targetOf[index]!;
-        if (portionMorph && target >= 0) {
-          // Its source page's shape → its own (bubble, heart, tech, …) → the shape of the page it reaches.
-          const own = layerOf(portionKind(page, seed, parameters));
-          passageInto(flow, frame.travelOf[index]!, shownAs(page), own, shownAs(target), parameters);
-          flowFrom = flow.from;
-          flowTo = flow.to;
-          shape = flow.shape;
-          melt = flow.melt;
-          sway = melt;
-          sheen = melt;
-          // All bubbles, end to end: the raft's own sphere.
-          if (flowFrom === 0 && flowTo === 0 && !pageObjects) continue;
-        } else {
-          const kind = portionKind(page, seed, parameters);
-          if (!kind) continue;
-          flowFrom = flowTo = layerOf(kind);
-          shape = 1;
-          melt = 0;
-          sway = 0;
-          sheen = 0;
-        }
-      } else {
-        const state: Morph = morphs.layer(page, wantOf(page), time, parameters);
-        // While the pages are spheres, one that is a bubble and stays one is the raft's: not drawn here.
-        const raft = !pageObjects && state.from === 0 && state.to === 0;
-        if (page < MAX_TRACKED) pageExtent[page] = raft ? 1 : parameters.size * Math.max(fields.outline[state.from]!, fields.outline[state.to]!);
-        if (raft) continue;
-        flowFrom = state.from;
-        flowTo = state.to;
-        const u = (time - state.start) / parameters.duration;
-        envelopeInto(set, u, parameters);
-        shape = set.shape;
-        melt = set.melt;
-        motionInto(moved, u, melt, parameters);
-        sway = moved.sway;
-        sheen = moved.sheen;
-      }
+      if (index < pageStartIndex ? !flows.portion(index, page, seed, pageObjects) : !flows.page(page, pageObjects)) continue;
       placeBubble(data, drawn, bubbles, index);
       if (mirrored) placeNeighbours(data, drawn, bubbles, neighbours.ids, index);
       else clearNeighbours(data, drawn);
-      let turn = turns.aim(facing, seed, headingOf[index]!, flowFrom, flowTo, shape);
+      let turn = turns.aim(facing, seed, headingOf[index]!, flow.from, flow.to, flow.shape);
       if (index >= pageStartIndex && page < MAX_TRACKED) turn = turns.spring(page, turn, dt);
-      write(drawn, flowFrom, flowTo, shape, melt, sway, sheen, turn, frame.tints, page, parameters.size);
+      write(drawn, flow.from, flow.to, flow.shape, flow.melt, flow.sway, flow.sheen, turn, frame.tints, page, parameters.size);
       drawn += 1;
     }
-    // Once a frame (it was asked again at every plan), and its answer made once.
+    // Asked once a frame, and its answer made once.
     const size = foam.size();
     bakes.plan(time, parameters, size.width / Math.max(1, size.pixelWidth));
     if (drawn === 0) return;
-    begin(parameters, time, size);
-    finish(drawn);
+    draws.begin(parameters, time, size);
+    draws.finish(drawn);
   };
 
   const drawLab: ObjectPass["drawLab"] = (lab, parameters) => {
     open(parameters, lab.time);
     const u = lab.scrub ?? (lab.time - lab.morph.start) / parameters.duration;
-    const { shape, melt } = envelopeInto(set, u, parameters);
-    const { sway, sheen } = motionInto(moved, u, melt, parameters);
+    flows.lab(lab.morph, u, parameters);
     data.fill(0, 0, INSTANCE_FLOATS);
     data[0] = lab.x;
     data[1] = lab.y;
     data[2] = lab.radius;
     data[3] = 0.37;
-    write(0, lab.morph.from, lab.morph.to, shape, melt, sway, sheen, lab.turn, null, -1, parameters.size);
+    write(0, flow.from, flow.to, flow.shape, flow.melt, flow.sway, flow.sheen, lab.turn, null, -1, parameters.size);
     const size = foam.size();
     bakes.plan(lab.time, parameters, size.width / Math.max(1, size.pixelWidth));
-    begin(parameters, lab.time, size);
-    finish(1);
+    draws.begin(parameters, lab.time, size);
+    draws.finish(1);
   };
 
   const dispose = () => {
     bakes.dispose();
     instances.dispose();
     fields.dispose();
-    gl.deleteTexture(noDepth);
+    draws.dispose();
     gl.deleteProgram(program);
   };
 
-  return { draw, drawLab, settled: morphs.settled, forget: morphs.forget, ready: (layer) => residency.baked[layer] === 1, idle: bakes.idle, pageExtent, dispose };
+  return { draw, drawLab, settled: morphs.settled, forget: morphs.forget, idle: bakes.idle, pageExtent, dispose };
 }

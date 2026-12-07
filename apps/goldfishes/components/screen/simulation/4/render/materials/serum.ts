@@ -1,4 +1,4 @@
-// 젤 · 세럼 (bubble/8, user 2026-11-03): one coloured liquid as cosmetic advertising shoots it — a blue gel blob,
+// 젤 · 세럼: one coloured liquid as cosmetic advertising shoots it — a blue gel blob,
 // a clear drop, an amber serum, dark oil droplets — all from the same parameters (absorption colour and density,
 // murk, bubbles, marbling, the studio's dark flags, the light it gathers).
 //
@@ -308,7 +308,7 @@ vec3 serumOf(Surface s) {
   call: "serumOf",
   defaults,
   // Its own colour is 색상 · 채도 until a colour is chosen: choosing one turns 코팅 색 사용 on, or the coat would only
-  // dye a logo's brand and the body would stay the look's blue (user, 2026-11-05: "젤/세럼 색 선택이 안 먹음").
+  // dye a logo's brand and the body would stay the look's blue.
   coatChosen: { serumCoat: 1 },
   ownColour: (look) => (look.serumCoat ?? 0) < 0.5,
   controls: [

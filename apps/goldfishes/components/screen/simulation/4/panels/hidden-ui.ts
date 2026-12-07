@@ -1,5 +1,5 @@
-// X hides every control on the screen (the mode switch, the panels and their triggers) and X again brings them back
-// (user, 2026-11-07), for a clean view of the raft. By the key's position (KeyX), so it works under a Korean layout
+// X hides every control on the screen (the mode switch, the panels and their triggers) and X again brings them back,
+// for a clean view of the raft. By the key's position (KeyX), so it works under a Korean layout
 // too; not while typing into a field, nor with a modifier held.
 
 import { useEffect, useState } from "react";

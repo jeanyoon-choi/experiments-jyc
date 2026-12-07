@@ -1,4 +1,4 @@
-// Goldfish around the raft (added 2026-10-09): the names the rest of bubble/9
+// Goldfish around the raft: the names the rest of the route
 // imports, kept at this path. The school is school.ts (who is in it, how they
 // swim), over obstacles.ts (what they cannot swim through) and attention.ts
 // (what they attend); its data is model.ts, its colours palettes.ts.

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { FISH_DEFAULTS, GoldfishSchool, type LifeContext } from "./goldfish.ts";
+import { dispositionsOf } from "./test-raft.ts";
 import { createLife, greyness, LIFE_DEFAULTS, lifeColour, stepLife, type Rgb } from "./lifecycle.ts";
 import { createRankedWeb } from "../web/model.ts";
 
@@ -68,7 +69,7 @@ test("the spent sink off the bottom of the screen, and a wave brings as many bac
   let fewest = 20;
   for (let step = 0; step < 24 * 12; step += 1) {
     school.setCount(20);
-    school.step(1 / 24, web, shown, bubbles, 0, 0, 0, FISH_DEFAULTS, context);
+    school.step(1 / 24, web, shown, bubbles, 0, 0, 0, FISH_DEFAULTS, dispositionsOf(0), context);
     if (school.fish.some((fish) => fish.life.dying)) sawSinking = true;
     fewest = Math.min(fewest, school.fish.length);
     // Once its glide has died away, a sinking fish only moves down the screen.
@@ -102,15 +103,15 @@ test("a fish thrown far in one step by a swelling bubble dies there; the dead do
   fish.y = 300 - 40 - 20;
   fish.vx = 0;
   fish.vy = 0;
-  school.step(1 / 60, web, shown, bubbles, 1, 0, 1, FISH_DEFAULTS, context);
+  school.step(1 / 60, web, shown, bubbles, 1, 0, 1, FISH_DEFAULTS, dispositionsOf(1), context);
   assert.equal(fish.life.dying, false);
   // The bubble swells by 60 px at once: the fish is thrown out and killed.
   bubbles[2] = 100;
-  school.step(1 / 60, web, shown, bubbles, 1, 0, 1, FISH_DEFAULTS, context);
+  school.step(1 / 60, web, shown, bubbles, 1, 0, 1, FISH_DEFAULTS, dispositionsOf(1), context);
   assert.equal(fish.life.dying, true);
   // Falling, it never ends inside the bubble.
   for (let step = 0; step < 600; step += 1) {
-    school.step(1 / 60, web, shown, bubbles, 1, 0, 1, FISH_DEFAULTS, context);
+    school.step(1 / 60, web, shown, bubbles, 1, 0, 1, FISH_DEFAULTS, dispositionsOf(1), context);
     if (!school.fish.includes(fish)) break;
     assert.ok(Math.hypot(fish.x - 300, fish.y - 300) >= 100 - 0.5);
   }
@@ -132,7 +133,7 @@ test("fish, living or dead, do not overlap one another", () => {
   });
   school.fish[0]!.life.dying = true;
   const bubbles = new Float32Array(4);
-  for (let step = 0; step < 30; step += 1) school.step(1 / 60, web, shown, bubbles, 0, 0, 0, { ...FISH_DEFAULTS, schooling: 0 }, { parameters: off, colourOf: () => {} });
+  for (let step = 0; step < 30; step += 1) school.step(1 / 60, web, shown, bubbles, 0, 0, 0, { ...FISH_DEFAULTS, schooling: 0 }, dispositionsOf(0), { parameters: off, colourOf: () => {} });
   // Centres of any two are at least the body's width apart (capsules 3.6 × 0.7 wide each way).
   const fish = school.fish.filter((one) => one.y < 400);
   for (let a = 0; a < fish.length; a += 1) {

@@ -1,9 +1,8 @@
-// 맥시멀 믹스 (bubble/8, user 2026-11-03: "이런 류의 재질도 있어야함. 이것도 재질로 추가하셈." with a screenshot of a
-// maximalist 3D tangle on black): every object — and, by 부분 나눔, each part of one — is its own hyper-real
+// 맥시멀 믹스 (after a maximalist 3D tangle on black): every object — and, by 부분 나눔, each part of one — is its own hyper-real
 // material: liquid chrome, crackled gold, Koons-style coloured mirror, glossy enamel, matte soft-touch silicone /
 // rubber, flock or sugar grain, leather.
 //
-// References looked at (2026-11-03; each viewed, the image searches as the sets of authored photos they returned):
+// References looked at (each viewed, the image searches as the sets of authored photos they returned):
 //   - the user's screenshot (an Instagram reel: a maximalist CGI tangle on black);
 //   - Kitasavi (Nikita Savinov), maximalist 3D sculptures of enamel, PVC and chrome blobs — the face of blobs on a
 //     light ground, the chrome-and-wire heads (https://www.raster.art/artist/kitasavi/about ,
@@ -232,7 +231,7 @@ vec3 mixOf(Surface s) {
   ],
   ownColour: (look) => (look.mixPalette ?? 0) < 1.5,
   looks: [
-    // bubble/7's white studio, unchanged: the mix lit by its key and mirroring its room.
+    // 크롬's studio (looks/base.ts materialLook), unchanged: the mix lit by its key and mirroring its room.
     { id: "mix", label: "맥시멀 믹스", look: {} },
     // The screenshot's black void: no ground light, the room and key alone in the metals.
     {

@@ -45,13 +45,6 @@ test("a stroke's bubbles share one new pair; a new world forgets them", () => {
   assert.equal(bubbles.strokeFace(stroke), -1);
 });
 
-test("bubble/9's way: a bubble moves on to its own next object, as pageKind(page, turn) names it", () => {
-  const bubbles = new Bubbles();
-  bubbles.keep({}, 2);
-  bubbles.moveOn(1, 3);
-  assert.equal(bubbles.faceOf(1), 1 + 3 * 1.618);
-});
-
 test("a stroke's face is drawn at random: two strokes, and the first stroke of two visits, bring different faces", () => {
   const visit = (values: number[]) => {
     const bubbles = new Bubbles(() => values.shift() ?? 0);

@@ -54,11 +54,11 @@ export type Look = {
   colourBleed: number;
   neighbourReflection: number;
   crease: number;
-  /** 0 the coat (bubble/7, drawn by the passes); otherwise a material's id (render/materials). */
+  /** 0 the coat (drawn by the passes); otherwise a material's id (render/materials). */
   material: number;
 } & MaterialValues;
 
-/** bubble/2's look (its magenta steel in a photographed loft, seen from the side), in these parameters. */
+/** 갤러리's look (magenta steel in a photographed loft, seen from the side), in these parameters. */
 export const LOOK_DEFAULTS: Look = {
   lightColour: [1, 1, 1],
   background: [1, 1, 1],
@@ -88,7 +88,7 @@ export const LOOK_DEFAULTS: Look = {
   colourBleed: 0,
   neighbourReflection: 0.85,
   crease: 0.5,
-  // The coat, as bubble/7; every material's uniforms at their own defaults.
+  // The coat; every material's uniforms at their own defaults.
   material: 0,
   ...MATERIAL_DEFAULTS,
 };
@@ -107,7 +107,7 @@ function keyOf(look: Look) {
 
 /**
  * The look's uniforms (and keyScreen, which follows from it) on a program in use: all of SHADING's, or the few a
- * program has (a parameter with no uniform there is passed over — 액체's film*, kept in the Look for saved 연출).
+ * program has (a parameter with no uniform there is passed over).
  * Uniforms are a program's own state: nothing is sent while the look is the one last set on that program.
  */
 export function applyLook(gl: WebGL2RenderingContext, uniforms: Uniforms, program: WebGLProgram, look: Look) {

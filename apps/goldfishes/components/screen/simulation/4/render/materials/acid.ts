@@ -1,12 +1,8 @@
-// LSD (bubble/9, user 2026-11-11: "lsd-like texture, 도파민, 마약 같은 느낌이 나는 material").
+// LSD (도파민).
 //
-// Two passes were rejected and removed whole:
-//   1. a rainbow phase flowing in warped bands (user, 2026-11-12: "그냥 알록달록 한 그라디언트");
-//   2. Klüver's form constants drawn on the objects — log-polar funnels, lattices, spirals, eyes in black outline
-//      (user, 2026-11-12: "더 cheesy 하고 더 kitschy … explicit pattern 이면 절대 안되는거"). Rule kept: no motif,
-//      no pattern, no palette drawn on the surface. An explicit sign of "psychedelia" is kitsch here.
+// Its rule: no motif, no pattern, no palette drawn on the surface. An explicit sign of "psychedelia" is kitsch here.
 //
-// Third pass: nothing is drawn. The object stays one clean, wet, coloured mirror — and what changes is how it is
+// Nothing is drawn. The object stays one clean, wet, coloured mirror — and what changes is how it is
 // seen, as open-eyed perception changes at an ordinary dose:
 //   - 숨: surfaces breathe. The mirror's normal swells and flows slowly, so highlights and the reflected room swim
 //     across a thing that is standing still;
@@ -17,7 +13,7 @@
 //   - 색 흐름: colour will not stay put. Each object has one hue at a time, saturated beyond paint, and it drifts —
 //     through the object, round with the viewing angle (펄), and slowly in time — with its complement as an
 //     after-image along the outline.
-// Stronger (user, 2026-11-12: "방향 나쁘지 않은데, 더 과감하게 … 더 약빤 배리에이션들"; LSD · 진하게 kept as it was): the
+// Stronger (the looks after LSD · 진하게): the
 // same four effects past where they are polite, and three more that still draw nothing —
 //   - 녹아내림: the flow gains a slow, large swell and a quick fine one, so forms liquefy under the light;
 //   - 메아리: two more images of the room, further back in time, each in a hue turned from the last (the trail
@@ -150,13 +146,13 @@ vec3 lsdOf(Surface s) {
   ],
   coatChosen: { lsdCoat: 1 },
   looks: [
-    // A coloured mirror that breathes, over bubble/7's white ground.
+    // A coloured mirror that breathes, over 크롬's studio (looks/base.ts materialLook).
     { id: "lsd", label: "LSD", look: {} },
     // Bare chrome: no colour of its own, only what the tracers pull out of the light.
     { id: "lsd-chrome", label: "LSD · 크롬", look: { lsdCoat: 1, coating: [0.86, 0.86, 0.86], coatingMix: 0, lsdSaturation: 1.6, lsdTrail: 0.5, lsdSplit: 1, lsdPearl: 0 } },
     // A lacquer body, wetter and deeper: the dose turned up.
     { id: "lsd-deep", label: "LSD · 진하게", look: { lsdMirror: 0.35, lsdBreath: 1.1, lsdTrail: 0.6, lsdSplit: 1.2, lsdDrift: 2, lsdPearl: 1, lsdSaturation: 1.6 } },
-    // Stronger, each past where 진하게 stops (user, 2026-11-12).
+    // Stronger, each past where 진하게 stops.
     { id: "lsd-melt", label: "LSD · 녹아내림", look: { lsdMirror: 0.9, lsdBreath: 1.4, lsdMelt: 1.2, lsdTrail: 0.7, lsdSplit: 1.3, lsdDrift: 2.5, lsdPearl: 1.2, lsdSaturation: 1.7, lsdSpeed: 1.3 } },
     { id: "lsd-echo", label: "LSD · 잔상 폭주", look: { lsdMirror: 1, lsdBreath: 1.2, lsdMelt: 0.5, lsdTrail: 1.1, lsdEcho: 1.2, lsdSplit: 1.8, lsdDrift: 2, lsdSaturation: 1.8, lsdSpeed: 1.5 } },
     { id: "lsd-solar", label: "LSD · 솔라", look: { lsdMirror: 0.6, lsdBreath: 1.2, lsdMelt: 0.6, lsdTrail: 0.7, lsdSplit: 1.4, lsdSolar: 1, lsdCycle: 0.5, lsdDrift: 3, lsdPearl: 1.4, lsdSaturation: 1.9 } },
