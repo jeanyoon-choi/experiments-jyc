@@ -8,7 +8,9 @@ Every picture here is webp (artist, 2026-12-07: without being told again, anythi
 converted to webp, e.g. `cwebp -q 82 -m 6 in.jpg -o NN.webp`).
 
 - `v1`: photographs from Wikimedia Commons (cats, kisses, politicians).
-- `v2`: photographs made with Codex's image tool (news, market, tech, desire).
+- `v2`: photographs made with Codex's image tool: plain things of four domains (news, market, tech, gossip).
+- `v3`: generated cut-ups, a known scene with its subject swapped.
+- `v4`: generated charged moments of the same four domains.
 
 The list the code reads is `components/screen/simulation/4/render/materials/media/pictures.ts`: a set's folder name,
 its label and how many files it has. Adding a set is its files here and one line there.

@@ -35,8 +35,8 @@ import type { MaterialEntry } from "./surface";
 // Why these three: simulation/docs/4.md.
 
 const defaults = {
-  // 그림: every version, every set of it.
-  mediaVersion: 0,
+  // 그림: v4 as it opens (the artist, 2026-12-08), every set of it.
+  mediaVersion: 4,
   mediaSets: ALL_SETS,
   // 같은 유행 무리에 한 장 as it opens.
   mediaSpan: 1,

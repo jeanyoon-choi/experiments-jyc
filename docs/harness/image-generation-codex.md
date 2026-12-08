@@ -14,6 +14,9 @@ scripts/codex-images.sh <work folder> <prompts.tsv> [model] [per run]
 - `prompts.tsv`: one picture a line, `name<TAB>prompt`.
 - Out: `<work folder>/out/<name>.png` (1254 × 1254 for a square, 2026-12-07), and each run's log in `log/`.
 - `per run` (default 4): pictures per Codex run; the runs go in parallel. Sixteen pictures took about ten minutes.
+- Keep to five runs at a time: with ten at once three failed with "429 Too Many Requests" (2026-12-07). The script starts
+  every run together, so give it at most forty pictures a call at eight a run, and call it again for the rest.
+- The tool refuses some pictures (sexual, violence, a real person by name); the run's `.last` file names them.
 
 ## Which model
 

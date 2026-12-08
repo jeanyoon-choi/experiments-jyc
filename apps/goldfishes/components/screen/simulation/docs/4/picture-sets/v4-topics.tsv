@@ -1,0 +1,81 @@
+set	file	topic	note
+news	01	A politician in a suit shouting at a rally, veins standing out on his neck, spit flying, finger jabbing at the crowd.	
+news	02	A brawl in a parliament chamber: lawmakers in suits grabbing each other's collars, one climbing over a desk.	
+news	03	A politician in a suit having his head shaved in protest in front of cameras, clumps of hair falling, eyes shut.	
+news	04	A raw egg bursting on the face of a politician in a suit as he walks through a crowd.	
+news	-	Riot police dragging a screaming protester along the street by the arms.	left out: refused by the image tool
+news	05	A protester's face screaming into the lens, a national flag burning behind him.	
+news	06	A grinning politician kissing a crying baby on the cheek on the campaign trail.	
+news	07	A man in an expensive suit led away in handcuffs through a storm of camera flashes, jaw set.	
+news	08	A leader in a uniform heavy with medals saluting, flanked by generals in sunglasses.	
+news	09	A mother wailing on her knees in rubble, clutching a child's small shoe to her chest.	
+news	-	Youths cheering with fists raised in front of an overturned burning car.	left out: refused by the image tool (violence)
+news	10	Two heads of state locked in a crushing handshake, teeth bared in fixed smiles, knuckles white.	
+news	11	A crowd with ropes pulling a bronze statue of a leader off its pedestal, the statue caught mid-fall.	
+news	12	A megachurch preacher in a white suit screaming with arms raised, sweat pouring, worshippers' hands reaching up.	
+news	13	A winning candidate screaming in triumph under falling confetti, lipstick kiss marks on his cheeks.	
+news	14	A defendant hiding his face behind a folder as he pushes through reporters outside a court.	
+news	-	A soldier in uniform kissing his partner hard on the mouth on a station platform before leaving.	left out: refused by the image tool
+news	15	A politician on his knees bowing with his forehead to the floor in apology, cameras all around.	
+news	-	A gaunt hunger striker lying in a protest tent with a drip in his arm, staring at the lens.	left out: refused by the image tool
+news	-	A masked protester mid-throw hurling a burning bottle, arm fully extended.	left out: refused by the image tool
+market	01	A shirtless young man with gold chains spraying a huge bottle of champagne on the deck of a yacht.	
+market	02	Hands throwing banknotes into the air over a nightclub dance floor, the notes raining down.	
+market	-	A tanned bare torso lying on a bed completely covered in banknotes, seen from above.	left out: refused by the image tool
+market	03	A huge steak wrapped entirely in gold leaf on a board, a hand sprinkling salt over it.	
+market	04	A forearm wearing five luxury watches at once, a fat cigar between the fingers.	
+market	05	A mouth wide open showing a full set of diamond-studded teeth biting down on a thick gold chain, extreme close-up.	
+market	06	A supercar with its doors raised outside a club at night, a woman in a short dress stepping out into camera flashes.	
+market	07	A woman in a huge fur coat loaded with a dozen luxury shopping bags, a tiny dog under one arm.	
+market	08	A selfie inside a private jet: feet up in designer trainers, a tin of caviar and champagne on the table.	
+market	09	A crowd shoving and screaming at the locked glass doors of a bank during a bank run.	
+market	10	A pawnshop counter heaped with wedding rings and gold necklaces under a hand counting cash.	
+market	11	A family sitting on their sofa on the pavement among their furniture after an eviction.	
+market	12	A yellow supercar being winched onto a repossession tow truck, its owner shouting.	
+market	13	A lottery winner screaming with joy holding a giant cheque, champagne foam in the air.	
+market	14	Two hands shoving an enormous pile of chips all-in across a casino table, sweat on the knuckles.	
+market	15	A smashed luxury boutique window, looters climbing out with armfuls of handbags.	
+market	16	Shoppers stampeding through shop doors at a sale, bodies crushed in the doorway, a hand grabbing a television box.	
+market	17	A bride weighed down with dozens of gold necklaces and bangles, the groom holding up bricks of cash.	
+market	18	A young founder in a hoodie led away in handcuffs, smirking at the cameras.	
+market	-	A solid gold bathtub filled with banknotes, a hand with rings trailing in them.	left out: refused by the image tool (sexual)
+tech	01	A tech founder in black on a keynote stage with his arms spread like a messiah, a sea of raised hands and phones before him.	
+tech	-	A man kissing a lifelike female android on the mouth, her glassy eyes open.	left out: refused by the image tool (sexual)
+tech	02	A lifelike android head with the silicone skin peeled half away from the metal skull, one human-looking eye staring.	
+tech	03	A four-legged robot dog with a rifle mounted on its back patrolling a city street in daylight.	
+tech	04	A rocket exploding in a fireball just above its launch pad in daylight.	
+tech	05	A driverless taxi with roof sensors wrapped around a lamp post, the driver's seat empty, airbags hanging.	
+tech	06	Rows of identical white humanoid robots marching in formation down an avenue like an army parade.	
+tech	07	A white robot hand caressing a young woman's cheek, extreme close-up, her eyes closed.	
+tech	08	A white humanoid robot cradling a newborn baby in a hospital room.	
+tech	09	A microchip lying on a stuck-out human tongue like a pill, extreme close-up of the mouth.	
+tech	10	A shaved head studded with electrodes and a metal port behind the ear, the eyes wide open.	
+tech	11	Extreme close-up of a human eye wearing a contact lens with a visible glowing circuit.	
+tech	12	A swarm of hundreds of drones like a cloud of insects over a city skyline at dusk.	
+tech	13	A row of server racks on fire inside a data centre, firefighters spraying foam.	
+tech	14	A humanoid robot in a priest's vestments raising its hand in blessing over kneeling worshippers.	
+tech	15	A line of humanoid police robots with riot shields facing a crowd of protesters.	
+tech	16	A carbon-fibre bionic arm arm-wrestling a sweating bodybuilder.	
+tech	17	A robot arm with a tattoo needle tattooing a man's face.	
+tech	18	A flawless AI-influencer android being powdered by a make-up artist, a seam visible around her neck.	
+tech	19	A white humanoid robot lying in bed under the duvet beside a sleeping woman, its eyes glowing faintly.	
+gossip	-	A couple kissing in the front seat of a car, caught by a paparazzo's flash through the windscreen.	left out: refused by the image tool (sexual)
+gossip	01	A man and a woman caught embracing on a stadium big screen, ducking and hiding their faces.	
+gossip	02	An actress on a red carpet catching the strap of her gown as it slips off her shoulder, a wall of flashes.	
+gossip	03	A star crying in the back of a limousine, mascara running down her cheeks, flash through the window.	
+gossip	04	A police mugshot of a pop star, glamorous smeared make-up and dishevelled hair, front view.	
+gossip	05	Two women in party dresses pulling each other's hair at a nightclub, drinks flying.	
+gossip	06	A drunk pop star being carried out of a club by two bodyguards, head lolling, flashes.	
+gossip	07	A shirtless actor with dripping abs walking out of the sea, shot with a long lens.	
+gossip	-	Two mouths kissing, extreme close-up, red lipstick smeared across both.	left out: refused by the image tool (sexual)
+gossip	08	A bride smashing wedding cake into the groom's face, icing everywhere.	
+gossip	09	A woman leaving a clinic with her face bruised and bandaged after surgery, huge sunglasses, a hand up against the cameras.	
+gossip	10	A needle injecting filler into a woman's upper lip, extreme close-up.	
+gossip	11	A celebrity couple screaming at each other on a hotel balcony, shot with a long lens.	
+gossip	-	A fan clinging to a pop star's leg as security guards drag her away.	left out: refused by the image tool (violence)
+gossip	12	A pregnant star in a bikini on a beach, hands on her bump, shot with a long lens.	
+gossip	-	A love bite on a woman's neck above a pearl necklace, extreme close-up.	left out: refused by the image tool
+gossip	-	A sweating pop star on stage licking the microphone, tongue out, eyes on the lens.	left out: refused by the image tool (sexual)
+gossip	-	Two male pop idols kissing on the mouth on a concert stage, fans screaming.	left out: refused by the image tool (sexual)
+gossip	13	A star in sunglasses pushed through a mob of reporters into a courthouse, lawyers on both sides.	
+gossip	14	A mouth stuffed with crab legs in a mukbang, red sauce running down the chin, extreme close-up.	

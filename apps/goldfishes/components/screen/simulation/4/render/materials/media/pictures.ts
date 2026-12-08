@@ -5,6 +5,8 @@
 //
 //   v1 — photographs from Wikimedia Commons (archive/pillars; ledgers in archive/media-grid/1/model/*-sources.json).
 //   v2 — photographs made with Codex's image tool (docs/harness/image-generation-codex.md; simulation/docs/4.md).
+//   v3 — generated cut-ups: a scene everyone knows with its subject swapped (docs/4/picture-sets/v3-topics.tsv).
+//   v4 — generated charged moments of the same four domains (docs/4/picture-sets/v4-topics.tsv).
 
 type SetEntry = { readonly id: string; readonly label: string; readonly count: number };
 
@@ -22,10 +24,30 @@ export const PICTURE_VERSIONS = [
     id: "v2",
     label: "v2 · 생성",
     sets: [
-      { id: "news", label: "속보", count: 4 },
-      { id: "market", label: "시세", count: 4 },
-      { id: "tech", label: "테크", count: 4 },
-      { id: "desire", label: "욕망", count: 4 },
+      { id: "news", label: "뉴스", count: 27 },
+      { id: "market", label: "마켓", count: 28 },
+      { id: "tech", label: "테크", count: 24 },
+      { id: "gossip", label: "가십", count: 28 },
+    ],
+  },
+  {
+    id: "v3",
+    label: "v3 · 컷업",
+    sets: [
+      { id: "news", label: "v3 뉴스", count: 20 },
+      { id: "market", label: "v3 마켓", count: 20 },
+      { id: "tech", label: "v3 테크", count: 19 },
+      { id: "gossip", label: "v3 가십", count: 19 },
+    ],
+  },
+  {
+    id: "v4",
+    label: "v4 · 사건",
+    sets: [
+      { id: "news", label: "v4 뉴스", count: 15 },
+      { id: "market", label: "v4 마켓", count: 18 },
+      { id: "tech", label: "v4 테크", count: 19 },
+      { id: "gossip", label: "v4 가십", count: 14 },
     ],
   },
 ] as const satisfies readonly { id: string; label: string; sets: readonly SetEntry[] }[];
