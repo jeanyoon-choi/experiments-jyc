@@ -79,7 +79,7 @@ const surfaceOptions: readonly { label: string; value: StorySurface }[] = [
 ];
 const humanFaceImages = Array.from(
   { length: 60 },
-  (_, index) => `/images/grid-2/politicians/${String(index + 1).padStart(3, "0")}.jpg`,
+  (_, index) => `/images/pictures/v1/politicians/${String(index + 1).padStart(2, "0")}.webp`,
 );
 // Editorial left/right placement for this visual experiment, in the exact order
 // of the local 0806 politician collection. -1 = left, 0 = indeterminate/centre,

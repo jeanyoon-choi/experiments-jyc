@@ -167,7 +167,7 @@ const techTypefaceOptions: readonly { label: string; value: TechTypeface }[] = [
 ];
 const politicianFaceImages = Array.from(
   { length: 60 },
-  (_, index) => `/images/grid-2/politicians/${String(index + 1).padStart(3, "0")}.jpg`,
+  (_, index) => `/images/pictures/v1/politicians/${String(index + 1).padStart(2, "0")}.webp`,
 );
 const politicianLean = [
   1, -0.65, -0.45, -0.2, 0, -0.9, -0.75, -0.45, -0.75, -0.8,

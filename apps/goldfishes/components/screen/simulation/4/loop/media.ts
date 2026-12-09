@@ -63,6 +63,8 @@ function pictureOf(face: number, sets: readonly PictureSet[], shuffle: number) {
 type Emitted = { readonly count: number; readonly pageStart: number; readonly pageOf: Int32Array };
 
 export class MediaFlow {
+  /** This opening's deal of pictures to faces (a whole number added to 섞기). */
+  private readonly dealt = Math.floor(Math.random() * 10_000);
   readonly data = new Uint8Array(LAYER * DATA_LAYERS);
   /** Per page: its picture, the one it is leaving, when the change began, and the direction the new one comes from (0–255). */
   private readonly now = new Int16Array(MOST).fill(-1);
@@ -137,7 +139,9 @@ export class MediaFlow {
     this.last = time;
     const sets = setsOf(Math.round(settings.mediaVersion ?? 0), Math.round(settings.mediaSets ?? ALL_SETS));
     const flood = Math.max(0, settings.mediaFlood ?? 0);
-    const shuffle = Math.round(settings.mediaSeed ?? 0);
+    // Which picture a face takes is dealt anew each time the page is opened (`dealt`): the route opens on the same
+    // seed, so the same faces lead every time, and without this the same few pictures would always be the ones seen.
+    const shuffle = Math.round(settings.mediaSeed ?? 0) + this.dealt;
     for (let page = 0; page < pages; page += 1) {
       const picture = pictureOf(faceOf(page), sets, shuffle);
       if (picture === now[page]) continue;

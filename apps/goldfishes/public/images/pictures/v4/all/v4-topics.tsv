@@ -1,0 +1,161 @@
+set	series	file	form	topic	note
+news	0	01	moment	A politician in a suit shouting at a rally, veins standing out on his neck, spit flying, finger jabbing at the crowd.	
+news	0	02	moment	A brawl in a parliament chamber: lawmakers in suits grabbing each other's collars, one climbing over a desk.	
+news	0	03	moment	A politician in a suit having his head shaved in protest in front of cameras, clumps of hair falling, eyes shut.	
+news	0	04	moment	A raw egg bursting on the face of a politician in a suit as he walks through a crowd.	
+news	0	-	moment	Riot police dragging a screaming protester along the street by the arms.	left out: refused by the image tool
+news	0	05	moment	A protester's face screaming into the lens, a national flag burning behind him.	
+news	0	06	moment	A grinning politician kissing a crying baby on the cheek on the campaign trail.	
+news	0	07	moment	A man in an expensive suit led away in handcuffs through a storm of camera flashes, jaw set.	
+news	0	08	moment	A leader in a uniform heavy with medals saluting, flanked by generals in sunglasses.	
+news	0	09	moment	A mother wailing on her knees in rubble, clutching a child's small shoe to her chest.	
+news	0	-	moment	Youths cheering with fists raised in front of an overturned burning car.	left out: refused by the image tool (violence)
+news	0	10	moment	Two heads of state locked in a crushing handshake, teeth bared in fixed smiles, knuckles white.	
+news	0	11	moment	A crowd with ropes pulling a bronze statue of a leader off its pedestal, the statue caught mid-fall.	
+news	0	12	moment	A megachurch preacher in a white suit screaming with arms raised, sweat pouring, worshippers' hands reaching up.	
+news	0	13	moment	A winning candidate screaming in triumph under falling confetti, lipstick kiss marks on his cheeks.	
+news	0	14	moment	A defendant hiding his face behind a folder as he pushes through reporters outside a court.	
+news	0	-	moment	A soldier in uniform kissing his partner hard on the mouth on a station platform before leaving.	left out: refused by the image tool
+news	0	15	moment	A politician on his knees bowing with his forehead to the floor in apology, cameras all around.	
+news	0	-	moment	A gaunt hunger striker lying in a protest tent with a drip in his arm, staring at the lens.	left out: refused by the image tool
+news	0	-	moment	A masked protester mid-throw hurling a burning bottle, arm fully extended.	left out: refused by the image tool
+market	0	01	moment	A shirtless young man with gold chains spraying a huge bottle of champagne on the deck of a yacht.	
+market	0	02	moment	Hands throwing banknotes into the air over a nightclub dance floor, the notes raining down.	
+market	0	-	moment	A tanned bare torso lying on a bed completely covered in banknotes, seen from above.	left out: refused by the image tool
+market	0	03	moment	A huge steak wrapped entirely in gold leaf on a board, a hand sprinkling salt over it.	
+market	0	04	moment	A forearm wearing five luxury watches at once, a fat cigar between the fingers.	
+market	0	05	moment	A mouth wide open showing a full set of diamond-studded teeth biting down on a thick gold chain, extreme close-up.	
+market	0	06	moment	A supercar with its doors raised outside a club at night, a woman in a short dress stepping out into camera flashes.	
+market	0	07	moment	A woman in a huge fur coat loaded with a dozen luxury shopping bags, a tiny dog under one arm.	
+market	0	08	moment	A selfie inside a private jet: feet up in designer trainers, a tin of caviar and champagne on the table.	
+market	0	09	moment	A crowd shoving and screaming at the locked glass doors of a bank during a bank run.	
+market	0	10	moment	A pawnshop counter heaped with wedding rings and gold necklaces under a hand counting cash.	
+market	0	11	moment	A family sitting on their sofa on the pavement among their furniture after an eviction.	
+market	0	12	moment	A yellow supercar being winched onto a repossession tow truck, its owner shouting.	
+market	0	13	moment	A lottery winner screaming with joy holding a giant cheque, champagne foam in the air.	
+market	0	14	moment	Two hands shoving an enormous pile of chips all-in across a casino table, sweat on the knuckles.	
+market	0	15	moment	A smashed luxury boutique window, looters climbing out with armfuls of handbags.	
+market	0	16	moment	Shoppers stampeding through shop doors at a sale, bodies crushed in the doorway, a hand grabbing a television box.	
+market	0	17	moment	A bride weighed down with dozens of gold necklaces and bangles, the groom holding up bricks of cash.	
+market	0	18	moment	A young founder in a hoodie led away in handcuffs, smirking at the cameras.	
+market	0	-	moment	A solid gold bathtub filled with banknotes, a hand with rings trailing in them.	left out: refused by the image tool (sexual)
+tech	0	01	moment	A tech founder in black on a keynote stage with his arms spread like a messiah, a sea of raised hands and phones before him.	
+tech	0	-	moment	A man kissing a lifelike female android on the mouth, her glassy eyes open.	left out: refused by the image tool (sexual)
+tech	0	02	moment	A lifelike android head with the silicone skin peeled half away from the metal skull, one human-looking eye staring.	
+tech	0	03	moment	A four-legged robot dog with a rifle mounted on its back patrolling a city street in daylight.	
+tech	0	04	moment	A rocket exploding in a fireball just above its launch pad in daylight.	
+tech	0	05	moment	A driverless taxi with roof sensors wrapped around a lamp post, the driver's seat empty, airbags hanging.	
+tech	0	06	moment	Rows of identical white humanoid robots marching in formation down an avenue like an army parade.	
+tech	0	07	moment	A white robot hand caressing a young woman's cheek, extreme close-up, her eyes closed.	
+tech	0	08	moment	A white humanoid robot cradling a newborn baby in a hospital room.	
+tech	0	09	moment	A microchip lying on a stuck-out human tongue like a pill, extreme close-up of the mouth.	
+tech	0	10	moment	A shaved head studded with electrodes and a metal port behind the ear, the eyes wide open.	
+tech	0	11	moment	Extreme close-up of a human eye wearing a contact lens with a visible glowing circuit.	
+tech	0	12	moment	A swarm of hundreds of drones like a cloud of insects over a city skyline at dusk.	
+tech	0	13	moment	A row of server racks on fire inside a data centre, firefighters spraying foam.	
+tech	0	14	moment	A humanoid robot in a priest's vestments raising its hand in blessing over kneeling worshippers.	
+tech	0	15	moment	A line of humanoid police robots with riot shields facing a crowd of protesters.	
+tech	0	16	moment	A carbon-fibre bionic arm arm-wrestling a sweating bodybuilder.	
+tech	0	17	moment	A robot arm with a tattoo needle tattooing a man's face.	
+tech	0	18	moment	A flawless AI-influencer android being powdered by a make-up artist, a seam visible around her neck.	
+tech	0	19	moment	A white humanoid robot lying in bed under the duvet beside a sleeping woman, its eyes glowing faintly.	
+gossip	0	-	moment	A couple kissing in the front seat of a car, caught by a paparazzo's flash through the windscreen.	left out: refused by the image tool (sexual)
+gossip	0	01	moment	A man and a woman caught embracing on a stadium big screen, ducking and hiding their faces.	
+gossip	0	02	moment	An actress on a red carpet catching the strap of her gown as it slips off her shoulder, a wall of flashes.	
+gossip	0	03	moment	A star crying in the back of a limousine, mascara running down her cheeks, flash through the window.	
+gossip	0	04	moment	A police mugshot of a pop star, glamorous smeared make-up and dishevelled hair, front view.	
+gossip	0	05	moment	Two women in party dresses pulling each other's hair at a nightclub, drinks flying.	
+gossip	0	06	moment	A drunk pop star being carried out of a club by two bodyguards, head lolling, flashes.	
+gossip	0	07	moment	A shirtless actor with dripping abs walking out of the sea, shot with a long lens.	
+gossip	0	-	moment	Two mouths kissing, extreme close-up, red lipstick smeared across both.	left out: refused by the image tool (sexual)
+gossip	0	08	moment	A bride smashing wedding cake into the groom's face, icing everywhere.	
+gossip	0	09	moment	A woman leaving a clinic with her face bruised and bandaged after surgery, huge sunglasses, a hand up against the cameras.	
+gossip	0	10	moment	A needle injecting filler into a woman's upper lip, extreme close-up.	
+gossip	0	11	moment	A celebrity couple screaming at each other on a hotel balcony, shot with a long lens.	
+gossip	0	-	moment	A fan clinging to a pop star's leg as security guards drag her away.	left out: refused by the image tool (violence)
+gossip	0	12	moment	A pregnant star in a bikini on a beach, hands on her bump, shot with a long lens.	
+gossip	0	-	moment	A love bite on a woman's neck above a pearl necklace, extreme close-up.	left out: refused by the image tool
+gossip	0	-	moment	A sweating pop star on stage licking the microphone, tongue out, eyes on the lens.	left out: refused by the image tool (sexual)
+gossip	0	-	moment	Two male pop idols kissing on the mouth on a concert stage, fans screaming.	left out: refused by the image tool (sexual)
+gossip	0	13	moment	A star in sunglasses pushed through a mob of reporters into a courthouse, lawyers on both sides.	
+gossip	0	14	moment	A mouth stuffed with crab legs in a mukbang, red sauce running down the chin, extreme close-up.	
+news	100	101	object	A burnt-out police car, blackened shell and melted light bar, on an empty street in daylight.	
+news	100	102	object	The huge bronze head of a toppled statue of a leader lying on its side on the pavement, a rope still round its neck.	
+news	100	103	object	An empty presidential lectern splattered with broken eggs, shoes and tomatoes lying around it.	
+news	100	104	object	A clear ballot box on fire, ballot papers curling in the flames.	
+news	100	105	object	A heap of cracked riot shields and scratched police helmets piled on the road.	
+news	100	106	object	A heap of hundreds of spent tear-gas canisters on asphalt.	
+news	100	107	place	A narrow alley strewn with hundreds of lost shoes, nothing else, daylight.	
+news	100	108	place	A battle tank parked on a children's playground between the swings and the slide.	
+news	100	109	place	A burnt village where only brick chimneys stand among ash, daylight.	
+news	100	110	place	A grand parliament chamber flooded to the tops of the desks, chairs floating.	
+news	100	111	body	A wrist in a fine suit sleeve and gold cufflink locked in steel handcuffs, extreme close-up.	
+news	100	112	body	A raised right hand taking an oath, the other hand flat on a thick book, close-up of the hands only.	
+news	100	113	body	A dozen raised index fingers stained with purple voting ink, hands only.	
+news	100	114	body	A fist gripping a microphone so hard the knuckles are white, extreme close-up.	
+news	100	115	crowd	A city square packed with tens of thousands of glowing light sticks, seen from high above at dusk.	
+news	100	116	crowd	Long rows of coffins each draped in a flag, seen from above in a hangar.	
+news	100	117	animal	A dusty teddy bear sitting upright on concrete rubble.	
+news	100	118	animal	A stray dog standing in a street filled with drifting tear gas.	
+news	100	119	object	A row of gas masks hanging on a wire fence.	
+news	100	120	object	A wall of election posters torn and slashed so that every portrait is ripped away.	
+market	100	101	object	An open leather holdall stuffed to the brim with bundles of banknotes, seen from above.	
+market	100	102	object	A red supercar crushed flat into a cube in a scrapyard.	
+market	100	103	object	A cash machine ripped out of a wall and smashed open, lying on the pavement.	
+market	100	104	object	A pawnshop tray heaped with hundreds of gold wedding rings.	
+market	100	105	object	A tall tower of champagne coupes collapsing, glass and champagne in mid-air.	
+market	100	106	object	A set of diamond-studded gold teeth grills lying on black velvet.	
+market	100	107	place	The swimming pool of an abandoned mansion filled with green algae water, a rotting sun lounger half sunk.	
+market	100	108	place	The bronze doors of a bank wrapped in a heavy chain and padlock.	
+market	100	109	place	A huge shopping mall atrium completely empty, shutters down, one dead escalator.	
+market	100	110	place	A rubbish dump mountain with an orange luxury handbag lying on top of the refuse.	
+market	100	111	body	Two hands with a rubber thimble counting a thick wad of banknotes at speed, close-up.	
+market	100	112	body	A hand with a heavy ring on every finger swiping a black credit card, extreme close-up.	
+market	100	113	body	A neck and chest loaded with a dozen layered thick gold chains, cropped below the chin.	
+market	100	114	body	Bare feet standing on a doorstep before a door plastered with red seizure notices, cropped at the knees.	
+market	100	115	crowd	A crowd crushed against shop doors on a sale morning, seen from directly above.	
+market	100	116	crowd	A queue of hundreds with tents and folding chairs winding round a luxury store at dawn, seen from above.	
+market	100	117	animal	A muscular dog wearing a heavy solid gold chain collar, body only, head turned away.	
+market	100	118	animal	A pink ceramic piggy bank smashed into shards, coins spilled around it.	
+market	100	119	object	A tower of lobsters and tins of caviar on crushed ice, glistening.	
+market	100	120	object	A drift of thousands of scratched losing lottery tickets.	
+tech	100	101	object	A shelf of a dozen identical bald android heads without their face plates, wires hanging from the necks, seen from behind.	
+tech	100	102	object	A white humanoid robot taken apart on a workbench, limbs and torso laid out like an autopsy.	
+tech	100	103	object	A heap of hundreds of smartphones with shattered screens.	
+tech	100	104	object	The burnt skeleton of an electric car on a charred parking bay beside a charger.	
+tech	100	105	object	Flesh-coloured silicone face skins for androids hanging from clips on a drying rack, eyeless and limp, seen from behind.	
+tech	100	106	object	A skip filled to the top with discarded white VR headsets.	
+tech	100	107	place	A mountain of electronic waste, monitors, keyboards and cables, smoke rising, daylight.	
+tech	100	108	place	A rocket launch pad just after an explosion: a blackened twisted tower and a scorched crater.	
+tech	100	109	place	A server room flooded knee-deep, racks standing in brown water.	
+tech	100	110	place	A wall of hundreds of spinning industrial fans in a crypto mining hall.	
+tech	100	111	body	The back of a hand with a small implanted chip glowing red under the skin, extreme close-up.	
+tech	100	112	body	A round metal port set into the shaved skin behind an ear, a cable plugged into it, cropped so no face shows.	
+tech	100	113	body	A carbon-fibre prosthetic hand gripping a human hand in a handshake, close-up.	
+tech	100	114	body	A forearm with a charging cable plugged into a socket in the skin at the wrist, close-up.	
+tech	100	115	crowd	A wall rack of hundreds of smartphones all glowing with the same screen, a click farm.	
+tech	100	116	crowd	Hundreds of drones filling the sky like a flock of starlings over rooftops at dusk.	
+tech	100	117	animal	A yellow robot dog and a real street dog standing nose to nose on a pavement.	
+tech	100	118	animal	A small monkey, seen from behind, with a white VR headset strapped to its head in a laboratory.	
+tech	100	119	object	A smartphone burnt and melted into a white pillow, the pillowcase scorched.	
+tech	100	120	object	A glass eye with a camera lens for a pupil lying on a steel surgical tray.	
+gossip	100	101	object	A wine glass with a red lipstick print and an ashtray of lipstick-stained cigarette ends on a hotel bedside table.	
+gossip	100	102	object	A torn sequinned evening gown and one broken high heel on a marble hotel floor.	
+gossip	100	103	object	A diamond engagement ring lying at the bottom of a white toilet bowl.	
+gossip	100	104	object	A smartphone with a badly cracked screen lit up with dozens of missed-call notifications, lying on a bathroom floor.	
+gossip	100	105	object	A pregnancy test lying on the edge of a marble sink beside a diamond earring.	
+gossip	100	106	object	Spilled prescription pill bottles and an overturned champagne bottle on white bedsheets.	
+gossip	100	107	place	A hotel bed with the sheets torn half off, a bra on the lampshade, room-service trays on the floor, daylight.	
+gossip	100	108	place	A mansion swimming pool the morning after a party, inflatables, bottles and a dress floating in it.	
+gossip	100	109	place	The end of a red carpet after a premiere, littered with trampled bouquets, lanyards and a lost shoe.	
+gossip	100	110	place	A fence covered in flowers, candles and handwritten notes for a dead star.	
+gossip	100	111	body	A forearm tattoo of a name in script crossed out with a thick black bar, extreme close-up.	
+gossip	100	-	body	Two long legs in high heels stepping out of a limousine door, cropped at the hip, camera flash on the skin.	left out: refused by the image tool (sexual)
+gossip	100	112	body	A palm thrust at the lens blocking the shot, rings on the fingers, paparazzi flash.	
+gossip	100	113	body	A nose wrapped in a white surgical splint and tape, cropped so only nose and lips show.	
+gossip	100	114	crowd	A wall of dozens of paparazzi long lenses and flashguns pointing at the viewer, no faces, only lenses.	
+gossip	100	115	crowd	An airport arrivals hall packed with thousands of fans holding banners, seen from above.	
+gossip	100	116	animal	A tiny dog in a diamond collar peering out of a luxury handbag.	
+gossip	100	117	animal	A small dog in sunglasses sitting in a baby pushchair pushed along a shopping street.	
+gossip	100	118	object	A blond wig and a pair of false eyelashes left on the edge of a hotel sink.	
+gossip	100	119	object	A white wedding dress stuffed into a street rubbish bin.	

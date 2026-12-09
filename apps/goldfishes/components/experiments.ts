@@ -354,8 +354,8 @@ export const goldfishExperiments: readonly GoldfishExperiment[] = [
     area: "screen",
     section: "dated",
     date: "2026-12-05",
-    updated: "2026-12-05",
-    phrase: "simulation/3 on 300 bubbles and six pictures, each lying over a whole group of bubbles: the light on the pictures in four ways to go between, and the signs as two sets, all of them or the half that are one plump body",
+    updated: "2026-12-08",
+    phrase: "simulation/3's raft of 800 bubbles with the pictures in versions to compare: v1 the photographs (cats, kisses, politicians), v2 to v4 generated pictures of news, market, tech and gossip, opening on v4, the charged moments; the objects are the signs that carry them (logos, currencies, app icons)",
     load: () => import("./screen/simulation/4"),
   },
   {
@@ -415,6 +415,14 @@ export const goldfishExperiments: readonly GoldfishExperiment[] = [
     date: "2026-11-25",
     phrase: "2d-mobiles/3 with filters over its honest interface: each layer a cell reading its keyword, the water the goldfish moves, each glass through its goldfish's eye",
     load: () => import("./pc/2d-mobiles/4"),
+  },
+  {
+    key: "pc/2d-mobiles/5",
+    area: "pc",
+    section: "dated",
+    date: "2026-12-08",
+    phrase: "2d-mobiles/4 with its 치환 taken down a level: a cell is no longer a whole layer but each part of it, a name, a handle, a count, an icon, a photograph, a line of copy, so UI만 leaves only the photographs",
+    load: () => import("./pc/2d-mobiles/5"),
   },
   {
     key: "pc/archive/news-phones/1",

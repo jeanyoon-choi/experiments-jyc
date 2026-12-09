@@ -8,11 +8,12 @@ enum CropVersion: String, CaseIterable {
   case v2
 }
 
-let sourceDirectory = URL(fileURLWithPath: "apps/goldfishes/public/images/grid-2/politicians", isDirectory: true)
+let sourceDirectory = URL(fileURLWithPath: "apps/goldfishes/public/images/pictures/v1/politicians", isDirectory: true)
 let replacementSourceDirectory = URL(fileURLWithPath: "apps/goldfishes/public/images/0908/politician-lip-sources", isDirectory: true)
 let outputRoot = "apps/goldfishes/public/images/0908/politician-lips"
 let fileManager = FileManager.default
-let portraitPattern = try NSRegularExpression(pattern: #"^\d{3}\.jpg$"#, options: [.caseInsensitive])
+// The portraits moved to public/images/pictures/v1/politicians as NN.webp (2026-12-08); an identifier is now two digits.
+let portraitPattern = try NSRegularExpression(pattern: #"^\d{2}\.webp$"#, options: [.caseInsensitive])
 
 func matchesPortrait(_ name: String) -> Bool {
   portraitPattern.firstMatch(in: name, range: NSRange(name.startIndex..., in: name)) != nil
