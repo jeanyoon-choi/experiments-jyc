@@ -294,14 +294,15 @@ export function cover(ctx: Ctx, image: ImageBitmap | null, x: number, y: number,
     const scale = Math.max(w / image.width, h / image.height);
     const iw = image.width * scale;
     const ih = image.height * scale;
-    ctx.drawImage(image, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+    // The context's own drawing, by name: 이미지만 leaves a painter nothing else to draw with (paint/worker.ts).
+    (Object.getPrototypeOf(ctx) as { drawImage(this: Ctx, image: ImageBitmap, x: number, y: number, w: number, h: number): void }).drawImage.call(ctx, image, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
   } else {
     const hue = hashOf(fallback) % 360;
     const gradient = ctx.createLinearGradient(x, y, x + w, y + h);
     gradient.addColorStop(0, `hsl(${hue} 30% 70%)`);
     gradient.addColorStop(1, `hsl(${(hue + 40) % 360} 35% 45%)`);
     ctx.fillStyle = gradient;
-    ctx.fillRect(x, y, w, h);
+    (Object.getPrototypeOf(ctx) as Ctx).fillRect.call(ctx, x, y, w, h);
   }
   ctx.restore();
 }

@@ -421,6 +421,7 @@ export const goldfishExperiments: readonly GoldfishExperiment[] = [
     area: "pc",
     section: "dated",
     date: "2026-12-08",
+    updated: "2026-12-09",
     phrase: "2d-mobiles/4 with its 치환 taken down a level: a cell is no longer a whole layer but each part of it, a name, a handle, a count, an icon, a photograph, a line of copy, so UI만 leaves only the photographs",
     load: () => import("./pc/2d-mobiles/5"),
   },

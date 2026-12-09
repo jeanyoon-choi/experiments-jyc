@@ -17,7 +17,8 @@ export const GROUP_TEXELS = 5;
 export const GROUP_DEPTH = 5;
 /** Each phone owns this many consecutive groups; the first is its root (the whole device). */
 export const GROUPS_PER_PHONE = 64;
-export const MAX_PHONES = 100;
+// 200 glasses, and one more: the mobile every glass shows when the field is in step (phone/mirror.ts).
+export const MAX_PHONES = 201;
 /** A strip tile (the goldfish's tail beat) plays its frames at this many a second. */
 export const STRIP_FPS = 11;
 
@@ -40,7 +41,7 @@ uniform vec2 u_resolution;
 uniform float u_time;
 uniform vec4 u_crop;                              // pt cut off each glass: x top, y bottom
 uniform vec4 u_phones[${MAX_PHONES}];             // glass top-left (device px), px per pt, glass radius (pt)
-uniform vec4 u_filter[${MAX_PHONES}];             // 치환 per mobile: how far substituted 0–1, x the interface, z pictures, w copy; y dark ground 0/1
+uniform vec4 u_filter[${MAX_PHONES}];             // 치환 per mobile: how far substituted 0–1, x the interface, z pictures, w copy; y dark ground 0/1 × 4 + how bare 0–1 (이미지만: cells with no word)
 
 out vec2 v_uv;
 out vec2 v_local;
@@ -187,12 +188,16 @@ vec3 hueColor(float h) {
 
 void main() {
   vec4 color = v_layer >= 0.0 ? texture(u_atlas, vec3(v_uv, v_layer)) * v_color : v_color;
+  vec4 tile = color;
   // 치환: each part of the tile becomes a cell — a ground, a frame, one word stretched to fill it — read from the
   // tile's cells (filters/cell-map.ts: r ink, g pt inside the cell / 12, b its kind × 50, a the ink of the picture under it).
   // The interface, pictures and copy fade apart, and each mobile in its own time (phone/engine.ts, filters/rumour.ts).
   // A plain fill on the glass (an app's own ground between its tiles) goes to the cells' ground with the interface,
   // so no glass is left dark where no tile lies.
-  if (v_sub2.y > 1.5) color = mix(color, vec4(vec3(1.0 - v_filter.y), 1.0) * color.a, v_filter.x * u_sub.z);
+  float dark = step(2.0, v_filter.y);
+  // 이미지만: the cells are bare, the ground alone, no word and no frame.
+  float bare = v_filter.y - 4.0 * dark;
+  if (v_sub2.y > 1.5) color = mix(color, vec4(vec3(1.0 - dark), 1.0) * color.a, v_filter.x * u_sub.z);
   else if (v_sub2.y > 0.5 && u_sub.z > 0.0 && (v_filter.x > 0.0 || v_filter.z > 0.0 || v_filter.w > 0.0)) {
     vec4 m = textureLod(u_atlas, vec3(v_cells, v_sub2.x), 0.0);
     // The kind is not a quantity: read from the one texel under the pixel, never blended with its neighbour's.
@@ -202,8 +207,8 @@ void main() {
     bool picture = kind > 0.5 && kind < 2.5;
     // 0 none, 1 a picture, 2 a face, 3 copy, 4 the interface, 5 the interface on a picture.
     float into = kind < 0.5 ? 0.0 : kind < 1.5 ? v_filter.z : kind < 2.5 ? min(ui, v_filter.z) : kind < 3.5 ? v_filter.w : ui;
-    vec3 ground = vec3(1.0 - v_filter.y);
-    vec3 ink = vec3(v_filter.y);
+    vec3 ground = vec3(1.0 - dark);
+    vec3 ink = vec3(dark);
     vec3 cellGround = ground;
     vec3 cellInk = ink;
     bool hued = u_sub.w > 0.5 && v_sub2.z >= 0.0;
@@ -211,6 +216,7 @@ void main() {
       cellGround = hueColor(v_sub2.z);
       cellInk = vec3(0.0);
     }
+    cellGround = mix(cellGround, ground, bare);
     float inside = m.g * 12.0;
     float shape = clamp(inside * v_scale, 0.0, 1.0);
     float frameWidth = u_sub.y > 0.0 ? max(u_sub.y, 1.0 / v_scale) : 0.0;
@@ -221,7 +227,7 @@ void main() {
     // a picture keeps its place there until pictures themselves are substituted.
     vec4 under = mix(color, vec4(ground, 1.0) * color.a, ui * u_sub.z);
     if (picture || kind > 4.5) under = mix(under, color, shape);
-    vec4 cell = vec4(mix(cellGround, cellInk, max(mark, letters)), 1.0);
+    vec4 cell = vec4(mix(cellGround, cellInk, max(mark, letters) * (1.0 - bare)), 1.0);
     color = mix(under, cell, kind < 0.5 ? 0.0 : into * shape * u_sub.z);
     if (kind > 4.5) {
       // What lies on a picture gives way to the picture's own cell, whose word runs under it (a).
@@ -230,6 +236,8 @@ void main() {
       vec3 pictureInk = hued ? vec3(0.0) : ink;
       color = mix(color, vec4(mix(pictureGround, pictureInk, below), 1.0), v_filter.z * u_sub.z);
     }
+    // 이미지만: the tile is painted with its photographs alone (paint/worker.ts), and shows as it is.
+    color = mix(color, tile, bare * u_sub.z);
   }
   float alpha = v_alpha;
   if (v_radius > 0.0) {

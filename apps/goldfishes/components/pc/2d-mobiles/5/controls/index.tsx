@@ -15,6 +15,8 @@ import {
   LENS_RANGES,
   RHYTHM_RANGES,
   SUB_CHOICES,
+  TOGETHER_CHOICES,
+  TOGETHER_RANGES,
   SUB_RANGES,
   TUNING_DEFAULTS,
   WATER_CHOICES,
@@ -104,8 +106,10 @@ export function Controls({ tuning, setTuning }: { tuning: Tuning; setTuning: Dis
       {panel === "field" && (
         <div id="pc-mobiles-5-field" className={styles.panel} role="group" aria-label="필드">
           <p className={styles.heading}>필드</p>
+          <Choices choices={TOGETHER_CHOICES} tuning={tuning} setTuning={setTuning} />
+          {tuning.together === 2 && <Ranges ranges={TOGETHER_RANGES} tuning={tuning} setTuning={setTuning} />}
           <Ranges ranges={FIELD_RANGES} tuning={tuning} setTuning={setTuning} />
-          <button type="button" className={styles.reset} onClick={() => setTuning(reset(FIELD_RANGES.map((range) => range.key)))}>
+          <button type="button" className={styles.reset} onClick={() => setTuning(reset(["together", "spread", ...FIELD_RANGES.map((range) => range.key)]))}>
             기본값으로
           </button>
         </div>

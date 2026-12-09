@@ -20,6 +20,7 @@ import { subscribe, type FeedSource } from "./feed";
 import { fishSpec, Phone, type Drive } from "./phone";
 import type { AppId, Persona } from "../apps/types";
 import { renderFishStrips } from "../objects/goldfish";
+import { Mirror } from "./mirror";
 import { Scene } from "./scene";
 
 const ATLAS_SIZE = 2048;
@@ -27,6 +28,9 @@ const ATLAS_LAYERS = 20;
 /** Atlas room kept for each mobile, in whole glasses (its views, banners and what waits to be freed). Measured, docs/3.md. */
 // /4 kept 6; here every tile has its cells beside it, as large again. At 10 the atlas filled and glasses waited black (2026-12-08).
 const GLASSES_A_MOBILE = 12;
+/** 전파: who has it first is drawn anew every so many seconds, and a glass's lateness changes at most this many seconds a second. */
+const LATE_EVERY = 14;
+const LATE_RATE = 0.35;
 /**
  * 물결: how much water the goldfish moves. A touch on the glass drops this much height at once; swimming adds a little
  * each frame, by its speed (pt a second). The first values (a touch 1, a wake up to 0.5 a frame) never let the water
@@ -115,6 +119,16 @@ export class Engine {
   /** Mean ms per frame spent in each part, for `stats()`. */
   private readonly cost = { pump: 0, phones: 0, pack: 0, draw: 0 };
   private builtFor = "";
+  /** How many glasses the field shows. */
+  private mobiles = 0;
+  /** 콘텐츠 동기: the one mobile every glass shows; null when each runs its own. */
+  private mirror: Mirror | null = null;
+  /** Between the glasses, 0 black to 1 white; -1 before the first frame. */
+  private between = -1;
+  /** 전파: how late each glass is to be, what that was drawn for, and when it is drawn anew. */
+  private readonly late = new Float32Array(PHONES_MAX);
+  private lateFor = "";
+  private lateUntil = 0;
   private unsubscribe: (() => void) | null = null;
   private cssWidth = 1;
   private cssHeight = 1;
@@ -127,6 +141,7 @@ export class Engine {
   private readonly subUi = new Float32Array(PHONES_MAX);
   private readonly subPicture = new Float32Array(PHONES_MAX);
   private readonly subCopy = new Float32Array(PHONES_MAX);
+  private readonly subBare = new Float32Array(PHONES_MAX);
   private readonly subHeard = new Uint8Array(PHONES_MAX);
   private subHears: number[] = [];
   /** The state the field was last told to take; -1 before the first frame. */
@@ -135,6 +150,7 @@ export class Engine {
   private readonly post: PostFrame = {
     ripple: 0,
     lens: 0,
+    between: 0,
     lensAt: 0,
     grid: { x: 0, y: 0, pitchX: 1, pitchY: 1, w: 1, h: 1, columns: 1, count: 1 },
     fish: new Float32Array(PHONES_MAX * 2),
@@ -142,6 +158,7 @@ export class Engine {
     dropCount: 0,
     dropSize: 8,
     water: 0,
+    soft: 0,
     time: 0,
     rings: new Float32Array(PHONES_MAX * RINGS * 4),
   };
@@ -193,7 +210,8 @@ export class Engine {
     // A covering grid runs over the edges; the margins stay clear of it.
     this.compositor.inset = mode === "field" ? [(width * tuning.marginX * this.dpr) / 100, (height * tuning.marginY * this.dpr) / 100] : [0, 0];
     this.compositor.resize(width * this.dpr, height * this.dpr);
-    const key = `${phones}|${Math.round(scale * this.dpr * 40)}|${tuning.sharp}`;
+    const key = `${phones}|${Math.round(scale * this.dpr * 40)}|${tuning.sharp}|${mode === "field" && tuning.together > 0 ? "together" : ""}`;
+    this.mobiles = phones;
     if (key !== this.builtFor) {
       this.builtFor = key;
       this.build(phones, scale * this.dpr);
@@ -226,7 +244,7 @@ export class Engine {
       columns: grid.columns,
       count: phones,
     };
-    this.phones.forEach((_, index) => {
+    for (let index = 0; index < phones; index += 1) {
       const column = index % grid.columns;
       const row = Math.floor(index / grid.columns);
       this.seats.push({ column, row });
@@ -236,7 +254,7 @@ export class Engine {
       const placement = { x: x * this.dpr, y: y * this.dpr, scale: scale * this.dpr };
       this.placements.push(placement);
       this.compositor.place(index, placement, tuning.radius);
-    });
+    }
   }
 
   private build(count: number, pxPerPt: number) {
@@ -246,20 +264,25 @@ export class Engine {
     // Tiles painted at the size they are shown (never above 2 px per pt).
     // Tiles painted finer than they are shown (`sharp`), never above 3 px per pt, and never so fine that the
     // atlas cannot hold what the field shows: a glass left waiting for room is a black screen.
-    const room = Math.sqrt((ATLAS_LAYERS * ATLAS_SIZE * ATLAS_SIZE) / (390 * 844 * GLASSES_A_MOBILE * count));
+    // 콘텐츠 동기: one mobile is run and every glass shows it, so the atlas holds one mobile's tiles.
+    const together = this.options.mode === "field" && this.tuning().together > 0;
+    const run = together ? 1 : count;
+    this.mirror = null;
+    const room = Math.sqrt((ATLAS_LAYERS * ATLAS_SIZE * ATLAS_SIZE) / (390 * 844 * GLASSES_A_MOBILE * run));
     // The atlas is cut into columns a glass wide, and a whole glass (a clip, a home screen) takes a column's height
     // or half of it: just past half, every column holds one and the rest of it is lost. So the size is also brought
     // down until whole glasses fit as the columns really hold them (12 mobiles waited blank at 1.33 px a pt, where
     // 20 layers held 60 whole glasses; at 1.2 they hold 160. 2026-12-08).
     let tileScale = Math.max(0.3, Math.min(3, pxPerPt * this.tuning().sharp, room));
     const holds = (scale: number) => ATLAS_LAYERS * Math.floor(ATLAS_SIZE / (390 * scale + 4)) * Math.floor(ATLAS_SIZE / (844 * scale + 4));
-    while (tileScale > 0.3 && holds(tileScale) < GLASSES_A_MOBILE * count * 0.75) tileScale *= 0.97;
+    while (tileScale > 0.3 && holds(tileScale) < GLASSES_A_MOBILE * run * 0.75) tileScale *= 0.97;
     this.tiles = new Tiles(this.compositor, tileScale, workers);
-    this.scene = new Scene(this.compositor, this.tiles, count);
+    this.scene = new Scene(this.compositor, this.tiles, count + 1);
     this.scene.hue = this.hueOfKeyword;
     // Before any mobile asks for a tile: each is painted with its cells.
     this.readAs = "";
     this.reread();
+    this.tiles.strip(this.tuning().sub === 4);
     // bubble/7's goldfish, its tail beat in frames, at the size a thumb is shown (≤ 160 px a frame: 12 fit a layer).
     const fishPx = Math.min(160, this.tiles.columnWidth, Math.max(48, Math.round(72 * pxPerPt * 1.3 * Math.max(1, this.tuning().thumbSize))));
     for (const strip of renderFishStrips(fishPx)) this.tiles.provide(fishSpec(strip.palette), strip.pixels, strip.size, strip.size * strip.frames);
@@ -283,6 +306,13 @@ export class Engine {
     this.slotToPhones = new Map();
     slots.forEach((slot, index) => this.slotToPhones.set(slot, [...(this.slotToPhones.get(slot) ?? []), index]));
     this.pendingStrikes.length = 0;
+    if (together) {
+      // Its groups are one past the glasses'; what reaches the first seat's slot reaches it.
+      this.phones = [new Phone(this.scene, this.tiles, count, personaFor(0), env, now)];
+      this.mirror = new Mirror(this.compositor, count, count);
+      this.lateFor = "";
+      return;
+    }
     this.phones = Array.from({ length: count }, (_, index) => new Phone(this.scene, this.tiles, index, personaFor(index), env, now + index * 0.012));
   }
 
@@ -334,6 +364,9 @@ export class Engine {
    * and copy (body text, titles).
    *   1 치환: all three. 2 콘텐츠만: pictures and copy, the interface as it is (SCC substitution/3's 콘텐츠만).
    *   3 UI만: everything but the photographs (user, 2026-12-08).
+   *   4 이미지만: nothing of the interface at all, no text, no cell — only the photographs and faces are left on a
+   *     glass, on the ground (user, 2026-12-09). The tiles themselves are painted so (paint/tiles.ts `strip`); the
+   *     fade here takes the interface off each glass as it hears.
    * A switch reaches each mobile as it hears of it, so between any two states the change spreads over the field
    * while what comes fades in and what goes fades out on each glass.
    */
@@ -347,21 +380,26 @@ export class Engine {
       this.subHears = first ? [] : rumour(this.seats, SUB_WITHIN - SUB_FADE).map((time) => now + time);
     }
     this.reread();
+    this.tiles.strip(tuning.sub === 4);
     const smooth = (value: number) => value * value * (3 - 2 * value);
     const step = first ? 1 : dt / SUB_FADE;
     const toward = (value: number, to: number) => (to > value ? Math.min(to, value + step) : Math.max(to, value - step));
     const filters = this.compositor.filters;
-    this.phones.forEach((phone, index) => {
+    for (let index = 0; index < this.mobiles; index += 1) {
+      const phone = this.phones[index] ?? this.phones[0];
+      if (!phone) break;
       if (first || now >= (this.subHears[index] ?? 0)) this.subHeard[index] = tuning.sub;
       const state = this.subHeard[index]!;
-      this.subUi[index] = toward(this.subUi[index]!, state === 1 || state === 3 ? 1 : 0);
+      this.subUi[index] = toward(this.subUi[index]!, state === 1 || state >= 3 ? 1 : 0);
       this.subPicture[index] = toward(this.subPicture[index]!, state === 1 || state === 2 ? 1 : 0);
       this.subCopy[index] = toward(this.subCopy[index]!, state > 0 ? 1 : 0);
+      this.subBare[index] = toward(this.subBare[index]!, state === 4 ? 1 : 0);
       filters[index * 4] = smooth(this.subUi[index]!);
-      filters[index * 4 + 1] = tuning.ground === 1 || (tuning.ground === 2 && phone.dark) ? 1 : 0;
+      // The ground's side (0 or 4) and how bare the cells are (0–1), in one number (gl/shaders.ts).
+      filters[index * 4 + 1] = (tuning.ground === 1 || (tuning.ground === 2 && phone.dark) ? 4 : 0) + smooth(this.subBare[index]!);
       filters[index * 4 + 2] = smooth(this.subPicture[index]!);
       filters[index * 4 + 3] = smooth(this.subCopy[index]!);
-    });
+    }
     this.compositor.sub = [0, tuning.frame, tuning.cells, tuning.ink];
   }
 
@@ -380,7 +418,10 @@ export class Engine {
     post.ripple = tuning.ripple;
     post.lens = tuning.lens;
     post.lensAt = tuning.lensAt;
-    post.water = tuning.water;
+    // 자연 (3): each drop's waves worked out as water carries them (gl/post.ts `naturalAt`), from the same drops as 고리.
+    const natural = tuning.water === 3;
+    post.water = natural ? 0 : tuning.water;
+    post.soft = natural ? 1 : 0;
     post.time = now;
     post.dropCount = 0;
     const top = tuning.cropTop;
@@ -394,15 +435,18 @@ export class Engine {
       post.rings.set([x, y, now, amount], (index * RINGS + this.ringNext[index]!) * 4);
       this.ringNext[index] = (this.ringNext[index]! + 1) % RINGS;
     };
-    this.phones.forEach((phone, index) => {
+    const mirror = this.mirror;
+    for (let index = 0; index < this.mobiles; index += 1) {
+      const phone = mirror ? null : this.phones[index];
+      if (!mirror && !phone) break;
       const placement = this.placements[index];
-      const fish = placement ? phone.fishAt(now) : null;
+      const touches = mirror ? mirror.touchesOf(index) : phone!.takeTouches();
+      const fish = placement ? (mirror ? mirror.fishOf(index) : phone!.fishAt(now)) : null;
       const onGlass = fish && fish.x >= 0 && fish.x <= 390 && fish.y >= top && fish.y <= bottom;
       if (!placement || !fish || !onGlass) {
         post.fish[index * 2] = -1e6;
         this.fishBefore[index * 2] = -1e6;
-        phone.takeTouches();
-        return;
+        continue;
       }
       const x = placement.x + fish.x * placement.scale;
       const y = placement.y + fish.y * placement.scale;
@@ -410,7 +454,7 @@ export class Engine {
       post.fish[index * 2 + 1] = y;
       post.dropSize = Math.max(6, placement.scale * 44);
       if (tuning.ripple > 0) {
-        for (const touch of phone.takeTouches()) {
+        for (const touch of touches) {
           const tx = placement.x + touch.x * placement.scale;
           const ty = placement.y + touch.y * placement.scale;
           drop(tx, ty, TOUCH_DROP);
@@ -426,13 +470,14 @@ export class Engine {
           this.swum[index] = this.swum[index]! + moved;
           if (this.swum[index]! > WAKE_EVERY) {
             this.swum[index] = 0;
-            ring(index, x, y, WAKE_RING);
+            // 자연: swimming stirs the water far less than a touch does.
+            ring(index, x, y, natural ? WAKE_RING * 0.4 : WAKE_RING);
           }
         }
-      } else phone.takeTouches();
+      }
       this.fishBefore[index * 2] = x;
       this.fishBefore[index * 2 + 1] = y;
-    });
+    }
     return post;
   }
 
@@ -522,10 +567,41 @@ export class Engine {
     while (this.recentKeywords.length && this.recentKeywords[0]!.t < now - 4) this.recentKeywords.shift();
     while (this.strikeTimes.length && this.strikeTimes[0]! < now - 5) this.strikeTimes.shift();
     this.substitute(now, dt);
+    const changed = this.scene.dirty;
+    let { data, count } = this.scene.pack();
+    const mirror = this.mirror;
+    const one = this.phones[0];
+    if (mirror && one) {
+      // 전파: it reaches the field as a rumour does (filters/rumour.ts) — a few mobiles have it first, each passes it
+      // to the ones beside it, some sooner and some later — and who has it first changes every while. 동시: none late.
+      // A glass comes to its new lateness slowly, running a little fast or slow, never jumping (never backwards).
+      const tuning = this.tuning();
+      const key = `${tuning.together}|${tuning.spread}|${this.seats.length}`;
+      if (key !== this.lateFor || now > this.lateUntil) {
+        const first = this.lateFor === "";
+        this.lateFor = key;
+        this.lateUntil = now + LATE_EVERY;
+        const late = tuning.together === 2 ? rumour(this.seats, tuning.spread) : [];
+        for (let index = 0; index < this.mobiles; index += 1) this.late[index] = late[index] ?? 0;
+        if (first) mirror.delays.set(this.late.subarray(0, this.mobiles));
+      }
+      const most = LATE_RATE * dt;
+      for (let index = 0; index < this.mobiles; index += 1) {
+        const by = this.late[index]! - mirror.delays[index]!;
+        mirror.delays[index] = mirror.delays[index]! + Math.max(-most, Math.min(most, by));
+      }
+      mirror.step(now, { data, count }, changed, one.fishAt(now), one.takeTouches());
+      data = mirror.data;
+      count = mirror.count;
+    }
+    // Between the glasses (user, 2026-12-09): white when every glass is on the white ground, black otherwise.
+    const white = this.tuning().sub > 0 && this.tuning().ground === 0 ? 1 : 0;
+    this.between = this.between < 0 ? white : white > this.between ? Math.min(white, this.between + dt / SUB_FADE) : Math.max(white, this.between - dt / SUB_FADE);
+    const between = this.between;
+    this.post.between = between;
     const after = this.after(now, dt);
-    const { data, count } = this.scene.pack();
     const t3 = performance.now();
-    this.compositor.draw(now, data, count, [0, 0, 0], after);
+    this.compositor.draw(now, data, count, [between, between, between], after);
     const t4 = performance.now();
     const k = 0.05;
     this.cost.pump += (t1 - t0 - this.cost.pump) * k;

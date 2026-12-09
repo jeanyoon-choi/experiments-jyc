@@ -8,9 +8,11 @@ import { APP_NAMES } from "../apps/icons";
 import { APP_IDS } from "../apps/registry";
 import type { AppId } from "../apps/types";
 import { KEYWORDS } from "../content/keywords";
-import { PHONES_MAX } from "../model/tuning";
+import type { Dispatch, SetStateAction } from "react";
+import { PHONES_MAX, type Tuning } from "../model/tuning";
 import type { FieldMode } from "../phone/engine";
 import styles from "./mode.module.css";
+import { PresetSwitch } from "./preset";
 
 export type ModeState = { mode: FieldMode; seat: number; keyword: string; app: AppId | "" };
 
@@ -20,7 +22,7 @@ const MODES: readonly { id: FieldMode; label: string }[] = [
   { id: "hand", label: "손" },
 ];
 
-export function ModeControl({ state, onChange }: { state: ModeState; onChange: (next: ModeState) => void }) {
+export function ModeControl({ state, onChange, tuning, setTuning }: { state: ModeState; onChange: (next: ModeState) => void; tuning: Tuning; setTuning: Dispatch<SetStateAction<Tuning>> }) {
   const one = state.mode !== "field";
   const step = (by: number) => onChange({ ...state, seat: (state.seat + by + PHONES_MAX) % PHONES_MAX });
   return (
@@ -52,6 +54,7 @@ export function ModeControl({ state, onChange }: { state: ModeState; onChange: (
           </select>
         </div>
       )}
+      <PresetSwitch tuning={tuning} setTuning={setTuning} />
       <div className={styles.switch} role="group" aria-label="모드">
         {MODES.map((mode) => (
           <button key={mode.id} type="button" aria-pressed={state.mode === mode.id} onClick={() => onChange({ ...state, mode: mode.id })}>

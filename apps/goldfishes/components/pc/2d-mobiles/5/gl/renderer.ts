@@ -133,7 +133,27 @@ export class Compositor {
     this.phones.set([x, y, scale, radius], index * 4);
   }
 
+  /** How many times a mobile has written a group (not counting `mirrorGroups`). */
+  groupWrites = 0;
+
+  /** A glass's groups, as another mobile's were `delay` s ago (phone/mirror.ts): its rows, its motions that much later. */
+  mirrorGroups(to: number, rows: Float32Array, from: number, delay: number) {
+    const first = to * GROUPS_PER_PHONE;
+    const base = first * GROUP_TEXELS * 4;
+    this.groups.set(rows, base);
+    const shift = (to - from) * GROUPS_PER_PHONE;
+    for (let group = 0; group < GROUPS_PER_PHONE; group += 1) {
+      const at = base + group * GROUP_TEXELS * 4;
+      this.groups[at] = this.groups[at]! + delay;
+      this.groups[at + 1] = this.groups[at + 1]! + delay;
+      if (this.groups[at + 3]! >= 0) this.groups[at + 3] = this.groups[at + 3]! + shift;
+    }
+    if (first < this.groupsDirtyFrom) this.groupsDirtyFrom = first;
+    if (first + GROUPS_PER_PHONE - 1 > this.groupsDirtyTo) this.groupsDirtyTo = first + GROUPS_PER_PHONE - 1;
+  }
+
   writeGroup(index: number, motion: Motion, parent: number) {
+    this.groupWrites += 1;
     const at = index * GROUP_TEXELS * 4;
     const { from, to } = motion;
     this.groups.set(

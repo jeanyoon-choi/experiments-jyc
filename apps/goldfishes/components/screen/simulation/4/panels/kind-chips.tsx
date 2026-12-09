@@ -24,6 +24,8 @@ type CatalogueFoldsProps = {
   /** What follows a group's name in its summary, and a subgroup's in its own. */
   groupNote: (group: ObjectGroup) => string | number;
   subNote: (sub: Subgroup) => string | number;
+  /** What a group's fold opens on, above its subgroups (오브제: the whole group on or off). */
+  head?: (group: ObjectGroup) => ReactNode;
   /** A subgroup's row of chips: its label, and the chips before its kinds'. */
   chipsLabel: (group: ObjectGroup, sub: Subgroup) => string;
   before?: (sub: Subgroup) => ReactNode;
@@ -31,11 +33,13 @@ type CatalogueFoldsProps = {
 };
 
 /** Each catalogue group folded, each of its subgroups folded in it, one chip per kind (오브제's 세부, and the kinds to pick from). */
-export function CatalogueFolds({ id, groupNote, subNote, chipsLabel, before, chip }: CatalogueFoldsProps) {
+export function CatalogueFolds({ id, groupNote, subNote, head, chipsLabel, before, chip }: CatalogueFoldsProps) {
   return CATALOGUE_PANEL_GROUPS.map((group) => (
     <Fold key={group} id={`${id}/${group}`} summary={`${GROUP_LABEL[group]} · ${groupNote(group)}`}>
-      {() =>
-        SUBGROUPS_OF[group].map((sub) => (
+      {() => (
+        <>
+          {head?.(group)}
+          {SUBGROUPS_OF[group].map((sub) => (
           <Fold key={sub.label} id={`${id}/${group}/${sub.label}`} summary={`${sub.label || GROUP_LABEL[group]} · ${subNote(sub)}`}>
             {() => (
               <Chips label={chipsLabel(group, sub)}>
@@ -44,8 +48,9 @@ export function CatalogueFolds({ id, groupNote, subNote, chipsLabel, before, chi
               </Chips>
             )}
           </Fold>
-        ))
-      }
+          ))}
+        </>
+      )}
     </Fold>
   ));
 }

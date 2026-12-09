@@ -33,6 +33,8 @@ export type Tile = {
   parts: Part[];
   /** The reading its cells were painted in (`readingKey`). */
   read: string;
+  /** Painted as 이미지만 paints: its photographs and faces alone. */
+  bare: boolean;
 };
 
 /** What the cells of a tile read now, or null for a tile with none (filters/sign.ts `readingOf`), and that reading's key. */
@@ -52,6 +54,11 @@ export class Tiles {
   private readonly remapping = new Map<number, { tile: Tile; read: string }>();
   private readonly remapped: { tile: Tile; map: CellMap; read: string }[] = [];
   private reader: Reader = { key: "", of: () => null };
+  /** 이미지만: tiles are painted with their photographs and faces alone. */
+  private bare = false;
+  private readonly redo = new Set<Tile>();
+  private readonly redoing = new Map<number, Tile>();
+  private readonly redone: { tile: Tile; pixels: Uint8Array; width: number; height: number; map: CellMap | null }[] = [];
   private readonly atlas: ColumnAtlas;
   private nextId = 1;
   private warned = false;
@@ -81,7 +88,7 @@ export class Tiles {
     const key = keyOf(spec);
     let tile = this.cache.get(key);
     if (!tile) {
-      tile = { key, spec, ready: false, failed: false, h: spec.h ?? 0, slot: null, uv: [0, 0, 0, 0], hotspots: [], refs: 0, lastUsed: performance.now(), waiting: [], cells: null, cellsUv: [0, 0, 0, 0], parts: [], read: "" };
+      tile = { key, spec, ready: false, failed: false, h: spec.h ?? 0, slot: null, uv: [0, 0, 0, 0], hotspots: [], refs: 0, lastUsed: performance.now(), waiting: [], cells: null, cellsUv: [0, 0, 0, 0], parts: [], read: "", bare: false };
       this.cache.set(key, tile);
       this.queue[urgent ? "unshift" : "push"]({ tile, urgent });
       if (!spec.painter.startsWith("main.")) this.dispatch();
@@ -108,6 +115,17 @@ export class Tiles {
     this.dispatch();
   }
 
+  /**
+   * 이미지만 on or off. Tiles asked for later are painted so; those already painted are painted again into the place
+   * they have, the ones on a glass first.
+   */
+  strip(bare: boolean) {
+    if (bare === this.bare) return;
+    this.bare = bare;
+    for (const tile of this.cache.values()) if (tile.slot && tile.bare !== bare && !tile.spec.painter.startsWith("main.")) this.redo.add(tile);
+    this.dispatch();
+  }
+
   /** Tiles waiting to be painted or uploaded. */
   get backlog() {
     return this.queue.length + this.arrived.length;
@@ -115,7 +133,7 @@ export class Tiles {
 
   /** Tiles whose cells are still in an earlier reading. */
   get rereading() {
-    return this.stale.size + this.remapping.size + this.remapped.length;
+    return this.stale.size + this.remapping.size + this.remapped.length + this.redo.size + this.redoing.size + this.redone.length;
   }
 
   /** Resolves when the tile can be drawn (or has failed: then it is drawn as nothing). */
@@ -151,7 +169,31 @@ export class Tiles {
       this.byId.set(id, tile);
       this.inflight[best]! += 1;
       tile.read = this.reader.key;
-      const request: PaintRequest = { id, spec: tile.spec, scale: this.scale, cells: this.reader.of(tile.spec) };
+      tile.bare = this.bare;
+      const request: PaintRequest = { id, spec: tile.spec, scale: this.scale, cells: this.reader.of(tile.spec), bare: this.bare };
+      this.workers[best]!.postMessage(request);
+    }
+    // Then tiles to paint again whole (이미지만 on or off), those on a glass first.
+    while (this.redo.size) {
+      const best = this.idlest();
+      if (best < 0) return;
+      let tile: Tile | undefined;
+      for (const each of this.redo) {
+        tile ??= each;
+        if (each.refs > 0) {
+          tile = each;
+          break;
+        }
+      }
+      this.redo.delete(tile!);
+      if (!tile!.slot || tile!.bare === this.bare) continue;
+      const id = this.nextId++;
+      this.redoing.set(id, tile!);
+      this.inflight[best]! += 1;
+      tile!.bare = this.bare;
+      tile!.read = this.reader.key;
+      this.stale.delete(tile!);
+      const request: PaintRequest = { id, spec: tile!.spec, scale: this.scale, cells: tile!.cells ? this.reader.of(tile!.spec) : null, bare: this.bare };
       this.workers[best]!.postMessage(request);
     }
     // New tiles first; then cells to paint again, those on a glass before the rest.
@@ -183,6 +225,13 @@ export class Tiles {
       const job = this.remapping.get(result.id);
       this.remapping.delete(result.id);
       if (job) this.remapped.push({ tile: job.tile, map: result.remapped, read: job.read });
+      this.dispatch();
+      return;
+    }
+    const again = this.redoing.get(result.id);
+    if (again) {
+      this.redoing.delete(result.id);
+      if ("pixels" in result) this.redone.push({ tile: again, pixels: result.pixels, width: result.width, height: result.height, map: result.map });
       this.dispatch();
       return;
     }
@@ -256,6 +305,7 @@ export class Tiles {
         // Painted while the reading changed: its cells are painted again.
         if (tile.read !== this.reader.key) this.stale.add(tile);
       }
+      if (tile.bare !== this.bare) this.redo.add(tile);
       tile.ready = true;
       uploaded += 1;
       this.painted += 1;
@@ -270,7 +320,17 @@ export class Tiles {
       tile.read = read;
       if (read !== this.reader.key) this.stale.add(tile);
     }
-    if (this.stale.size) this.dispatch();
+    // A tile painted again goes where it already is.
+    while (this.redone.length && (uploaded === 0 || performance.now() - start < budget)) {
+      const { tile, pixels, width, height, map } = this.redone.shift()!;
+      uploaded += 1;
+      if (!tile.slot || tile.slot.w !== width || tile.slot.h !== height) continue;
+      this.compositor.upload(tile.slot, pixels);
+      if (map && tile.cells && tile.cells.w === map.width && tile.cells.h === map.height) this.compositor.upload(tile.cells, map.pixels);
+      if (tile.bare !== this.bare) this.redo.add(tile);
+      if (tile.cells && tile.read !== this.reader.key) this.stale.add(tile);
+    }
+    if (this.stale.size || this.redo.size) this.dispatch();
   }
 
   private allocate(w: number, h: number) {
@@ -284,6 +344,7 @@ export class Tiles {
       if (tile.cells) this.atlas.release(tile.cells);
       tile.cells = null;
       this.stale.delete(tile);
+      this.redo.delete(tile);
       tile.ready = false;
       this.cache.delete(tile.key);
       slot = this.atlas.alloc(w, h);

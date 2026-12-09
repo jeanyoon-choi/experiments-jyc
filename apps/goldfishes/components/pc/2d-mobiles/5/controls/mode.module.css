@@ -45,6 +45,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+.preset {
+  min-width: 96px;
+  padding: 0 4px;
+  text-align: center;
+  font: 400 13px Arial, Helvetica, sans-serif;
+  white-space: nowrap;
+}
+.preset b { margin-right: 3px; font-weight: 600; }
+
 .switch select {
   height: 36px;
   border: 0;

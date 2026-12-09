@@ -34,6 +34,10 @@ export type Tuning = {
   rest: number;
   /** How far a strong strike ripples to neighbouring phones, 0–1. */
   wave: number;
+  /** 콘텐츠 동기: 0 each mobile its own (제각각), 1 every glass the same at the same moment (동시), 2 the same, reaching each mobile as a rumour does, a few first and their neighbours after them (전파). */
+  together: number;
+  /** 전파: seconds until the last mobile of the field has what the first one had. */
+  spread: number;
   /** Field-wide synchrony when the strike rate surges: 1 on, 0 off. */
   sync: number;
   /** 1: the grid covers the viewport and runs over its edges, nothing left empty; 0: the whole grid fits inside, as pc/2d-mobiles/2. */
@@ -58,7 +62,7 @@ export type Tuning = {
   /** Tile px painted per px shown: above 1 a screen stays sharp while it scrolls and glides between pixels. */
   sharp: number;
   // The filters (필터; filters/, gl/post.ts). Everything off is pc/2d-mobiles/3 as it is.
-  /** 치환, what a glass shows: 0 원본, 1 치환 (every part a cell), 2 콘텐츠만 (pictures and copy), 3 UI만 (every part but the photographs). */
+  /** 치환, what a glass shows: 0 원본, 1 치환 (every part a cell), 2 콘텐츠만 (pictures and copy), 3 UI만 (every part but the photographs), 4 이미지만 (as UI만, the cells bare: only the photographs left). */
   sub: number;
   /** What a cell reads: 0 its tile's keyword, 1 what the part is, 2 a command. */
   words: number;
@@ -85,7 +89,7 @@ export type Tuning = {
 };
 
 export const TUNING_DEFAULTS: Tuning = {
-  phones: 100,
+  phones: 200,
   speed: 1,
   hop: 3.6,
   viaBanner: 0.45,
@@ -94,7 +98,7 @@ export const TUNING_DEFAULTS: Tuning = {
   viaHome: 0.15,
   open: 0.5,
   ads: 1.6,
-  thumb: 1,
+  thumb: 0,
   thumbSize: 1,
   // No mobile ever goes dark here (user, 2026-11-25); 꺼짐 and 한도 무시 stay as options.
   death: "off",
@@ -102,6 +106,8 @@ export const TUNING_DEFAULTS: Tuning = {
   stillness: 14,
   rest: 2.5,
   wave: 0.5,
+  together: 0,
+  spread: 2.5,
   sync: 1,
   // The arrangement (배치): change these to change what the route opens with.
   cover: 1,
@@ -118,23 +124,45 @@ export const TUNING_DEFAULTS: Tuning = {
   sharp: 1.25,
   // The filters the route opens with, as /4 (user, 2026-11-25): keyword cells, black on white, with no frame, the goldfish's rings,
   // and its lens at full, travelling with it. `?sub=0&ripple=0&lens=0` is pc/2d-mobiles/3 as it is.
-  sub: 3,
+  // The route opens in preset 2 (user, 2026-12-09): 200 mobiles, 이미지만 on black, open water, no lens. Preset 1 is what it
+  // opened in before (PRESETS below).
+  sub: 4,
   words: 0,
   // Cells that cover the glass (user, 2026-12-08: the first /5, each cell its part's own size, left the glass mostly empty).
   fit: 0,
   face: 0,
   ink: 0,
-  ground: 0,
+  ground: 1,
   frame: 0,
   cells: 1,
-  ripple: 0.65,
-  water: 0,
-  lens: 1,
+  ripple: 0.75,
+  water: 1,
+  lens: 0,
   lensAt: 1,
 };
 
-/** The most mobiles a field holds (gl/shaders.ts MAX_PHONES). */
-export const PHONES_MAX = 100;
+/**
+ * The route's presets, stepped through at the bottom left (controls/preset.tsx). A preset is the values it sets;
+ * every key any preset sets is set by each (from the defaults where it names none), and the others are left as they are.
+ */
+export type Preset = { label: string; name: string; values: Partial<Tuning> };
+export const PRESETS: readonly Preset[] = [
+  { label: "1", name: "UI만", values: { phones: 100, sub: 3, ground: 0, ripple: 0.65, water: 0, lens: 1 } },
+  { label: "2", name: "이미지만", values: {} },
+];
+const PRESET_KEYS = [...new Set(PRESETS.flatMap((preset) => Object.keys(preset.values)))] as (keyof Tuning)[];
+
+export function withPreset(tuning: Tuning, preset: Preset): Tuning {
+  return { ...tuning, ...Object.fromEntries(PRESET_KEYS.map((key) => [key, TUNING_DEFAULTS[key]])), ...preset.values };
+}
+
+/** Which preset the values now are; null when a value any preset sets is another. */
+export function presetOf(tuning: Tuning) {
+  return PRESETS.find((preset) => PRESET_KEYS.every((key) => tuning[key] === (preset.values[key] ?? TUNING_DEFAULTS[key]))) ?? null;
+}
+
+/** The most mobiles a field holds (gl/shaders.ts MAX_PHONES, less the one a field in step shows). */
+export const PHONES_MAX = 200;
 /** The screen's slots (socket feed/1): past this many mobiles, two share a slot. */
 export const FEED_SLOTS = 64;
 
@@ -185,8 +213,14 @@ export const LAYOUT_RANGES: readonly Range[] = [
 
 export type Choice = { key: Exclude<keyof Tuning, "death">; label: string; options: readonly string[] };
 
+/** 콘텐츠 동기, at the top of 필드. */
+export const TOGETHER_CHOICES: readonly Choice[] = [{ key: "together", label: "콘텐츠 동기", options: ["제각각", "동시", "전파"] }];
+export const TOGETHER_RANGES: readonly Range[] = [
+  { key: "spread", label: "전파에 걸리는 시간 (필드 끝까지)", min: 0.2, max: 12, step: 0.1, format: (v) => `${v.toFixed(1)}초` },
+];
+
 export const SUB_CHOICES: readonly Choice[] = [
-  { key: "sub", label: "화면", options: ["원본", "치환", "콘텐츠만", "UI만"] },
+  { key: "sub", label: "화면", options: ["원본", "치환", "콘텐츠만", "UI만", "이미지만"] },
   { key: "words", label: "칸이 읽는 것", options: ["키워드", "요소", "명령어"] },
   { key: "fit", label: "칸 크기", options: ["화면 채움", "요소 크기"] },
   { key: "face", label: "서체", options: ["Helvetica", "Impact", "SF Black", "Futura", "Menlo", "Didot", "Thin"] },
@@ -203,7 +237,7 @@ export const WATER_RANGES: readonly Range[] = [
   { key: "ripple", label: "물결 (0: 끔)", min: 0, max: 1, step: 0.05, format: (v) => (v ? `${Math.round(v * 100)}%` : "끔") },
 ];
 export const WATER_CHOICES: readonly Choice[] = [
-  { key: "water", label: "물결 방식", options: ["고리", "열린 물", "어항"] },
+  { key: "water", label: "물결 방식", options: ["고리", "열린 물", "어항", "자연"] },
   { key: "thumb", label: "금붕어", options: ["숨김", "보임"] },
 ];
 

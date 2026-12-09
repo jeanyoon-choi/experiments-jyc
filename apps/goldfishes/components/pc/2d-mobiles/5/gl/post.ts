@@ -31,8 +31,12 @@ export type PostFrame = {
   dropSize: number;
   /** How the water is made: 0 rings worked out for each drop, 1 the stepped surface with edges that take a wave in, 2 the same with edges that turn it back. */
   water: number;
+  /** 자연 (1): with `water` 0, each drop's waves worked out as water carries them, long and short at their own speeds. */
+  soft: number;
   /** The engine's clock, seconds. */
   time: number;
+  /** Between the glasses: 0 black, 1 white. */
+  between: number;
   /** The last RINGS drops of each mobile, by seat: x, y (device px), the moment it fell, its amount (0: none). */
   rings: Float32Array;
 };
@@ -116,6 +120,8 @@ uniform float u_time;
 uniform vec4 u_grid;   // first glass's corner, step to the next (device px, y down)
 uniform vec4 u_cell;   // a glass's size, columns, count
 uniform vec4 u_fx;     // ripple, lens, lens centre (0 middle, 1 goldfish), water (0 none, 1 the stepped surface, 2 rings)
+uniform float u_soft;    // 1: 자연, a drop's waves as water carries them (naturalAt)
+uniform float u_between; // what is between the glasses, and where a lens runs off its glass: 0 black, 1 white
 out vec4 outColor;
 
 // A drop in open water, worked out rather than stepped: a short train of waves on a ring that grows at one speed,
@@ -144,6 +150,57 @@ vec3 ringsAt(vec2 p, float seat, float px) {
     float rise = body * (-2.0 * s / w2 * c - RING_WAVE * n);
     float bend = body * ((4.0 * s * s / (w2 * w2) - 2.0 / w2 - RING_WAVE * RING_WAVE) * c + 4.0 * s * RING_WAVE / w2 * n);
     sum += vec3(r > 0.001 ? v / r * rise : vec2(0.0), bend);
+  }
+  return sum;
+}
+
+// 자연 (user, 2026-12-09). On water a wave's speed depends on its length: long waves are carried by gravity and
+// short ones by the surface's tension, w² = g k + s k³, and no wave's energy travels slower than a least speed
+// (17.7 cm a second on real water, where the two meet). So a drop does not send out a train of equal rings.
+// Inside a circle growing at that least speed the water is already calm; the circle's edge is where the waves
+// gather, the strongest; outside it run the long waves, longer the farther out, and just ahead of the edge the
+// short ripples, which the water's thickness takes first. Each is worked out where it stands (the wave whose
+// energy has reached r in the time t), not stepped.
+// A glass is taken as water 30 cm across (13 pt a cm), seen a little slowed.
+const float WATER_G = 12753.0;     // gravity, pt / s²
+const float WATER_S = 162578.0;    // tension over density, pt³ / s²
+const float WATER_LEAST = 230.0;   // the least speed of a wave's energy, pt / s
+const float WATER_SLOW = 0.55;
+const float WATER_LIFE = 3.2;
+const float WATER_DROP = 5.5;      // how wide what fell is, pt: nothing shorter than it is raised
+const float WATER_THICK = 26.0;    // how fast a short wave is spent
+
+vec3 naturalAt(vec2 p, float seat, float px) {
+  vec3 sum = vec3(0.0);
+  for (int index = 0; index < ${RINGS}; index += 1) {
+    vec4 ring = texelFetch(u_rings, ivec2(index, int(seat)), 0);
+    float age = (u_time - ring.z) * WATER_SLOW;
+    if (ring.w <= 0.0 || age < 0.03 || age > WATER_LIFE) continue;
+    vec2 v = (p - ring.xy) / px;
+    float r = max(length(v), 0.5);
+    // How fast a wave must have travelled to be here now, in least speeds: under 1, none has.
+    float pace = r / age / WATER_LEAST;
+    // (Far ahead of the edge almost nothing has arrived yet.)
+    if (pace < 0.68 || pace > 3.6) continue;
+    float gather = smoothstep(0.7, 1.1, pace) * exp(-1.25 * max(pace - 1.0, 0.0));
+    float left = 1.0 - age / WATER_LIFE;
+    float amount = ring.w * gather * left * left * smoothstep(0.04, 0.4, age) * 70.0 / (40.0 + r);
+    float speed = r / age;
+    // The long wave here, and the short one (each the wave whose energy travels at r / t).
+    float kLong = WATER_G / (4.0 * speed * speed);
+    float kShort = 4.0 * speed * speed / (9.0 * WATER_S);
+    float wLong = sqrt(WATER_G * kLong + WATER_S * kLong * kLong * kLong);
+    float wShort = sqrt(WATER_G * kShort + WATER_S * kShort * kShort * kShort);
+    // Waves finer than the screen can show are left out rather than drawn as grain.
+    float seenLong = smoothstep(3.0, 7.0, 6.2832 / kLong * px);
+    float seenShort = smoothstep(3.0, 7.0, 6.2832 / kShort * px);
+    float aLong = amount * seenLong * exp(-kLong * kLong * WATER_DROP * WATER_DROP);
+    float aShort = amount * 0.8 * seenShort * exp(-kShort * kShort * WATER_DROP * WATER_DROP) * exp(-WATER_THICK * kShort * kShort * age);
+    float phaseLong = kLong * r - wLong * age;
+    float phaseShort = kShort * r - wShort * age;
+    float rise = -(aLong * kLong * sin(phaseLong) + aShort * kShort * sin(phaseShort));
+    float bend = -(aLong * kLong * kLong * cos(phaseLong) + aShort * kShort * kShort * cos(phaseShort));
+    sum += vec3(v / r * rise, bend) * 4.0;
   }
   return sum;
 }
@@ -182,19 +239,19 @@ void main() {
       q = centre + d * halfSize * (1.0 + k * dot(d, d)) / (1.0 + k);
     }
   }
-  vec3 color = vec3(0.0);
+  vec3 color = vec3(u_between);
   float light = 0.0;
   if (u_fx.w > 0.5) {
     // Each glass shows itself only: the lens may run off it (then there is nothing), the water never does.
     vec2 lensInside = min(q - corner, corner + u_cell.xy - q);
     if (min(lensInside.x, lensInside.y) < 0.0) {
-      outColor = vec4(0.0, 0.0, 0.0, 1.0);
+      outColor = vec4(vec3(u_between), 1.0);
       return;
     }
     vec2 slope;
     float bend;
     if (u_fx.w > 1.5) {
-      vec3 water = ringsAt(q, seat, u_cell.x / 390.0);
+      vec3 water = u_soft > 0.5 ? naturalAt(q, seat, u_cell.x / 390.0) : ringsAt(q, seat, u_cell.x / 390.0);
       slope = water.xy * 4.0;
       bend = water.z * 15.0;
     } else {
@@ -212,7 +269,8 @@ void main() {
     // The lines of the water: a crest gathers the light and a trough spreads it, whichever way it faces.
     // Lit from one side (the first version), the surface read as embossed paper.
     // A trough only dims a little: at full strength both ways the rings were black and white bands over the interface.
-    light = clamp(-bend * u_fx.x * 3.0, -0.1, 0.55);
+    // 자연: its light is the fainter, a sheen and not a drawn line.
+    light = u_soft > 0.5 ? clamp(-bend * u_fx.x * 3.0, -0.08, 0.3) : clamp(-bend * u_fx.x * 3.0, -0.1, 0.55);
   }
   vec2 inside = min(q - corner, corner + u_cell.xy - q);
   if (min(inside.x, inside.y) >= 0.0) color = texture(u_scene, uvOf(q)).rgb;
@@ -416,6 +474,8 @@ export class Post {
     gl.uniform4f(this.at("show", "u_grid"), grid.x, grid.y, grid.pitchX, grid.pitchY);
     gl.uniform4f(this.at("show", "u_cell"), grid.w, grid.h, grid.columns, grid.count);
     gl.uniform4f(this.at("show", "u_fx"), frame.ripple, frame.lens, frame.lensAt, water);
+    gl.uniform1f(this.at("show", "u_between"), frame.between);
+    gl.uniform1f(this.at("show", "u_soft"), water === 2 ? frame.soft : 0);
     gl.bindVertexArray(this.empty);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindVertexArray(null);

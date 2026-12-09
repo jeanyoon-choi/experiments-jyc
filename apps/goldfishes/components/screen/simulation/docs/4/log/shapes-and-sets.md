@@ -90,3 +90,11 @@ shown as is the vehicle the goldfish's information travels in; these kinds were 
   13.3%; the default and `stroke` runs line for line).
 - **To retrieve it:** simulation/3 and the versions before it still hold all of this code, as does this folder's git
   history. Earlier sections of this file that name these kinds or files describe the state at their date.
+
+## 오브제 panel: a whole group on or off (2026-12-09)
+
+The artist, on choosing kinds: "너무 이상하고 불편함. 나는 한 카테고리에 다른거 다 끄고 하나만 선택하고 싶은데 모두 해제 옵션도 없고 다 일일이 들어가서 꺼야함. 말이 안됨."
+
+What it was: 모두 켬 / 모두 끔 stood only in a catalogue group's subgroups, so leaving one kind of 정보의 포장 (UI) on meant opening its eight subgroups and pressing 모두 끔 in each; the first four groups (SNS, 테크 로고, 유명인 얼굴, 통화 기호) had neither chip, and a fold's summary said only "세부".
+
+What it is now (`panels/object/kind-folds.tsx`, `panels/kind-chips.tsx`): every group's fold opens on 모두 켬 / 모두 끔 for the whole group (the subgroups keep theirs), and every fold's summary says how many of its kinds are on ("정보의 포장 (UI) · 0/51"). One kind alone: 모두 끔, then that kind. Checked in Brave: the group's 모두 끔 took 정보의 포장 (UI) and its eight subgroups to 0, 모두 켬 back to 51/51. Not yet seen by the artist.

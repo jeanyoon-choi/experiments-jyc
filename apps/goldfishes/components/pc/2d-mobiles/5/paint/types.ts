@@ -72,7 +72,7 @@ export type CellMap = { pixels: Uint8Array; width: number; height: number };
  * its cells again in another reading (`remap`).
  */
 export type PaintRequest =
-  | { id: number; spec: TileSpec; scale: number; cells: CellReading | null }
+  | { id: number; spec: TileSpec; scale: number; cells: CellReading | null; /** 이미지만: only its photographs and faces are painted. */ bare?: boolean }
   | { id: number; remap: { parts: Part[]; w: number; h: number; cells: CellReading }; scale: number };
 export type PaintResult =
   | { id: number; pixels: Uint8Array; width: number; height: number; h: number; hotspots: Hotspot[]; ms: number; decode: number; parts: Part[]; map: CellMap | null }

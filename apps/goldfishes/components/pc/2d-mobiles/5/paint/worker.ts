@@ -34,7 +34,7 @@ async function paint(request: PaintRequest): Promise<PaintResult> {
     const { parts, w, h, cells } = request.remap;
     return { id: request.id, remapped: paintMap(parts, cells, w, h, request.scale) };
   }
-  const { id, spec, scale, cells } = request;
+  const { id, spec, scale, cells, bare } = request;
   const painter = PAINTERS[spec.painter];
   if (!painter) return { id, error: `no painter ${spec.painter}` };
   const env: PaintEnv = { w: spec.w, mode: spec.mode, lang: spec.lang, os: spec.os ?? "ios", image: (url) => images.get(url) ?? null };
@@ -48,6 +48,12 @@ async function paint(request: PaintRequest): Promise<PaintResult> {
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
   ctx.scale(scale, scale);
   ctx.imageSmoothingQuality = "high";
+  // 이미지만 (user, 2026-12-09): nothing of the interface is painted, no text, no icon, no ground, no veil — the
+  // painter's every stroke falls on nothing, and only a photograph or a face (kit.ts `cover`) reaches the tile.
+  if (bare) {
+    const own = ctx as unknown as Record<string, unknown>;
+    for (const name of ["fill", "stroke", "fillRect", "strokeRect", "fillText", "strokeText", "drawImage", "putImageData"]) own[name] = () => {};
+  }
   // The painter's parts are recorded as it paints: 치환's cells (filters/).
   beginParts(scale, spec.w, h);
   let parts;

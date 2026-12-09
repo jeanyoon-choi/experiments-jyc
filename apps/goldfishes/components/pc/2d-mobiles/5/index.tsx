@@ -156,7 +156,7 @@ export default function PcMobilesFive() {
       <canvas ref={canvas} className={styles.canvas} />
       {/* On a phone the page is the phone: no authoring chrome. */}
       <div hidden={uiHidden}>
-        {hydrated && mode && !phone && <ModeControl state={mode} onChange={setMode} />}
+        {hydrated && mode && !phone && <ModeControl state={mode} onChange={setMode} tuning={tuning} setTuning={setTuning} />}
         {hydrated && !phone && <Controls tuning={tuning} setTuning={setTuning} />}
       </div>
     </main>
