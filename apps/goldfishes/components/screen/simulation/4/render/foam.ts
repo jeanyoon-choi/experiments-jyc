@@ -36,7 +36,7 @@
 // gl.ts, the neighbour lists in neighbours.ts, the rooms, stills and sheets in assets.ts, a look's uniforms in look.ts.
 
 import { createAssets } from "./assets";
-import { compile, createUniforms } from "./gl";
+import { compileLater, createUniforms, type Pending } from "./gl";
 import { LOOK_DEFAULTS, type Look } from "./look";
 import { clearToGround, clearWinners } from "./passes/clear";
 import { drawSpheres } from "./passes/composite";
@@ -64,7 +64,13 @@ export type FoamRenderer = {
   render(bubbleCount: number, look?: Look, from?: number): void;
   /** For passes drawn over the raft in its material (objects/): the context, a program from shaders that include SHADING, */
   readonly gl: WebGL2RenderingContext;
-  program(vertex: string, fragment: string): WebGLProgram;
+  program(vertex: string, fragment: string): Pending;
+  /**
+   * Such a program once it can be drawn with, else null (the pass then draws nothing this frame). Only the opening
+   * is waited for this way, the page left free meanwhile: once a whole frame has been drawn, a program not yet
+   * compiled holds the frame until it is, so no frame is ever drawn with a part of it missing.
+   */
+  take(pending: Pending): WebGLProgram | null;
   /** the last frame's look set on such a program (in use), and the field in CSS px and the canvas in device pixels. */
   shade(program: WebGLProgram): void;
   /** That look's material (0: the coat), for what a pass need not work out under another. */
@@ -110,6 +116,14 @@ export function createFoamRenderer(canvas: HTMLCanvasElement): FoamRenderer | nu
   // What moves on its own in a material (surface.ts time) runs on the page's clock, kept small for float precision.
   const now = () => (clock ? clock() : (performance.now() / 1000) % 3600);
   const mirrors = createMirrors();
+  // The opening: until one whole frame has been drawn, a program still compiling is not waited for (`take`).
+  let opened = false;
+  let missing = false;
+  const take: FoamRenderer["take"] = (pending) => {
+    if (pending.ready(opened)) return pending.program;
+    missing = true;
+    return null;
+  };
 
   const render: FoamRenderer["render"] = (bubbleCount, look = LOOK_DEFAULTS, from = 0) => {
     lastLook = look;
@@ -119,7 +133,10 @@ export function createFoamRenderer(canvas: HTMLCanvasElement): FoamRenderer | nu
     // The ground reacts (shade, colour) only when asked to; otherwise no halos are drawn.
     const groundHalo = look.edgeShadow > 0 || look.colourBleed > 0 ? 1 : 0;
     const count = Math.min(bubbleCount, MAX_BUBBLES);
-    if (count <= 0) {
+    // The spheres' program compiles from the first frame on, drawn or not, so that it is there when a sphere first is.
+    const pending = programs.sphere(look.material);
+    const sphere = count > 0 ? take(pending) : null;
+    if (!sphere) {
       clearToGround(stage, look);
       clearWinners(stage);
       return;
@@ -128,7 +145,7 @@ export function createFoamRenderer(canvas: HTMLCanvasElement): FoamRenderer | nu
     data.upload(bubbles, count);
     drawOwnership(stage, count, groundHalo);
     if (groundHalo > 0) drawGroundHalo(stage, count, look, groundHalo);
-    drawSpheres(stage, look, groundHalo, now);
+    drawSpheres(stage, sphere, look, groundHalo, now);
     clearWinners(stage);
   };
 
@@ -136,6 +153,8 @@ export function createFoamRenderer(canvas: HTMLCanvasElement): FoamRenderer | nu
     bindScene(stage);
     keepFrame(stage, look, mirrors);
     showFrame(stage, look);
+    if (!missing) opened = true;
+    missing = false;
     gl.bindVertexArray(null);
   };
 
@@ -158,7 +177,8 @@ export function createFoamRenderer(canvas: HTMLCanvasElement): FoamRenderer | nu
     resize: targets.resize,
     render,
     gl,
-    program: (vertex, fragment) => compile(gl, vertex, fragment),
+    program: (vertex, fragment) => compileLater(gl, vertex, fragment),
+    take,
     shade: (program) => shadeProgram(stage, program, lastLook, now),
     material: () => lastLook.material,
     size: () => size,
@@ -168,6 +188,8 @@ export function createFoamRenderer(canvas: HTMLCanvasElement): FoamRenderer | nu
     loaded: assets.loaded,
     setClock: (next) => {
       clock = next;
+      // Stepped by hand (`?replay`): nothing comes in its own time, the programs neither.
+      opened = true;
     },
     sync,
     dispose,

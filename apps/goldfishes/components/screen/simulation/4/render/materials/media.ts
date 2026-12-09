@@ -94,9 +94,15 @@ ivec2 mediaKey(float seed) {
 
 // What is kept there: x a picture's layer, y the one it is leaving, z how far the new one has come in (0–1), w the
 // direction it comes from (radians, screen y down).
+// A layer's bits above its byte, two each in one byte of the third data layer: the picture's, the one it is
+// leaving's, its zone's picture's.
+float mediaHigh(ivec2 key) {
+  return floor(texelFetch(printMap, ivec3(key, ${DATA_LAYER + 2}), 0).z * 255.0 + 0.5);
+}
 vec4 mediaState(ivec2 key) {
   vec4 kept = texelFetch(printMap, ivec3(key, ${DATA_LAYER}), 0);
-  return vec4(floor(kept.xy * 255.0 + 0.5), kept.z, kept.w * 6.2831853);
+  float high = mediaHigh(key);
+  return vec4(floor(kept.xy * 255.0 + 0.5) + 256.0 * vec2(mod(high, 4.0), mod(floor(high / 4.0), 4.0)), kept.z, kept.w * 6.2831853);
 }
 
 // Where a bubble's picture lies: its own disc, or the middle and radius of its group — the bubbles near it that
@@ -160,7 +166,7 @@ vec3 mediaIn(vec3 disc, float seed, ivec2 key, vec4 state, vec2 at, float blur) 
         vec2 lies = vec2(middle.x * 256.0 + middle.y, middle.z * 256.0 + middle.w) / ${FIT_STEPS}.0 - ${FIT_ORIGIN}.0;
         float zoneScale = 0.5 / (max(mediaScale, 0.05) * radius);
         float soften = exp2(5.0 * mediaBlur * (blur + 2.0 * share * (1.0 - share)));
-        seen = mix(seen, textureGrad(printMap, vec3(0.5 + (at - lies) * zoneScale, zone.z), dFdx(at) * zoneScale * soften, dFdy(at) * zoneScale * soften).rgb, share);
+        seen = mix(seen, textureGrad(printMap, vec3(0.5 + (at - lies) * zoneScale, zone.z + 256.0 * floor(mediaHigh(key) / 16.0)), dFdx(at) * zoneScale * soften, dFdy(at) * zoneScale * soften).rgb, share);
       }
     }
   }

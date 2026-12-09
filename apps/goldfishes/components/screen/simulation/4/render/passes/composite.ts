@@ -7,8 +7,9 @@ import { SPHERE_SAMPLERS } from "./samplers";
 import { shadeProgram } from "./shade";
 import type { Stage } from "./stage";
 
-export function drawSpheres(stage: Stage, look: Look, groundHalo: number, now: () => number) {
-  const { gl, uniforms, programs, geometry, data, targets } = stage;
+/** `sphere`: the spheres' program for the look's material (resources/programs.ts), ready. */
+export function drawSpheres(stage: Stage, sphere: WebGLProgram, look: Look, groundHalo: number, now: () => number) {
+  const { gl, uniforms, geometry, data, targets } = stage;
   const location = uniforms.at;
   const { layers, shadow, scene, size } = targets;
   gl.bindFramebuffer(gl.FRAMEBUFFER, scene.full);
@@ -18,15 +19,15 @@ export function drawSpheres(stage: Stage, look: Look, groundHalo: number, now: (
   gl.depthFunc(gl.ALWAYS);
   gl.clearDepth(1);
   gl.clear(gl.DEPTH_BUFFER_BIT);
-  gl.useProgram(programs.sphere);
+  gl.useProgram(sphere);
   gl.activeTexture(gl.TEXTURE0 + UNIT.first);
   gl.bindTexture(gl.TEXTURE_2D, layers[0].texture);
   gl.activeTexture(gl.TEXTURE0 + UNIT.second);
   gl.bindTexture(gl.TEXTURE_2D, layers[1].texture);
-  uniforms.samplers(programs.sphere, SPHERE_SAMPLERS);
-  gl.uniform1f(location(programs.sphere, "cssPerPixel"), size.width / size.pixelWidth);
-  gl.uniform1f(location(programs.sphere, "groundHalo"), groundHalo);
-  shadeProgram(stage, programs.sphere, look, now);
+  uniforms.samplers(sphere, SPHERE_SAMPLERS);
+  gl.uniform1f(location(sphere, "cssPerPixel"), size.width / size.pixelWidth);
+  gl.uniform1f(location(sphere, "groundHalo"), groundHalo);
+  shadeProgram(stage, sphere, look, now);
   gl.activeTexture(gl.TEXTURE0 + UNIT.bubbleData);
   gl.bindTexture(gl.TEXTURE_2D, data.bubbles);
   gl.activeTexture(gl.TEXTURE0 + UNIT.neighbours);

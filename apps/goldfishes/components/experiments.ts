@@ -354,7 +354,7 @@ export const goldfishExperiments: readonly GoldfishExperiment[] = [
     area: "screen",
     section: "dated",
     date: "2026-12-05",
-    updated: "2026-12-08",
+    updated: "2026-12-09",
     phrase: "simulation/3's raft of 800 bubbles with the pictures in versions to compare: v1 the photographs (cats, kisses, politicians), v2 to v4 generated pictures of news, market, tech and gossip, opening on v4, the charged moments; the objects are the signs that carry them (logos, currencies, app icons)",
     load: () => import("./screen/simulation/4"),
   },

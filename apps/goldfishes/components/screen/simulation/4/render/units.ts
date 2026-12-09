@@ -5,7 +5,7 @@
 /**
  * The texture units. A fragment shader has sixteen (the objects' program uses them all), the context at least 32.
  * `first`/`second` (the ownership passes) and `sceneColour`/`sceneDepth` (keep and present) share 0 and 1: they are
- * never read by one program. The objects' eleven field arrays (8–18) and their winner per pixel (22) are numbered
+ * never read by one program. The objects' seven field arrays (8–14) and their winner per pixel (22) are numbered
  * and bound by objects/ itself (fields/field-textures.ts, object-pass.ts).
  */
 export const UNIT = {

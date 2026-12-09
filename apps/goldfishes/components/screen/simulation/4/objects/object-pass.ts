@@ -62,7 +62,7 @@ import { createFlows } from "./pass/flows";
 import { clearNeighbours, createInstances, INSTANCE_FLOATS, placeBubble, placeNeighbours, TINT, writeInstance } from "./pass/instances";
 import { BUBBLE_FLOATS, createNeighbours } from "./pass/neighbours";
 import { createPageMorphs, MAX_TRACKED } from "./pass/page-morphs";
-import { FRAGMENT, VERTEX } from "./pass/shader";
+import { BRANCHES, FRAGMENT, VERTEX } from "./pass/shader";
 import { writeTint } from "./pass/tint";
 import { createTurns } from "./pass/turns";
 
@@ -118,8 +118,7 @@ export function createObjectPass(foam: FoamRenderer, maxBubbles: number): Object
   // The pass lays a bubble out by its own count (pass/neighbours.ts): the raft's, or nothing here holds.
   if (FOAM_BUBBLE_FLOATS !== BUBBLE_FLOATS) throw new Error("object pass: a bubble's floats are not the raft's");
   const gl = foam.gl;
-  const program = foam.program(VERTEX, FRAGMENT);
-  const draws = createDraws(foam, program);
+  const draws = createDraws(foam, VERTEX, FRAGMENT, BRANCHES);
 
   // The tiers (tiers.ts): every kind's 64² layer, and the pools' slots, sized at the start from one budget.
   const residency = new Residency(LAYERS, poolsFor(LAYERS));
@@ -198,8 +197,7 @@ export function createObjectPass(foam: FoamRenderer, maxBubbles: number): Object
     const size = foam.size();
     bakes.plan(time, parameters, size.width / Math.max(1, size.pixelWidth));
     if (drawn === 0) return;
-    draws.begin(parameters, time, size);
-    draws.finish(drawn);
+    if (draws.begin(parameters, time, size)) draws.finish(drawn);
   };
 
   const drawLab: ObjectPass["drawLab"] = (lab, parameters) => {
@@ -214,8 +212,7 @@ export function createObjectPass(foam: FoamRenderer, maxBubbles: number): Object
     write(0, flow.from, flow.to, flow.shape, flow.melt, flow.sway, flow.sheen, lab.turn, null, -1, parameters.size);
     const size = foam.size();
     bakes.plan(lab.time, parameters, size.width / Math.max(1, size.pixelWidth));
-    draws.begin(parameters, lab.time, size);
-    draws.finish(1);
+    if (draws.begin(parameters, lab.time, size)) draws.finish(1);
   };
 
   const dispose = () => {
@@ -223,7 +220,6 @@ export function createObjectPass(foam: FoamRenderer, maxBubbles: number): Object
     instances.dispose();
     fields.dispose();
     draws.dispose();
-    gl.deleteProgram(program);
   };
 
   return { draw, drawLab, settled: morphs.settled, forget: morphs.forget, idle: bakes.idle, pageExtent, dispose };

@@ -30,9 +30,10 @@
 // Written each frame into one texel a bubble, found by the bubble's seed (media/layout.ts), and handed to the
 // renderer. Only while the material is in use.
 
-import { dataKeyOf, DATA_LAYERS, DATA_SIDE, FIT_ORIGIN, FIT_STEPS, TILE_COUNT, WHOLE_KEY } from "../render/materials/media/layout";
+import { dataKeyOf, DATA_LAYERS, DATA_SIDE, FIT_ORIGIN, FIT_STEPS, TILE_COUNT, WHOLE_KEY } from "../render/materials/media/layout.ts";
 import type { PictureSet } from "../render/materials/media/pictures";
-import { ALL_SETS, setsOf } from "../render/materials/media/pictures";
+import { REPLAY } from "./replay.ts";
+import { ALL_SETS, setsOf } from "../render/materials/media/pictures.ts";
 
 const MOST = 4096;
 const LAYER = DATA_SIDE * DATA_SIDE * 4;
@@ -60,11 +61,18 @@ function pictureOf(face: number, sets: readonly PictureSet[], shuffle: number) {
   return chosen.first + Math.min(chosen.count - 1, Math.floor(hashed(face, 1.3 + shuffle) * chosen.count));
 }
 
+/**
+ * A layer does not fit a byte (there are more than 256 pictures): what is above its low byte goes, two bits each,
+ * into one byte of the third data layer (media/layout.ts) — the picture's, then the one it is leaving's; a zone's
+ * picture's after them.
+ */
+const highOf = (shown: number, leaving: number) => ((shown >> 8) & 3) | (((leaving >> 8) & 3) << 2);
+
 type Emitted = { readonly count: number; readonly pageStart: number; readonly pageOf: Int32Array };
 
 export class MediaFlow {
   /** This opening's deal of pictures to faces (a whole number added to 섞기). */
-  private readonly dealt = Math.floor(Math.random() * 10_000);
+  private readonly dealt = REPLAY ? 0 : Math.floor(Math.random() * 10_000);
   readonly data = new Uint8Array(LAYER * DATA_LAYERS);
   /** Per page: its picture, the one it is leaving, when the change began, and the direction the new one comes from (0–255). */
   private readonly now = new Int16Array(MOST).fill(-1);
@@ -317,8 +325,10 @@ export class MediaFlow {
     {
       const come = flood <= 0 ? 1 : Math.min(1, Math.max(0, (time - this.wholeSince) / flood));
       const at = WHOLE_KEY * 4;
-      data[at] = this.whole;
-      data[at + 1] = come >= 1 ? this.whole : this.wholeBefore;
+      const leaving = come >= 1 ? this.whole : this.wholeBefore;
+      data[at] = this.whole & 255;
+      data[at + 1] = leaving & 255;
+      data[LAYER * 2 + at + 2] = highOf(this.whole, leaving);
       data[at + 2] = Math.round(come * 255);
       data[at + 3] = this.wholeFrom;
     }
@@ -332,8 +342,10 @@ export class MediaFlow {
       if (key === WHOLE_KEY) continue;
       const at = key * 4;
       const come = portion || flood <= 0 ? 1 : Math.min(1, Math.max(0, (time - since[page]!) / flood));
-      data[at] = now[page]!;
-      data[at + 1] = come >= 1 ? now[page]! : before[page]!;
+      const leaving = come >= 1 ? now[page]! : before[page]!;
+      data[at] = now[page]! & 255;
+      data[at + 1] = leaving & 255;
+      data[LAYER * 2 + at + 2] = highOf(now[page]!, leaving);
       data[at + 2] = Math.round(come * 255);
       data[at + 3] = from[page]!;
       if (span !== 1) continue;
@@ -364,7 +376,8 @@ export class MediaFlow {
       data[LAYER * 3 + at + 3] = zy & 255;
       data[LAYER * 4 + at] = zr >> 8;
       data[LAYER * 4 + at + 1] = zr & 255;
-      data[LAYER * 4 + at + 2] = zone[page]!;
+      data[LAYER * 4 + at + 2] = zone[page]! & 255;
+      data[LAYER * 2 + at + 2]! |= (zone[page]! >> 8) << 4;
     }
     return data;
   }

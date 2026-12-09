@@ -6,7 +6,7 @@ The line of descent of the main screen, version by version: what the artist aske
 
 **How it is kept.** A new version, or a verdict on an old one, is added here in the same change as its own record. Entries are never rewritten to look like a straight road: a rejected try stays, with the words that rejected it. Quotes are the artist's own, verbatim. "Not stated" means the record does not say.
 
-First written 2026-12-05 from the records as they stood, after [four tries at simulation/4's light were built and rejected without this having been read](../components/screen/simulation/docs/4.md#the-light-on-the-pictures-2026-12-05-after-the-above-one-try-rejected-then-광택-0).
+First written 2026-12-05 from the records as they stood, after [four tries at simulation/4's light were built and rejected without this having been read](../components/screen/simulation/docs/4/log/light-and-cut.md#the-light-on-the-pictures-2026-12-05-after-the-above-one-try-rejected-then-광택-0).
 
 ## What recurs (read this first)
 
@@ -128,7 +128,7 @@ The body every `simulation/N` since 1 was copied from. In its record's order:
 
 ## `screen/simulation`: the logic, then the logic under bubble/9's body
 
-Before any rule here: [the artist's conditions, what was found and what was tried](../components/screen/simulation/docs/conditions.md) (the 25 corrections of 2026-11-14/16, the verdicts on the body from bubble/1–9, the conditions for simulation/1 and 2). The models before these routes, M1–M9.1, are in [direction](./direction.md#what-was-tried-the-model-m1m91-2026-111416).
+Before any rule here: [the artist's conditions, what was found and what was tried](../components/screen/simulation/docs/conditions.md) (the 25 corrections of 2026-11-14/16, the verdicts on the body from bubble/1–9, the conditions for simulation/1 and 2). The models before these routes, M1–M9.1, are in [direction](./direction.md#what-was-tried-the-model-m1m91-2026-11-1416).
 
 ### simulation/0 — 2026-11-18 · [record](../components/screen/simulation/docs/0.md)
 

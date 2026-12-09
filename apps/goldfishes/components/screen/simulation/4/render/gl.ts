@@ -24,6 +24,41 @@ export function compile(gl: WebGL2RenderingContext, vertex: string, fragment: st
   return program;
 }
 
+/** A program being compiled: `ready(wait)` says whether it can be drawn with; `wait` holds the frame until it can. */
+export type Pending = { program: WebGLProgram; ready(wait: boolean): boolean };
+
+/**
+ * A program whose compiling does not hold the page: where the browser compiles in the background
+ * (KHR_parallel_shader_compile) `ready(false)` is false until it is done; elsewhere, and under `ready(true)`,
+ * it is waited for as `compile` waits. A shader that fails throws from `ready`.
+ */
+export function compileLater(gl: WebGL2RenderingContext, vertex: string, fragment: string): Pending {
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  const program = gl.createProgram();
+  const shaders = [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER].map((type, index) => {
+    const shader = gl.createShader(type)!;
+    gl.shaderSource(shader, index === 0 ? vertex : fragment);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+    return shader;
+  });
+  gl.linkProgram(program);
+  let done = false;
+  return {
+    program,
+    ready(wait) {
+      if (done) return true;
+      if (!wait && parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) return false;
+      done = true;
+      const linked = gl.getProgramParameter(program, gl.LINK_STATUS);
+      const log = linked ? null : (shaders.map((shader) => (gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? null : gl.getShaderInfoLog(shader))).find(Boolean) ?? gl.getProgramInfoLog(program));
+      for (const shader of shaders) gl.deleteShader(shader);
+      if (!linked) throw new Error(`simulation/4 shader: ${log}`);
+      return true;
+    },
+  };
+}
+
 export type Uniforms = {
   /** A uniform's location (null where the program has none of that name), looked up once per program and name rather than every frame. */
   at(program: WebGLProgram, name: string): WebGLUniformLocation | null;

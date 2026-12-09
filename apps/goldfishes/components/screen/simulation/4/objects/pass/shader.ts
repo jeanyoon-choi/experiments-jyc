@@ -23,4 +23,7 @@ import { VERTEX_SOURCE } from "./glsl/vertex";
 
 export const VERTEX = VERTEX_SOURCE;
 
+/** main()'s two ways through (render/materials/specialise.ts leaves out the one a program never takes). */
+export const BRANCHES = { coat: COAT_BRANCH, coatless: "}\n", material: MATERIAL_BRANCH };
+
 export const FRAGMENT = FRAGMENT_INPUTS + SHADING + "\n" + FIELD_READS + COAT_SURFACE + OUTLINE + LIQUID_HEIGHT + DEPTH_AND_WORLD + MATERIAL_BRANCH + COAT_BRANCH;

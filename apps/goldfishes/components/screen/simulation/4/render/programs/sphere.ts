@@ -13,6 +13,9 @@ import { GROUND } from "./sphere/ground";
 import { MATERIAL_SURFACE } from "./sphere/material-surface";
 import { RESOLVE_OWNER } from "./sphere/resolve-owner";
 
+/** main()'s two ways through (materials/specialise.ts leaves out the one a program never takes). */
+export const SPHERE_BRANCHES = { coat: COAT_PATH + "}\n", coatless: "}\n", material: MATERIAL_SURFACE };
+
 export const SPHERE_FRAGMENT = [
   SPHERE_INPUTS,
   HALO,

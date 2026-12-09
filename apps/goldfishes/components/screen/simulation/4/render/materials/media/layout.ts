@@ -3,8 +3,8 @@
 /** A tile's side in texels. */
 export const TILE_SIZE = 256;
 
-export { TILE_COUNT } from "./pictures";
-import { TILE_COUNT } from "./pictures";
+export { TILE_COUNT } from "./pictures.ts";
+import { TILE_COUNT } from "./pictures.ts";
 
 /**
  * The layer after the pictures holds no picture: one texel a bubble, found by the bubble's seed (DATA_SIDE² texels;
@@ -16,7 +16,9 @@ export const DATA_LAYER = TILE_COUNT;
 /**
  * Two more layers, the same texel a bubble: where the picture it holds lies (유행마다 이어서) — the middle (x then y)
  * and the radius of its group: the bubbles near it that hold the same picture, each as two bytes, in FIT_STEPS a CSS
- * px from FIT_ORIGIN px left of and above the field.
+ * px from FIT_ORIGIN px left of and above the field. The second of them has two bytes to spare: its third holds the
+ * layers' bits above a byte (there are more than 256 pictures), two each: the picture's, the one it is leaving's,
+ * the zone's picture's.
  *
  * Two more again (구역): for a bubble that holds its picture alone, where the picture of the largest group near it
  * lies (middle, then radius, as above), that picture's layer, and how far it has seeped into the bubble (0–255).

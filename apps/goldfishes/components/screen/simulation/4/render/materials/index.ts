@@ -29,18 +29,21 @@ export const MATERIAL_DEFAULTS = {
 };
 export type MaterialValues = typeof MATERIAL_DEFAULTS;
 
-/** SURFACE, each material's GLSL, then shadeMaterial(s) choosing by `material`. Included after SHADING's functions. */
-export const MATERIAL_GLSL = [
-  SURFACE,
-  // 석고 first: other materials (and placeholders) may build on its plasterOf.
-  ...[PLASTER_MATERIAL, ...MATERIALS.filter((entry) => entry !== PLASTER_MATERIAL)].map((entry) => entry.glsl),
-  /* glsl */ `
+/** shadeMaterial choosing by `material` (specialise.ts puts one material's call in its place). */
+export const DISPATCH = /* glsl */ `
 vec3 shadeMaterial(Surface s) {
   int id = int(material + 0.5);
 ${MATERIALS.map((entry) => `  if (id == ${entry.id}) return ${entry.call}(s);`).join("\n")}
   return s.albedo;
 }
-`,
+`;
+
+/** SURFACE, each material's GLSL, then shadeMaterial(s) choosing by `material`. Included after SHADING's functions. */
+export const MATERIAL_GLSL = [
+  SURFACE,
+  // 석고 first: other materials (and placeholders) may build on its plasterOf.
+  ...[PLASTER_MATERIAL, ...MATERIALS.filter((entry) => entry !== PLASTER_MATERIAL)].map((entry) => entry.glsl),
+  DISPATCH,
 ].join("\n");
 
 /** The material with this id, or null for the coat (0). */

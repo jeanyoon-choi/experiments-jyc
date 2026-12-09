@@ -2,6 +2,8 @@
 
 **Read this before proposing or changing any rule in `simulation/`.** It is the one place where the artist's conditions, the analyses and every attempt's result are kept together (artist, 2026-11-25: "지금까지 모든 분석 결과와 실험 결과와 나의 조건들을 항상 .md에 잘 기록"). **Keep it true in the same change**: a new condition from the artist, a measurement, a verdict, a failed attempt each get a line here the moment they exist. The detail stays in each version's own note ([0](./0.md), [1](./1.md)); this file is the index and the standing list.
 
+Scope (2026-12-09): §1 binds every iteration, the live one and the ones to come; §2–§7 are how simulation/1 and 2 came about. Notes written after the list below (1125, 1128, 1205) are read with it, latest first. The family's index: [README](./README.md).
+
 Why it exists: on 2026-11-25 the lead rebuilt, one after another, failures the artist had already corrected on 2026-11-14/16 (sight at a distance, a stroke taking the whole screen, size following the head count at once), because the lead worked from summaries and did not re-read the sources. The sources, to re-read whole when a plan is made:
 
 - The model document, 21 pages: `docs/model/goldfishes-model.pdf` (no PDF reader is installed: `swift` with PDFKit's `PDFDocument(url:).string` reads it). Part 1: why the weekend failed and what the aim is. Part 2: M1–M9.1, formulas and verdicts. Part 3: the notes' first conditions and **the artist's 25 corrections**.
@@ -91,7 +93,7 @@ Found that weekend and still standing: where the screen rests is decided by how 
 
 | | What | Verdict |
 | --- | --- | --- |
-| M1–M9.1 (11-14/16) | Rules alone, in a 2D canvas | None accepted. M3 the liveliest (but a global freshness); M8.2 the first to pass the measures; M9 the engine kept. [direction](../../../../docs/direction.md#what-was-tried-the-model-m1m91-2026-111416) |
+| M1–M9.1 (11-14/16) | Rules alone, in a 2D canvas | None accepted. M3 the liveliest (but a global freshness); M8.2 the first to pass the measures; M9 the engine kept. [direction](../../../../docs/direction.md#what-was-tried-the-model-m1m91-2026-11-1416) |
 | simulation/0 (11-18) | M9 as a module | The port agrees with the document. Dull beside bubble/9. [0](./0.md) |
 | simulation/1, first (11-24) | M9 under bubble/9's body | **Rejected**: static giants, the screen filled, nothing to stop one bubble dominating, only the rim grew, strokes invisible. A port, not a model for the body. [1](./1.md#what-went-wrong) |
 | 에이전트 1 (11-24/25) | bubble/9 with eight decisions made local; then the 15% to the touching bubbles and appeal crossing with the object | "아직도 너무 어색". Closest to bubble/9's picture; the fallback the route can open on. Not judged at 200 bubbles. |

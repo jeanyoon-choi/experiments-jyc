@@ -238,8 +238,8 @@ class RaftLoop implements FrameLoop {
 
     // Each bubble's picture is its face's, so it moves as the faces do (loop/media.ts).
     if (Math.round(settings.visual.material) === MEDIA_MATERIAL.id) {
-      // Where the pictures lie is sent only under the 놓는 방식 that reads it (a third of the bytes otherwise).
-      renderer.mediaData(this.mediaFlow.step(raft.time, world.state, emitter, renderer.bubbles, this.faceOfPage, this.senderOfPage, settings.visual), Math.round(settings.visual.mediaSpan ?? 0) !== 1 ? 1 : (settings.visual.mediaSeep ?? 0) > 0 ? 5 : 3);
+      // The first three layers always (the third holds the layers' high bits); the zones' two only under 구역.
+      renderer.mediaData(this.mediaFlow.step(raft.time, world.state, emitter, renderer.bubbles, this.faceOfPage, this.senderOfPage, settings.visual), Math.round(settings.visual.mediaSpan ?? 0) === 1 && (settings.visual.mediaSeep ?? 0) > 0 ? 5 : 3);
     }
     this.drawing.draw(objects, settings.objects, spreading ? spread : null, this.lookFor(settings.visual), raft.time, kinds);
     mark(5);
